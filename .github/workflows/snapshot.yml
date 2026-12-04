@@ -1,6 +1,8 @@
 name: Snapshot live apps
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "23 9 * * *"   # nightly 3:23 AM Central, Stephen's request Dec 4 2026
   push:
     paths: [".github/workflows/snapshot.yml", "tools/snapshot.py"]
 permissions:
