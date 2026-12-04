@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bride Plan">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Bride Workout Plan</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222222;
+    --border: #2e2e2e;
+    --accent: #c084fc;
+    --accent2: #e879f9;
+    --text: #f0f0f0;
+    --muted: #8f8f8f;
+    --green: #4ade80;
+    --orange: #fb923c;
+    --blue: #60a5fa;
+    --red: #f87171;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { background: var(--bg); }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+    max-width: 480px;
+    margin: 0 auto;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #1a0a2e 0%, #0f0f0f 60%);
+    padding: calc(20px + env(safe-area-inset-top)) 20px 16px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .phase-nav {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .phase-nav::-webkit-scrollbar { display: none; }
+  .phase-btn {
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    font-family: inherit;
+  }
+  .phase-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* PHASE INFO BANNER */
+  .phase-banner {
+    margin: 12px 16px 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: none;
+  }
+  .phase-banner.visible { display: block; }
+  .phase-banner h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .phase-banner .desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .phase-banner .phase-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .tag {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .tag-purple { background: #3b0764; color: var(--accent); }
+  .tag-orange { background: #431407; color: var(--orange); }
+  .tag-blue { background: #0c1a3d; color: var(--blue); }
+  .tag-green { background: #052e16; color: var(--green); }
+
+  /* WEEK SELECTOR */
+  .week-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px 0;
+  }
+  .week-row label {
+    color: var(--muted);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .week-select {
+    flex: 1;
+    min-height: 44px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 16px;
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  .wk-nav {
+    min-width: 44px; min-height: 44px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    font-size: 18px; font-family: inherit; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wk-nav:disabled { opacity: 0.35; cursor: default; }
+  .week-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; padding: 8px 16px 0; font-size: 13px; color: var(--muted); min-height: 44px;
+  }
+  .week-meta b { color: var(--text); }
+  .today-btn {
+    min-height: 36px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--accent); background: transparent; color: var(--accent);
+    font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap;
+  }
+  .today-btn[hidden] { display: none; }
+  .now-badge {
+    font-size: 10px; font-weight: 700; color: #000; background: var(--accent);
+    border-radius: 999px; padding: 2px 7px; margin-left: 6px; vertical-align: middle;
+  }
+  .progress-dot.now { box-shadow: 0 0 0 3px rgba(192,132,252,0.35); }
+  .settings-row { display: flex; flex-direction: column; gap: 10px; }
+  .settings-row label { font-size: 13px; color: var(--muted); }
+  .date-input {
+    min-height: 44px; width: 100%; background: var(--surface2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+    font-size: 16px; font-family: inherit;
+  }
+  .settings-hint { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .reset-btn {
+    min-height: 44px; border-radius: 10px; border: 1px solid rgba(248,113,113,0.5);
+    background: transparent; color: var(--red); font-size: 15px; font-weight: 600;
+    font-family: inherit; cursor: pointer; margin-top: 4px;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(150%); opacity: 0; pointer-events: none;
+    background: #2a2a2a; color: var(--text); border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px 8px 8px 14px; display: flex; align-items: center; gap: 12px;
+    font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 50;
+    transition: transform 0.2s, opacity 0.2s; max-width: calc(100% - 32px);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+  .toast button {
+    min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px;
+    background: var(--accent); color: #000; font-weight: 700; font-size: 14px; font-family: inherit; cursor: pointer;
+  }
+
+  /* DELOAD NOTICE */
+  .deload-notice {
+    margin: 12px 16px 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #1c1400;
+    border: 1px solid #3d2e00;
+    color: var(--orange);
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+  }
+  .deload-notice.visible { display: block; }
+
+  /* DAY CARDS */
+  .days-container {
+    padding: 12px 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .day-header:active { background: var(--surface2); }
+
+  .day-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .day-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .dot-upper { background: #1e0a4a; }
+  .dot-lower { background: #0a2a1a; }
+  .dot-cardio { background: #2a0a0a; }
+  .dot-full { background: #0a1a2a; }
+
+  .day-title {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .day-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .day-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .complete-btn {
+    width: 44px;
+    height: 44px;
+    margin: -6px 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .complete-btn .ring {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #3a3a3a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    font-size: 14px;
+    font-weight: 700;
+    color: transparent;
+  }
+  .complete-btn.done .ring {
+    border-color: var(--green);
+    background: var(--green);
+    color: #000;
+  }
+  .chevron {
+    color: var(--muted);
+    font-size: 12px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* WORKOUT CONTENT */
+  .day-content {
+    display: none;
+    border-top: 1px solid var(--border);
+  }
+  .day-content.open { display: block; }
+
+  /* RPE BANNER */
+  .rpe-bar {
+    padding: 10px 16px;
+    background: var(--surface2);
+    font-size: 12px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .rpe-bar strong { color: var(--accent); }
+
+  /* SUPERSET BLOCK */
+  .superset {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .superset:last-child { border-bottom: none; }
+
+  .superset-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .superset-label span {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--surface2);
+    border-radius: 6px;
+  }
+  .superset-label.ss-purple span { color: var(--accent); }
+  .superset-label.ss-orange span { color: var(--orange); }
+  .superset-label.ss-blue span { color: var(--blue); }
+  .superset-label.ss-green span { color: var(--green); }
+  .superset-label.ss-red span { color: var(--red); }
+
+  .exercise {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 7px 0;
+    gap: 8px;
+  }
+  .exercise + .exercise {
+    border-top: 1px dashed var(--border);
+  }
+  .exercise > div:first-child { flex: 1; min-width: 0; }
+  .ex-name {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .ex-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .ex-sets {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+    text-align: right;
+  }
+  .ex-rpe {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  /* CARDIO SECTION */
+  .cardio-block {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cardio-block:last-child { border-bottom: none; }
+  .cardio-title {
+    font-weight: 700;
+    color: var(--red);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 11px;
+  }
+  .cardio-item {
+    font-size: 14px;
+    padding: 5px 0;
+    color: var(--text);
+    border-bottom: 1px dashed var(--border);
+  }
+  .cardio-item:last-child { border-bottom: none; }
+  .cardio-item strong { font-weight: 500; }
+  .cardio-detail {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* WARMUP */
+  .warmup-block {
+    padding: 10px 16px;
+    background: #0d1a10;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: #6ee7b7;
+  }
+  .warmup-block strong { display: block; margin-bottom: 2px; }
+
+  /* CARDS: progress + RPE guide */
+  .panel {
+    margin: 12px 16px 0;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .panel h3 {
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 11px;
+  }
+  .progress-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  .progress-week {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .progress-week-label {
+    font-size: 10px;
+    color: #6a6a6a;
+  }
+  .progress-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #6a6a6a;
+    font-weight: 700;
+    font-family: inherit;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    padding: 0;
+  }
+  .progress-dot.done {
+    border-color: var(--green);
+    background: var(--green);
+    color: #000;
+  }
+  .progress-dot.current {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .rpe-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .rpe-row b { font-size: 13px; }
+  .rpe-row span { font-size: 12px; color: var(--muted); text-align: right; }
+  .overload-note {
+    font-size: 12px;
+    color: #7a7a7a;
+    margin-top: 10px;
+  }
+
+  /* STATS */
+  .stats-bar {
+    margin: 12px 16px 0;
+    display: flex;
+    gap: 8px;
+  }
+  .stat-chip {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-chip .num {
+    font-size: 22px;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-chip .lbl {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>💪 Bride Workout Plan</h1>
+  <p>26 weeks · Muscle preservation · Glute growth · Fat loss</p>
+  <div class="phase-nav">
+    <button class="phase-btn active" onclick="setPhase(1)">Phase 1 · Foundation</button>
+    <button class="phase-btn" onclick="setPhase(2)">Phase 2 · Progression</button>
+    <button class="phase-btn" onclick="setPhase(3)">Phase 3 · Peak</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-chip">
+    <div class="num" id="weeks-done">0</div>
+    <div class="lbl">Weeks Done</div>
+  </div>
+  <div class="stat-chip">
+    <div class="num" id="days-done">0</div>
+    <div class="lbl">Days Done</div>
+  </div>
+  <div class="stat-chip">
+    <div class="num">26</div>
+    <div class="lbl">Wks Total</div>
+  </div>
+</div>
+
+<!-- PHASE BANNERS -->
+<div class="phase-banner visible" id="phase1-banner">
+  <h2 style="color:var(--accent)">Phase 1 — Foundation</h2>
+  <p class="desc">Build movement patterns, establish baseline strength, nail form on every compound lift.</p>
+  <div class="phase-meta">
+    <span class="tag tag-purple">Weeks 1–8</span>
+    <span class="tag tag-orange">RPE 6–7</span>
+    <span class="tag tag-blue">3–4 Sets / Exercise</span>
+    <span class="tag tag-green">Deloads: Wk 4, Wk 8</span>
+  </div>
+</div>
+<div class="phase-banner" id="phase2-banner">
+  <h2 style="color:var(--orange)">Phase 2 — Progression</h2>
+  <p class="desc">Increase intensity and volume. Progressive overload is the focus — add weight when you hit the top of rep range.</p>
+  <div class="phase-meta">
+    <span class="tag tag-purple">Weeks 9–18</span>
+    <span class="tag tag-orange">RPE 7–8</span>
+    <span class="tag tag-blue">4 Sets / Exercise</span>
+    <span class="tag tag-green">Deloads: Wk 12, Wk 16</span>
+  </div>
+</div>
+<div class="phase-banner" id="phase3-banner">
+  <h2 style="color:var(--red)">Phase 3 — Peak</h2>
+  <p class="desc">Push close to failure. Stay tight on nutrition. Look and feel your best for the wedding.</p>
+  <div class="phase-meta">
+    <span class="tag tag-purple">Weeks 19–26</span>
+    <span class="tag tag-orange">RPE 8–9</span>
+    <span class="tag tag-blue">4–5 Sets / Exercise</span>
+    <span class="tag tag-green">Deload: Wk 22</span>
+  </div>
+</div>
+
+<!-- WEEK SELECTOR -->
+<div class="week-row">
+  <button class="wk-nav" id="wk-prev" aria-label="Previous week" onclick="setWeek(state.currentWeek - 1)">‹</button>
+  <select class="week-select" id="week-select" aria-label="Week" onchange="setWeek(parseInt(this.value))"></select>
+  <button class="wk-nav" id="wk-next" aria-label="Next week" onclick="setWeek(state.currentWeek + 1)">›</button>
+</div>
+<div class="week-meta">
+  <span id="week-count"></span>
+  <button class="today-btn" id="today-btn" hidden onclick="goToThisWeek()">Go to this week</button>
+</div>
+
+<div class="deload-notice" id="deload-notice">
+  🔄 <strong>Deload Week</strong> — Drop all sets to 2, reduce weight by ~40%, keep RPE at 5 max. Active recovery, not a vacation.
+</div>
+
+<!-- WORKOUT DAYS -->
+<div class="days-container" id="days-container"></div>
+
+<!-- PROGRESS TRACKER -->
+<div class="panel">
+  <h3>📅 26-Week Progress</h3>
+  <div class="progress-grid" id="progress-grid"></div>
+</div>
+
+<!-- RPE GUIDE -->
+<div class="panel" style="margin-bottom:8px">
+  <h3>🎯 RPE Quick Guide</h3>
+  <div class="rpe-row"><b style="color:#9a9a9a">RPE 6</b><span>4 reps left in tank</span></div>
+  <div class="rpe-row"><b style="color:var(--accent)">RPE 7</b><span>3 reps left — Phase 1 target</span></div>
+  <div class="rpe-row"><b style="color:var(--orange)">RPE 8</b><span>2 reps left — Phase 2 target</span></div>
+  <div class="rpe-row"><b style="color:var(--red)">RPE 9</b><span>1 rep left — Phase 3 target</span></div>
+  <p class="overload-note">Progressive overload: when you hit the TOP of the rep range on ALL sets → add 2.5–5 lbs next session.</p>
+</div>
+
+<!-- SETTINGS -->
+<div class="panel" style="margin-bottom:24px">
+  <h3>⚙️ Settings</h3>
+  <div class="settings-row">
+    <label for="start-date">Program start date (Week 1, Day 1)</label>
+    <input type="date" class="date-input" id="start-date" onchange="setStartDate(this.value)">
+    <p class="settings-hint">With a start date, the app opens on the week you're in. Progress is saved on this phone only.</p>
+    <button class="reset-btn" onclick="resetProgress()">Reset all progress</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button id="toast-undo" onclick="undoToast()">Undo</button></div>
+
+<script>
+// ─── STATE ─────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'workout_v3';
+let state = {
+  currentPhase: 1,
+  currentWeek: 1,
+  startDate: '',  // 'YYYY-MM-DD'
+  completed: {} // "w1d1": true, etc
+};
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function load() {
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    if (d) state = {...state, ...JSON.parse(d)};
+    if (!state.completed || typeof state.completed !== 'object') state.completed = {};
+    // Bring over ticks saved by the older version of this app, if any
+    const old = localStorage.getItem('workout_v4');
+    if (old) {
+      const o = JSON.parse(old);
+      if (o && o.completed) {
+        for (const [k, v] of Object.entries(o.completed)) if (v && /^w\d+d\d$/.test(k)) state.completed[k] = true;
+      }
+      localStorage.removeItem('workout_v4');
+      save();
+    }
+  } catch(e) {}
+  if (!state.completed || typeof state.completed !== 'object') state.completed = {};
+}
+
+// Ask the browser not to clear saved progress when space runs low
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+// ─── START DATE / THIS WEEK ─────────────────────────────────────────────────
+function weekFromStartDate() {
+  if (!state.startDate) return null;
+  const [y, m, d] = String(state.startDate).split('-').map(Number);
+  if (!y || !m || !d) return null;
+  const start = new Date(y, m - 1, d);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((today - start) / 86400000);
+  if (days < 0) return 0; // not started yet
+  return Math.min(26, Math.floor(days / 7) + 1);
+}
+function thisWeek() { const w = weekFromStartDate(); return w && w >= 1 ? w : null; }
+function setStartDate(v) {
+  state.startDate = v || '';
+  save();
+  const w = thisWeek();
+  if (w) setWeek(w); else { renderProgress(); updateWeekMeta(); }
+}
+function goToThisWeek() { const w = thisWeek(); if (w) setWeek(w); }
+
+// ─── TOAST + UNDO ────────────────────────────────────────────────────────────
+let toastTimer = null, undoFn = null;
+function showToast(msg, onUndo) {
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-undo').style.display = onUndo ? '' : 'none';
+  undoFn = onUndo || null;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.remove('show'); undoFn = null; }, 7000);
+}
+function undoToast() {
+  const fn = undoFn; undoFn = null;
+  document.getElementById('toast').classList.remove('show');
+  if (fn) fn();
+}
+function resetProgress() {
+  const count = Object.values(state.completed).filter(Boolean).length;
+  if (!count) { showToast('Nothing to reset yet.'); return; }
+  if (!confirm(`Clear all ${count} completed day${count === 1 ? '' : 's'}?`)) return;
+  const backup = {...state.completed};
+  state.completed = {};
+  save();
+  setWeek(state.currentWeek);
+  updateStats();
+  showToast('Progress cleared.', () => { state.completed = backup; save(); setWeek(state.currentWeek); updateStats(); });
+}
+
+// ─── PROGRAM DATA ───────────────────────────────────────────────────────────
+
+// RPE guidance by phase
+const phaseRPE = {
+  1: 'RPE 6–7 — Leave 3–4 reps in reserve. Focus on form over load.',
+  2: 'RPE 7–8 — Leave 2–3 reps in reserve. Add weight when you hit top of rep range for all sets.',
+  3: 'RPE 8–9 — Leave 1–2 reps in reserve. Push hard, stay controlled.'
+};
+
+const deloadWeeks = [4, 8, 12, 16, 22];
+
+// Workout variations: 2 alternating versions per day type
+// A = odd weeks within phase, B = even weeks within phase
+
+const workouts = {
+  upper: {
+    A: {
+      title: 'Upper Body A',
+      warmup: '5 min incline walk (3.0 mph, 8% grade) + 10 band pull-aparts + 10 shoulder circles',
+      supersets: [
+        {
+          label: 'Superset 1', color: 'ss-purple',
+          exercises: [
+            { name: 'Cable Chest Press (mid-cable)', sets: '4×8–10', note: 'Set cable at chest height, stagger stance', rpe: true },
+            { name: 'Cable Seated Row', sets: '4×10–12', note: 'Squeeze shoulder blades, controlled eccentric', rpe: true }
+          ]
+        },
+        {
+          label: 'Superset 2', color: 'ss-orange',
+          exercises: [
+            { name: 'DB Overhead Press', sets: '3×8–10', note: 'Seated or standing, core braced', rpe: true },
+            { name: 'Cable Face Pull', sets: '3×15', note: 'High cable, elbows high, external rotation', rpe: false }
+          ]
+        },
+        {
+          label: 'Superset 3', color: 'ss-blue',
+          exercises: [
+            { name: 'DB Incline Curl', sets: '3×10–12', note: 'Full stretch at bottom, no swinging', rpe: true },
+            { name: 'Cable Tricep Pushdown', sets: '3×12–15', note: 'Rope attachment, elbows locked at sides', rpe: false }
+          ]
+        },
+        {
+          label: 'Finisher', color: 'ss-green',
+          exercises: [
+            { name: 'DB Lateral Raise', sets: '2×15–20', note: 'Slight forward lean, thumbs slightly down', rpe: false }
+          ]
+        }
+      ]
+    },
+    B: {
+      title: 'Upper Body B',
+      warmup: '5 min incline walk (3.0 mph, 8% grade) + 10 scapular push-ups + arm circles',
+      supersets: [
+        {
+          label: 'Superset 1', color: 'ss-purple',
+          exercises: [
+            { name: 'Cable Single-Arm Row (low)', sets: '4×10 each', note: 'Rotate torso slightly, drive elbow back', rpe: true },
+            { name: 'DB Floor Press', sets: '4×10–12', note: 'Triceps touch floor at bottom, full press', rpe: true }
+          ]
+        },
+        {
+          label: 'Superset 2', color: 'ss-orange',
+          exercises: [
+            { name: 'Cable Lat Pulldown (high cable)', sets: '3×10–12', note: 'Pull to upper chest, elbows to ribs', rpe: true },
+            { name: 'DB Arnold Press', sets: '3×10', note: 'Rotate palms on the way up', rpe: true }
+          ]
+        },
+        {
+          label: 'Superset 3', color: 'ss-blue',
+          exercises: [
+            { name: 'Cable Hammer Curl', sets: '3×12', note: 'Neutral grip cable rope', rpe: true },
+            { name: 'DB Overhead Tricep Extension', sets: '3×12–15', note: 'Single DB, elbows in', rpe: false }
+          ]
+        },
+        {
+          label: 'Finisher', color: 'ss-green',
+          exercises: [
+            { name: 'Cable Rear Delt Fly', sets: '2×15', note: 'Low cable, cross body, slow eccentric', rpe: false }
+          ]
+        }
+      ]
+    }
+  },
+
+  lower: {
+    A: {
+      title: 'Lower Body A (Glute Focus)',
+      warmup: '5 min treadmill walk (3.5 mph, 5% grade) + 15 glute bridges + 10 lateral band walks each side',
+      supersets: [
+        {
+          label: 'Superset 1 · GLUTES', color: 'ss-purple',
+          exercises: [
+            { name: 'Cable Pull-Through', sets: '4×12–15', note: 'Hip hinge, squeeze hard at top, feel glutes not lower back', rpe: true },
+            { name: 'DB Romanian Deadlift', sets: '4×10–12', note: 'Hinge until stretch, soft knee, weight close to legs', rpe: true }
+          ]
+        },
+        {
+          label: 'Superset 2 · GLUTES', color: 'ss-orange',
+          exercises: [
+            { name: 'Cable Kickback (ankle attachment)', sets: '4×15 each', note: 'Slight lean forward, squeeze at peak, slow down', rpe: true },
+            { name: 'DB Sumo Squat', sets: '4×12', note: 'Wide stance, toes out 45°, sit between heels', rpe: true }
+          ]
+        },
+        {
+          label: 'Superset 3 · HAMSTRINGS', color: 'ss-blue',
+          exercises: [
+            { name: 'DB Single-Leg Romanian Deadlift', sets: '3×10 each', note: 'Hinge, slight knee bend, keep hips square', rpe: true },
+            { name: 'Cable Leg Curl (ankle attachment, lying/standing)', sets: '3×15', note: 'Curl toward glute, pause at top', rpe: true }
+          ]
+        },
+        {
+          label: 'Finisher · GLUTES', color: 'ss-green',
+          exercises: [
+            { name: 'Cable Abduction (ankle, low pulley)', sets: '2×20 each', note: 'Standing, slow controlled arc', rpe: false },
+            { name: 'DB Walking Lunge', sets: '2×12 each', note: 'Long stride, drive through front heel', rpe: false }
+          ]
+        }
+      ]
+    },
+    B: {
+      title: 'Lower Body B (Quad/Glute)',
+      warmup: '5 min treadmill walk (3.5 mph, 5% grade) + 10 bodyweight squats + hip circles',
+      supersets: [
+        {
+          label: 'Superset 1 · GLUTES + QUADS', color: 'ss-purple',
+          exercises: [
+            { name: 'DB Goblet Squat', sets: '4×12', note: 'Heels slightly elevated if needed, chest up, depth matters', rpe: true },
+            { name: 'Cable Hip Abduction (standing)', sets: '4×15 each', note: 'Stand side to pulley, controlled arc', rpe: true }
+          ]
+        },
+        {
+          label: 'Superset 2 · GLUTES', color: 'ss-orange',
+          exercises: [
+            { name: 'Cable Pull-Through', sets: '4×12–15', note: 'Drive hips forward at top, pause and squeeze', rpe: true },
+            { name: 'Reverse Lunge (DB)', sets: '4×10 each', note: 'Step back, front knee tracks toe, press through front heel', rpe: true }
+          ]
+        },
+        {
+          label: 'Superset 3 · HAMSTRINGS', color: 'ss-blue',
+          exercises: [
+            { name: 'DB Romanian Deadlift (wide stance)', sets: '3×12', note: 'More glute activation vs standard stance', rpe: true },
+            { name: 'Cable Standing Kickback', sets: '3×15 each', note: 'Brace core, extend fully, squeeze 1 second', rpe: true }
+          ]
+        },
+        {
+          label: 'Finisher', color: 'ss-green',
+          exercises: [
+            { name: 'DB Step-Up', sets: '2×12 each', note: 'Use bench/step, drive through heel, full extension', rpe: false },
+            { name: 'Standing Calf Raise (DB)', sets: '2×20', note: 'Full range, slow down phase', rpe: false }
+          ]
+        }
+      ]
+    }
+  },
+
+  cardio: {
+    A: {
+      title: 'Cardio/HIIT Day A',
+      warmup: '5 min easy walk (3.0 mph, flat)',
+      isCardio: true,
+      blocks: [
+        {
+          title: 'Treadmill HIIT · 20 min',
+          items: [
+            { name: 'Work interval', detail: '30 sec sprint (7–9 mph or hard effort)' },
+            { name: 'Rest interval', detail: '90 sec walk (3.0 mph)' },
+            { name: 'Rounds', detail: '8–10 rounds · adjust speed to sustain effort' },
+            { name: 'Target', detail: 'RPE 8–9 on work, RPE 4–5 on rest' }
+          ]
+        },
+        {
+          title: 'Bodyweight Circuit · 2–3 rounds, rest 60 sec between',
+          items: [
+            { name: 'Jump Squat', detail: '15 reps — land soft, full squat depth' },
+            { name: 'Push-Up', detail: '10–15 reps — from knees OK' },
+            { name: 'Reverse Lunge', detail: '12 each leg — controlled' },
+            { name: 'Mountain Climber', detail: '20 reps — core tight, don\'t let hips rise' }
+          ]
+        },
+        {
+          title: 'Cool Down · 5 min',
+          items: [
+            { name: 'Easy treadmill walk', detail: '2.5 mph, flat — let heart rate drop below 120' },
+            { name: 'Stretch', detail: 'Hip flexors, quads, hamstrings 30 sec each' }
+          ]
+        }
+      ]
+    },
+    B: {
+      title: 'Cardio/HIIT Day B',
+      warmup: '5 min easy walk (3.0 mph, flat)',
+      isCardio: true,
+      blocks: [
+        {
+          title: 'Incline Treadmill Intervals · 20 min',
+          items: [
+            { name: 'Work interval', detail: '45 sec power walk (4.0 mph, 12–15% grade)' },
+            { name: 'Rest interval', detail: '75 sec flat walk (3.0 mph)' },
+            { name: 'Rounds', detail: '10–12 rounds — lower impact, still high output' },
+            { name: 'Target', detail: 'RPE 7–8 on work, RPE 4 on rest' }
+          ]
+        },
+        {
+          title: 'AMRAP Circuit · 12 min, rotate continuously',
+          items: [
+            { name: 'Burpee', detail: '5 reps — full extension at top' },
+            { name: 'Lateral Lunge', detail: '10 reps each side' },
+            { name: 'Plank', detail: '20 sec hold — neutral spine' },
+            { name: 'High Knees', detail: '20 reps — pump arms' }
+          ]
+        },
+        {
+          title: 'Cool Down · 5 min',
+          items: [
+            { name: 'Easy treadmill walk', detail: '2.5 mph, flat' },
+            { name: 'Stretch', detail: 'Glutes, hip flexors, calves 30 sec each' }
+          ]
+        }
+      ]
+    }
+  },
+
+  full: {
+    A: {
+      title: 'Full Body A',
+      warmup: '5 min incline walk (3.0 mph, 5% grade) + 10 glute bridges + arm circles',
+      supersets: [
+        {
+          label: 'Superset 1 · GLUTES + PUSH', color: 'ss-purple',
+          exercises: [
+            { name: 'Cable Pull-Through', sets: '4×12', note: 'Glute hinge pattern, squeeze hard at top', rpe: true },
+            { name: 'DB Push-Up or Floor Press', sets: '4×10–12', note: 'Chest to floor, full extension', rpe: true }
+          ]
+        },
+        {
+          label: 'Superset 2 · LEGS + PULL', color: 'ss-orange',
+          exercises: [
+            { name: 'DB Goblet Squat', sets: '4×12', note: 'Deep and controlled', rpe: true },
+            { name: 'Cable Seated Row', sets: '4×12', note: 'Shoulder blades back and down', rpe: true }
+          ]
+        },
+        {
+          label: 'Superset 3 · GLUTES + SHOULDERS', color: 'ss-blue',
+          exercises: [
+            { name: 'Cable Kickback', sets: '3×15 each', note: 'Full extension, 1 sec squeeze', rpe: true },
+            { name: 'DB Lateral Raise', sets: '3×15', note: 'Controlled — don\'t swing', rpe: false }
+          ]
+        },
+        {
+          label: 'Finisher', color: 'ss-green',
+          exercises: [
+            { name: 'DB Bicep Curl', sets: '2×12', note: 'Supinate at top', rpe: false },
+            { name: 'Tricep Rope Pushdown', sets: '2×15', note: 'Spread rope at bottom', rpe: false }
+          ]
+        }
+      ]
+    },
+    B: {
+      title: 'Full Body B',
+      warmup: '5 min treadmill walk (3.5 mph, 5% grade) + hip circles + shoulder rolls',
+      supersets: [
+        {
+          label: 'Superset 1 · HINGE + PULL', color: 'ss-purple',
+          exercises: [
+            { name: 'DB Romanian Deadlift', sets: '4×10–12', note: 'Feel the hamstring stretch, hips back', rpe: true },
+            { name: 'Cable Lat Pulldown', sets: '4×10–12', note: 'Wide grip, pull to upper chest', rpe: true }
+          ]
+        },
+        {
+          label: 'Superset 2 · GLUTES + PUSH', color: 'ss-orange',
+          exercises: [
+            { name: 'DB Sumo Squat', sets: '4×12', note: 'Wide stance, push knees out', rpe: true },
+            { name: 'DB Overhead Press', sets: '4×10', note: 'Brace core, don\'t arch back', rpe: true }
+          ]
+        },
+        {
+          label: 'Superset 3 · SINGLE LEG + CORE', color: 'ss-blue',
+          exercises: [
+            { name: 'DB Reverse Lunge', sets: '3×10 each', note: 'Front heel drive', rpe: true },
+            { name: 'Dead Bug', sets: '3×8 each', note: 'Lower back pressed to floor, slow', rpe: false }
+          ]
+        },
+        {
+          label: 'Finisher · GLUTES', color: 'ss-green',
+          exercises: [
+            { name: 'Cable Abduction', sets: '2×20 each', note: 'Standing, slow and controlled', rpe: false }
+          ]
+        }
+      ]
+    }
+  }
+};
+
+// ─── WEEK → WORKOUT MAPPING ──────────────────────────────────────────────────
+function getWeekVariant(week) {
+  // Alternate A/B within a phase
+  const phaseStart = week <= 8 ? 1 : week <= 18 ? 9 : 19;
+  const weekInPhase = week - phaseStart + 1;
+  return weekInPhase % 2 === 1 ? 'A' : 'B';
+}
+
+function getPhaseForWeek(week) {
+  if (week <= 8) return 1;
+  if (week <= 18) return 2;
+  return 3;
+}
+
+const days = [
+  { key: 'upper', emoji: '💪', color: 'dot-upper', label: 'Upper Body', sub: 'Chest · Back · Shoulders · Arms' },
+  { key: 'lower', emoji: '🍑', color: 'dot-lower', label: 'Lower Body', sub: 'Glutes · Hamstrings · Quads' },
+  { key: 'cardio', emoji: '🔥', color: 'dot-cardio', label: 'Cardio / HIIT', sub: 'Treadmill · Circuits' },
+  { key: 'full', emoji: '⚡', color: 'dot-full', label: 'Full Body', sub: 'Compound · Glutes · Core' }
+];
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function renderWeek(week) {
+  const variant = getWeekVariant(week);
+  const phase = getPhaseForWeek(week);
+  const isDeload = deloadWeeks.includes(week);
+
+  document.getElementById('deload-notice').classList.toggle('visible', isDeload);
+
+  const container = document.getElementById('days-container');
+  container.innerHTML = '';
+
+  days.forEach((day, idx) => {
+    const dayIdx = idx + 1;
+    const stateKey = `w${week}d${dayIdx}`;
+    const isDone = state.completed[stateKey] === true;
+    const workout = workouts[day.key][variant];
+
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    card.id = `day-card-${dayIdx}`;
+
+    const headerHTML = `
+      <div class="day-header" onclick="toggleDay(${dayIdx})">
+        <div class="day-left">
+          <div class="day-dot ${day.color}">${day.emoji}</div>
+          <div>
+            <div class="day-title">Day ${dayIdx} · ${day.label}</div>
+            <div class="day-subtitle">${day.sub} · Wk ${week} (${variant})</div>
+          </div>
+        </div>
+        <div class="day-right">
+          <button class="complete-btn ${isDone ? 'done' : ''}" id="btn-${stateKey}" aria-label="Mark day ${dayIdx} done" onclick="event.stopPropagation(); toggleComplete('${stateKey}')"><span class="ring">✓</span></button>
+          <span class="chevron" id="chev-${dayIdx}">▼</span>
+        </div>
+      </div>`;
+
+    let contentHTML = '<div class="day-content" id="content-' + dayIdx + '">';
+    contentHTML += `<div class="warmup-block"><strong>🟢 WARM-UP</strong>${workout.warmup}</div>`;
+
+    if (workout.isCardio) {
+      workout.blocks.forEach(block => {
+        contentHTML += `<div class="cardio-block"><div class="cardio-title">${block.title}</div>`;
+        block.items.forEach(item => {
+          contentHTML += `<div class="cardio-item"><strong>${item.name}</strong><div class="cardio-detail">${item.detail}</div></div>`;
+        });
+        contentHTML += '</div>';
+      });
+    } else {
+      const rpeText = isDeload ? 'RPE 5 max, 2 sets, –40% weight' : phaseRPE[phase];
+      contentHTML += `<div class="rpe-bar">🎯 <strong>${isDeload ? '🔄 DELOAD' : 'Intensity'}:</strong> ${rpeText}</div>`;
+
+      workout.supersets.forEach(ss => {
+        contentHTML += `<div class="superset">
+          <div class="superset-label ${ss.color}"><span>${ss.label}</span></div>`;
+        ss.exercises.forEach(ex => {
+          const setsDisplay = isDeload ? ex.sets.replace(/\d+×/, '2×') : ex.sets;
+          contentHTML += `<div class="exercise">
+            <div>
+              <div class="ex-name">${ex.name}</div>
+              <div class="ex-note">${ex.note}</div>
+            </div>
+            <div>
+              <div class="ex-sets">${setsDisplay}</div>
+              ${ex.rpe && !isDeload ? `<div class="ex-rpe">See RPE ↑</div>` : ''}
+            </div>
+          </div>`;
+        });
+        contentHTML += '</div>';
+      });
+    }
+
+    contentHTML += '</div>';
+    card.innerHTML = headerHTML + contentHTML;
+    container.appendChild(card);
+  });
+
+  // Open the next day that isn't done yet, so it's ready to go
+  const next = [1,2,3,4].find(d => !state.completed[`w${week}d${d}`]);
+  if (next) {
+    document.getElementById(`content-${next}`).classList.add('open');
+    document.getElementById(`chev-${next}`).classList.add('open');
+  }
+}
+
+function updateWeekMeta() {
+  const w = state.currentWeek;
+  const done = [1,2,3,4].filter(d => state.completed[`w${w}d${d}`]).length;
+  const tw = thisWeek();
+  const sw = weekFromStartDate();
+  let html = `<b>${done} of 4</b> days done`;
+  if (tw === w) html += '<span class="now-badge">THIS WEEK</span>';
+  else if (sw === 0) html += ' · starts soon';
+  document.getElementById('week-count').innerHTML = html;
+  const btn = document.getElementById('today-btn');
+  btn.hidden = !(tw && tw !== w);
+  if (tw) btn.textContent = `Go to week ${tw}`;
+  document.getElementById('wk-prev').disabled = w <= 1;
+  document.getElementById('wk-next').disabled = w >= 26;
+}
+
+function toggleDay(idx) {
+  const content = document.getElementById(`content-${idx}`);
+  const chev = document.getElementById(`chev-${idx}`);
+  const isOpen = content.classList.contains('open');
+  document.querySelectorAll('.day-content').forEach(el => el.classList.remove('open'));
+  document.querySelectorAll('.chevron').forEach(el => el.classList.remove('open'));
+  if (!isOpen) {
+    content.classList.add('open');
+    chev.classList.add('open');
+    const card = document.getElementById(`day-card-${idx}`);
+    setTimeout(() => {
+      const headerH = document.querySelector('.header').offsetHeight;
+      const top = card.getBoundingClientRect().top + window.scrollY - headerH - 8;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }, 50);
+  }
+}
+
+function toggleComplete(stateKey) {
+  state.completed[stateKey] = !state.completed[stateKey];
+  save();
+  const btn = document.getElementById(`btn-${stateKey}`);
+  if (btn) btn.classList.toggle('done', state.completed[stateKey]);
+  updateStats();
+  renderProgress();
+  updateWeekMeta();
+}
+
+function updateStats() {
+  const totalDays = Object.values(state.completed).filter(Boolean).length;
+  const totalWeeks = new Set(
+    Object.entries(state.completed)
+      .filter(([,v]) => v)
+      .map(([k]) => k.match(/w(\d+)/)?.[1])
+      .filter(Boolean)
+  ).size;
+  document.getElementById('days-done').textContent = totalDays;
+  document.getElementById('weeks-done').textContent = totalWeeks;
+}
+
+function showPhase(phase) {
+  state.currentPhase = phase;
+  document.querySelectorAll('.phase-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i + 1 === phase);
+  });
+  document.querySelectorAll('.phase-banner').forEach(el => el.classList.remove('visible'));
+  document.getElementById(`phase${phase}-banner`).classList.add('visible');
+}
+
+function setPhase(phase) {
+  // Jump week to phase start
+  const starts = {1: 1, 2: 9, 3: 19};
+  setWeek(starts[phase]);
+}
+
+function setWeek(week) {
+  week = Math.max(1, Math.min(26, Number(week) || 1));
+  state.currentWeek = week;
+  document.getElementById('week-select').value = week;
+  showPhase(getPhaseForWeek(week));
+  renderWeek(week);
+  renderProgress();
+  updateWeekMeta();
+  save();
+}
+
+function renderProgress() {
+  const grid = document.getElementById('progress-grid');
+  grid.innerHTML = '';
+  for (let w = 1; w <= 26; w++) {
+    const allDone = [1,2,3,4].every(d => state.completed[`w${w}d${d}`]);
+    const isCurrent = w === state.currentWeek;
+    const isNow = w === thisWeek();
+    const isDeload = deloadWeeks.includes(w);
+    const div = document.createElement('div');
+    div.className = 'progress-week';
+    div.innerHTML = `
+      <div class="progress-week-label">${isDeload ? '🔄' : 'W' + w}</div>
+      <button class="progress-dot ${allDone ? 'done' : isCurrent ? 'current' : ''}${isNow ? ' now' : ''}" aria-label="Week ${w}${isNow ? ' (this week)' : ''}" onclick="setWeek(${w}); window.scrollTo({top:0,behavior:'smooth'})">${allDone ? '✓' : w}</button>
+    `;
+    grid.appendChild(div);
+  }
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+function init() {
+  load();
+  const sel = document.getElementById('week-select');
+  for (let w = 1; w <= 26; w++) {
+    const opt = document.createElement('option');
+    opt.value = w;
+    const phase = getPhaseForWeek(w);
+    const isDeload = deloadWeeks.includes(w);
+    opt.textContent = `Week ${w} — Phase ${phase}${isDeload ? ' (Deload 🔄)' : ''}`;
+    sel.appendChild(opt);
+  }
+  document.getElementById('start-date').value = state.startDate || '';
+  const saved = Number(state.currentWeek) >= 1 && Number(state.currentWeek) <= 26 ? Number(state.currentWeek) : 1;
+  setWeek(thisWeek() || saved);
+  updateStats();
+}
+
+init();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
