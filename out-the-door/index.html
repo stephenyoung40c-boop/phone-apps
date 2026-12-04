@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Out the Door</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1d4e4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Out the Door">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon-192.png">
+<script>{const t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  plain, calm, a checklist for a busy couple, nothing extra
+   IDEA   the clipboard by the front door: what's left before the house is empty
+   PICTURE two big countdown tiles (move-out, deploy) and a dated run-sheet
+   COLOUR  same marsh teal, haint blue and sweetgrass gold as Charleston Life, azalea pink for deadlines
+   TYPE   Young Serif titles + Nunito Sans text, large; LAYOUT title, countdown, do next, timeline, tap-to-open sections */
+:root{color-scheme:light;--bg:#ffffff;--ink:#14302e;--soft:#4b6663;--marsh:#1d4e4b;--haint:#e4f3f1;--gold:#e2b65a;--pink:#c43a63;--card:#ffffff;--line:#cfe0dd;--page:#f3f7f6;--b3:#1e40af}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1d1c;--ink:#eef6f4;--soft:#b4cbc7;--marsh:#8fd3c6;--haint:#17332f;--pink:#f07fa0;--card:#16302d;--line:#2c4d49;--page:#0e1d1c;--b3:#3b63d6}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1d1c;--ink:#eef6f4;--soft:#b4cbc7;--marsh:#8fd3c6;--haint:#17332f;--pink:#f07fa0;--card:#16302d;--line:#2c4d49;--page:#0e1d1c;--b3:#3b63d6}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(18px,3vw,36px) max(5vw,16px)}
+.wrap{max-width:900px;margin:0 auto}
+header{background:var(--marsh);color:var(--bg)}
+h1{font:400 clamp(34px,6vw,52px)/1.05 "Young Serif",Georgia,serif;margin:0 0 6px;text-wrap:balance}
+.lede{margin:0 0 18px;font-size:18px;max-width:48ch;opacity:.92}
+.count{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:var(--bg);color:var(--ink);border-radius:18px;padding:14px 16px}
+.tile b{display:block;font:400 clamp(40px,10vw,64px)/1 "Young Serif",Georgia,serif;color:var(--marsh)}
+.tile.dep b{color:var(--pink)}
+.tile span{font-weight:800}
+.tile small{display:block;color:var(--soft);font-size:15px}
+h2{font:400 clamp(24px,4vw,32px)/1.15 "Young Serif",Georgia,serif;margin:0}
+.next{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;counter-reset:n}
+.next li{counter-increment:n;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 14px 60px;position:relative}
+.next li::before{content:counter(n);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#14302e;font-weight:800;display:grid;place-items:center}
+.next b{display:block}
+.when{display:inline-block;margin-top:4px;font-size:14px;font-weight:800;color:var(--pink);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;margin-top:10px;margin-right:8px;border-radius:99px;font-weight:800;text-decoration:none;color:#fff!important;background:var(--b3)}
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-top:12px}
+summary{list-style:none;cursor:pointer;padding:16px 52px 16px 18px;position:relative;min-height:56px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:22px;top:50%;width:12px;height:12px;border-right:3px solid var(--marsh);border-bottom:3px solid var(--marsh);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+summary h3{margin:0;font-size:19px}
+summary .sub{display:block;color:var(--soft);font-size:15px}
+summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:18px}
+.body{padding:0 18px 16px}
+.body ul{margin:0;padding-left:20px}
+.body li{margin:6px 0}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.tl .d{font-weight:800;color:var(--marsh);line-height:1.3}
+.tl li.past{opacity:.45}
+.flag{background:var(--haint);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:16px}
+footer p{color:var(--soft);font-size:15px;margin:0}
+@media(max-width:600px){.tl li{grid-template-columns:6em minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.tile b{transition:color .3s}}
+
+summary{display:flex;align-items:center;padding:0 56px 0 18px;min-height:64px}
+summary h3{font:400 21px/1.2 "Young Serif",Georgia,serif;color:var(--marsh)}
+.lede{font-size:17px;margin-bottom:16px}
+header.band{padding-bottom:22px}
+.tile small{font-size:14px}
+.stack details{margin-top:10px}
+.body p{margin:0 0 8px}
+
+.dnbox{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.dnbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 56px 12px 18px;position:relative}
+.dnbox>summary::-webkit-details-marker{display:none}
+.dnbox>summary::after{content:"";position:absolute;right:22px;top:50%;width:12px;height:12px;border-right:3px solid var(--marsh);border-bottom:3px solid var(--marsh);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.dnbox[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.dnbox h2.dn{font:400 24px/1.1 "Young Serif",Georgia,serif;margin:0;color:var(--marsh)}
+.dnleft{font-size:15px;font-weight:800;padding:3px 12px;border-radius:99px;background:var(--gold);color:#14302e}
+.dnleft.zero{background:var(--haint);color:var(--marsh)}
+.tdl{list-style:none;margin:0;padding:0 12px}
+.tdl li{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:start;gap:6px;border-top:1px solid var(--line);padding:10px 0}
+.tdl label{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;cursor:pointer;min-height:48px;padding-top:4px}
+.tdl input[type=checkbox]{appearance:none;-webkit-appearance:none;width:30px;height:30px;margin:0;border:2.5px solid var(--marsh);border-radius:9px;background:var(--card);display:grid;place-items:center;cursor:pointer}
+.tdl input[type=checkbox]:checked{background:var(--marsh)}
+.tdl input[type=checkbox]:checked::after{content:"";width:8px;height:15px;border-right:3px solid var(--card);border-bottom:3px solid var(--card);transform:translateY(-2px) rotate(45deg)}
+.tdl input[type=checkbox]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tdl b{display:block;font-size:18px;line-height:1.3}
+.tdl small{display:block;color:var(--soft);font-size:15px;line-height:1.4;margin-top:2px}
+.tdl li.done b{text-decoration:line-through;opacity:.55}
+.tdl li.done small,.tdl li.done .tbtns{display:none}
+.tbtns{grid-column:1;display:flex;flex-wrap:wrap;gap:8px;padding-left:46px}
+.tbtns a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;background:var(--b3);color:#fff!important;font-weight:800;font-size:15px;text-decoration:none}
+.tdl .x{grid-column:2;grid-row:1;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--soft);font-size:26px;line-height:1;cursor:pointer}
+.tdl .x:active{background:var(--haint)}
+.tadd{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.tadd input{flex:1;min-height:52px;font:inherit;font-size:17px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--page);color:var(--ink)}
+.tadd input:focus{outline:none;border-color:var(--marsh)}
+.tadd button,.tfoot button{font:inherit;font-weight:800;min-height:52px;padding:0 18px;border-radius:14px;border:0;background:var(--marsh);color:var(--card);cursor:pointer}
+.tfoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:0 12px 14px}
+.tfoot button{background:transparent;color:var(--marsh);border:2px solid var(--line);min-height:44px;font-size:15px}
+.tfoot span{color:var(--soft);font-size:14px}
+.tempty{padding:14px 12px;color:var(--soft);margin:0}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Out the Door</h1>
+<p class="lede">Killeen to Awendaw, Dec to Feb</p>
+<div class="count">
+<div class="tile"><b id="c1">–</b><span>days to inspection</span><small>Fri Jan 29</small></div>
+<div class="tile dep"><b id="c2">–</b><span>days to deploy</span><small>Wed Feb 3</small></div>
+</div></div></header>
+<section class="band" style="padding-bottom:4px"><div class="wrap"><details class="dnbox" id="dnbox"><summary><h2 class="dn">Do next</h2><span class="dnleft" id="dnleft"></span></summary>
+<ul class="tdl" id="tdl"></ul>
+<form class="tadd" id="tadd" autocomplete="off"><input id="tnew" placeholder="Add a to-do" aria-label="Add a to-do" enterkeyhint="done"><button type="submit">Add</button></form>
+<div class="tfoot"><button type="button" id="tclr">Remove checked</button><button type="button" id="trst">Start over</button><span>Saved on this phone</span></div>
+</details></div></section>
+<section class="band" style="padding-top:4px"><div class="wrap stack"><details><summary><h3>Sent, waiting on replies</h3></summary><div class="body"><p>Updated as confirmations come in.</p><ul><li>Lease: Linnemann replied Dec 2. Their vacate form comes only after you email your orders; then you both e-sign it.</li><li>Electric: Frontier replied Dec 2. They only schedule stops 30 days out, so they cancelled it. Reschedule on Jan 6 for a Feb 5 stop (on your calendar). Move-out fee waived.</li><li>Water and trash: the city's disconnect form was signed Dec 3 for a Feb 5 stop. Keep that confirmation email.</li><li>YMCA: done. Termination confirmed Dec 4; the family membership ends Jan 31 with a $0 balance. Keep the printout.</li></ul></div></details><details><summary><h3>Dates, in order</h3></summary><div class="body"><ul class="tl" id="tl"><li data-d="2026-12-01"><span class="d">Dec 1</span><span>Sent: lease vacate-form request, electric, water and trash, and YMCA stops, church moms' group note</span></li><li data-d="2026-12-04"><span class="d">Dec 4</span><span>YMCA termination confirmed: ends Jan 31, $0 balance</span></li><li data-d="2026-12-22"><span class="d">Dec 22</span><span>Call Spectrum to cancel, end date Feb 5 (on your calendar)</span></li><li data-d="2026-12-31"><span class="d">Dec</span><span>Orders arrive: email them to the lease office the same day, then e-sign their vacate form. Space-A letter signed by the commander.</span></li><li data-d="2026-12-31"><span class="d">Dec 31</span><span>Lease notice target</span></li><li data-d="2027-01-08"><span class="d">Jan 8</span><span>Equifax active duty alert</span></li><li data-d="2027-01-14"><span class="d">Jan 11 to 14</span><span>Dad on leave: pack and sort what's worth storing</span></li><li data-d="2027-01-22"><span class="d">Jan 22</span><span>Modem and router back to the Killeen Spectrum store. Mailing address changes this week.</span></li><li data-d="2027-01-25"><span class="d">Jan 25</span><span>USPS forwarding starts (already set)</span></li><li data-d="2027-01-27"><span class="d">Jan 25 to 27</span><span>Truck day and storage move-in</span></li><li data-d="2027-01-27"><span class="d">Jan 27</span><span>Carpet cleaning, arrives 10 AM to noon</span></li><li data-d="2027-01-28"><span class="d">Jan 28</span><span>Pest spray 9 AM. House empty, cleaned and repaired for inspection</span></li><li data-d="2027-01-29"><span class="d">Jan 29</span><span>Move-out inspection with Linnemann: keys, garage remotes</span></li><li data-d="2027-01-31"><span class="d">Jan 31</span><span>YMCA membership ends</span></li><li data-d="2027-02-05"><span class="d">Feb 5</span><span>Electric and water stop (inspection plus five business days)</span></li><li data-d="2027-02-02"><span class="d">End of Jan</span><span>Corolla to the grandparents'; Mom drives Dad back</span></li><li data-d="2027-02-03"><span class="d">Feb 3</span><span>Dad deploys</span></li><li data-d="2027-02-10"><span class="d">First week of Feb</span><span>Mom and the girls to Awendaw. Next steps are in Charleston Life.</span></li></ul><div class="flag">Still open: where everyone sleeps Jan 30 to Feb 3.</div></div></details><details><summary><h3>Lease and orders</h3></summary><div class="body"><ul><li>Get official orders.</li><li>Email the orders to the property manager the day they arrive. They then e-send their vacate form for both of you to sign. <a class="btn" href="tel:+12543122151">Call property manager</a></li><li>Texas law: the lease ends 30 days after the first rent date after notice. Notice by Dec 31 means it ends Jan 31; January notice runs to about Mar 3. Linnemann wants its own vacate form plus orders. <a class="btn" href="tel:+12542877908">Call Legal</a></li><li>Set the move-out walkthrough. Return keys and garage remotes.</li><li>Clean before the walkthrough.</li><li>Deposit refund goes to the new mailing address.</li><li>Stop the rent autopay after the last payment.</li></ul></div></details><details><summary><h3>Move-out rules from the lease</h3></summary><div class="body"><p>From the move-out addendum the lease office sent Dec 2. Their preferred cleaners, carpet and pest companies are in that email.</p><ul><li>Booked Dec 3: carpet steam clean Wed Jan 27, pest spray Thu Jan 28 (cash; get a dated receipt). Bring both receipts Jan 29.</li><li>Utilities stay on for the inspection and five business days after, or $100 for each one shut off early.</li><li>Carpets: professional steam cleaning, receipt shown at inspection. Rental machines don't count. Pets need an enzyme treatment.</li><li>Pest control: professional spray when you leave, receipt at inspection, or they bill their own.</li><li>New HVAC filters, access panel left open.</li><li>Fridge: defrosted, cleaned, unplugged, doors open, pulled out and cleaned behind.</li><li>Nail and screw holes professionally patched to match.</li><li>Bulk trash gone before keys, or a hauling charge comes out of the deposit.</li><li>Failed inspection: $100 fee. Anything they order for you: $75 per service.</li></ul></div></details><details><summary><h3>Storage and truck</h3></summary><div class="body"><ul><li>Best fit now: Extra Space on S Fort Hood St, Killeen, 10x30, $179 a month online (Dec 2). Jasper Dr no longer lists a 10x30. Nothing reserved yet.</li><li>Backups: Extra Space or Public Storage 10x20 about $58; Amy's Attic 10x25 about $184 with military discount. <a class="btn" href="tel:+12548709757">Call Amy's Attic</a></li><li>Check whether USAA covers stored things before buying the unit's plan.</li><li>Lock, card autopay, new mailing address on the contract.</li><li>Rental truck by early January. Dad loads it.</li></ul></div></details><details><summary><h3>Moving the stuff</h3></summary><div class="body"><ul><li>Most furniture and boxes go to storage.</li><li>Carnival load for Awendaw: kids' gear, clothes, essentials, documents.</li><li>Corolla goes to the grandparents' end of January.</li><li>Sell or donate what isn't worth storing.</li></ul></div></details><details><summary><h3>Shut-offs Feb 5</h3></summary><div class="body"><p>Final bills go to the new mailing address.</p><div class="flag">The lease wants utilities on through the inspection plus five business days, or $100 each. Plan: inspection Fri Jan 29, so stops go Fri Feb 5.</div><ul><li>Frontier electric: not scheduled yet. They only take stops 30 days out; call Jan 6 to set a Feb 5 stop. Move-out fee waived. Skip their renewal offers.</li><li>City of Killeen water and trash: done. Disconnect form signed Dec 3 for Feb 5.</li><li>Spectrum: call 844-242-9935 on Tue Dec 22 (on your calendar) to cancel, end date Feb 5. Get a confirmation number. Return the modem and router to the Killeen store Fri Jan 22. <a class="btn" href="tel:+18442429935">Call Spectrum</a></li><li>YMCA: done. Confirmed Dec 4, membership ends Jan 31, $0 balance.</li><li>USAA renters policy.</li></ul></div></details><details><summary><h3>Mailing address changes</h3></summary><div class="body"><p>Week of Jan 18. Mail goes to the grandparents' address in Texas; cards and banks are already there.</p><ul><li>USPS forwarding: done, starts Jan 25.</li><li>Property manager: forwarding address for the deposit and final bill.</li><li>Final bills: Spectrum. Electric and water already have the new address.</li><li>Kia Finance billing address, if not done.</li><li>T-Mobile billing address: done.</li><li>Storage contract.</li><li>Church and Compassion receipts.</li><li>Voter registration stays the same; ask for absentee ballots by mail.</li></ul></div></details><details><summary><h3>Army paperwork before Feb 3</h3></summary><div class="body"><ul><li>Space-A letter: draft is in Drive, Army folder. Add DoD IDs and dates, get the commander's signature. Mom carries it with ID cards.</li><li>Equifax active duty alert, Jan 8.</li><li>Fort Hood Legal: ask about Mom's 2026 SC taxes while there.</li><li>Add the baby and the new address to the kids' emergency plan.</li><li>Separation and overseas pay start Feb 1.</li></ul></div></details></div></section>
+<section class="band"><div class="wrap"><footer><p>After Feb 3, everything lives in <a href="https://charleston-life.vercel.app">Charleston Life</a>. Prices are as listed online and change. No passwords or account numbers live here.</p></footer></div></section>
+<script>
+{const day=864e5,now=new Date();const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const left=s=>{const[y,m,d]=s.split("-").map(Number);return Math.max(0,Math.round((new Date(y,m-1,d)-t)/day))};
+document.getElementById("c1").textContent=left("2027-01-29");
+document.getElementById("c2").textContent=left("2027-02-03");
+for(const li of document.querySelectorAll("#tl li")){const[y,m,d]=li.dataset.d.split("-").map(Number);if(new Date(y,m-1,d)<t)li.classList.add("past")}}
+</script>
+<script>
+(()=>{const KEY="otd-donext-v1",DEF=[{"id": "o1", "t": "Email your orders to the lease office", "d": "Linnemann replied Dec 2: they send their vacate form only after you email your orders. Then you and Mom e-sign it. Done by Dec 31, the lease ends Jan 31; in January it runs to about Mar 3.", "b": [["Call manager", "tel:+12543122151"], ["Call Legal", "tel:+12542877908"]]}, {"id": "o2", "t": "Reserve the storage unit", "d": "Best fit now: Extra Space on S Fort Hood St, 10x30, $179 a month online (Dec 2). Jasper Dr no longer lists a 10x30. Ask for the military discount. Move-in Jan 25 to 29.", "b": [["See unit", "https://www.extraspace.com/storage/facilities/us/TX/Killeen/1000000693"], ["Call", "tel:+12543047929"]]}, {"id": "o3", "t": "Reserve the rental truck", "d": "Penske takes 15% off with code MILITARY (bring your ID). Book by early January for Jan 25 to 29.", "b": [["Penske military", "https://www.pensketruckrental.com/military-discount/"]]}, {"id": "o4", "t": "Register the girls at Sweetgrass Pediatrics", "d": "Tricare is on their accepted list. Fill the online form once per girl; they text back within a business day. Then call to confirm Tricare Prime East.", "b": [["Register", "https://sweetgrasspediatrics.com/new-patient-registration/"], ["Call", "tel:+18432160201"]]}, {"id": "o5", "t": "Apply for fall 2027 preschool", "d": "Christ Church Day School takes sign-ups in January and February. The oldest would likely be in the Twos. More options in Charleston Life under Kids.", "b": [["Enrollment", "https://www.christchurchdayschoolmtp.org/enrollment--tuition.html"], ["Call school", "tel:+18438849197"]]}, {"id": "o6", "t": "Call Spectrum Tue Dec 22", "d": "Spectrum only cancels by phone. It's on your calendar for Dec 22, 9 AM. Ask for an end date of Feb 5, a confirmation number, a waiver of any early fee for the military move, and the final bill to the new mailing address. Then take the modem and router to the Killeen Spectrum store on Fri Jan 22.", "b": [["Call Spectrum", "tel:+18442429935"]]}, {"id": "o7", "t": "Carpet Jan 27, pest Jan 28: keep the receipts", "d": "Both booked Dec 3. Carpet: Local Carpet Cleaning Co., Wed Jan 27, arrives 10 AM to noon, $230. Pest: Affordable Pest, Thu Jan 28, 9 AM, $140 cash; ask for a dated receipt with the address. Show both receipts at the Jan 29 inspection.", "b": [["Call carpet", "tel:+12546042255"], ["Call pest", "tel:+12543681206"]]}, {"id": "o8", "t": "Set up your phone for Poland", "d": "Before Feb 3, while still in the US: turn on Wi-Fi Calling and set its emergency address. In Poland: get a prepaid Polish eSIM (Orange, Play or Plus) for data. Make the eSIM your data line and keep T-Mobile as the default for calls and texts. Turn data roaming off on the T-Mobile line.", "b": []}, {"id": "o9", "t": "Water and trash stop: done", "d": "The city's disconnect form was signed Dec 3 for Fri Feb 5. Final bill and the $90 deposit refund go to the new mailing address. Keep the confirmation email.", "b": [], "done": true}, {"id": "o10", "t": "Book nail-hole patching by Jan 8", "d": "The lease wants nail and screw holes professionally patched to match, or they bill it. Book for the week of Jan 25, before the Jan 29 inspection.", "b": []}, {"id": "o11", "t": "YMCA cancellation: done", "d": "Termination confirmed Dec 4. The family membership ends Jan 31 with a $0 balance. Keep the printout.", "b": [], "done": true}];const $=i=>document.getElementById(i);
+const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(_){}const had=Array.isArray(L);if(!had)L=DEF.map(x=>({...x}));else L=L.map(x=>{const n=DEF.find(y=>y.id===x.id);return n?{...x,t:n.t,d:n.d,b:n.b}:x});
+const SK=KEY+"_seen";let S;try{S=JSON.parse(localStorage.getItem(SK))}catch(_){}if(!Array.isArray(S))S=had?L.map(x=>x.id).concat(["o1","o2","o3","o4","o5","d1","d2","d3","d4","d5","d6"]):[];
+DEF.forEach(d=>{if(!S.includes(d.id)&&!L.some(x=>x.id===d.id))L.push({...d})});S=[...new Set(S.concat(DEF.map(x=>x.id)))];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(L));localStorage.setItem(SK,JSON.stringify(S))}catch(_){}};save();
+const okHref=h=>/^(tel:|https:)/.test(h);
+function draw(){const open=L.filter(x=>!x.done).length;const b=$("dnleft");b.textContent=open?open+" left":"All done";b.classList.toggle("zero",!open);
+ const sorted=[...L.filter(x=>!x.done),...L.filter(x=>x.done)];
+ $("tdl").innerHTML=sorted.length?sorted.map(x=>`<li class="${x.done?"done":""}" data-id="${e(x.id)}"><label><input type="checkbox" ${x.done?"checked":""} aria-label="Done: ${e(x.t)}"><span><b>${e(x.t)}</b>${x.d?`<small>${e(x.d)}</small>`:""}</span></label><button class="x" type="button" aria-label="Remove ${e(x.t)}">&times;</button>${(x.b||[]).length?`<div class="tbtns">${x.b.filter(y=>okHref(y[1])).map(y=>`<a href="${e(y[1])}"${y[1].startsWith("https:")?' target="_blank" rel="noopener"':""}>${e(y[0])}</a>`).join("")}</div>`:""}</li>`).join(""):'<li class="tempty" style="display:block">Nothing left. Add one below.</li>'}
+$("tdl").addEventListener("change",ev=>{const li=ev.target.closest("li");if(!li)return;const x=L.find(y=>y.id===li.dataset.id);if(x){x.done=ev.target.checked;save();setTimeout(draw,250)}});
+$("tdl").addEventListener("click",ev=>{const btn=ev.target.closest(".x");if(!btn)return;const li=btn.closest("li");L=L.filter(y=>y.id!==li.dataset.id);save();draw()});
+$("tadd").addEventListener("submit",ev=>{ev.preventDefault();const v=$("tnew").value.trim();if(!v)return;L.unshift({id:"u"+Date.now(),t:v.slice(0,140)});$("tnew").value="";save();draw()});
+$("tclr").addEventListener("click",()=>{L=L.filter(x=>!x.done);save();draw()});
+$("trst").addEventListener("click",()=>{if(confirm("Put the original list back? Your own items and checkmarks will be cleared.")){L=DEF.map(x=>({...x}));save();draw()}});
+draw()})();
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+</script>
+</body>
+</html>

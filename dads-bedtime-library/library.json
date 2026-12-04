@@ -1,0 +1,13 @@
+{
+ "updated": "2026-12-02",
+ "stories": [],
+ "everyday": [],
+ "holidays": [
+  {"key": "valentines", "title": "Valentine's Day", "emoji": "❤️", "date": "2027-02-14", "id": ""},
+  {"key": "easter", "title": "Easter", "emoji": "🐣", "date": "2027-03-28", "id": ""},
+  {"key": "mothers", "title": "Mother's Day", "emoji": "🌷", "date": "2027-05-09", "id": ""},
+  {"key": "july4", "title": "4th of July", "emoji": "🎆", "date": "2027-07-04", "id": ""},
+  {"key": "bday-big", "title": "Big sister's birthday", "emoji": "🎂", "date": "2027-11-05", "id": ""},
+  {"key": "bday-baby", "title": "Little sister's birthday", "emoji": "🧁", "date": "", "id": ""}
+ ]
+}

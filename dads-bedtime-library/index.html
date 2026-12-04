@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dad's Bedtime Library</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1b2340">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bedtime">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon-192.png">
+<script>{const t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}</script>
+<style>
+:root{
+ --bg:#fbf6ec;--card:#fff;--ink:#22223a;--soft:#6b6880;--line:#e8e0cf;
+ --hero1:#2a3466;--hero2:#4a3f8f;--heroInk:#fff;
+ --moon:#ffd98a;--btn:#ff9f5a;--btnInk:#2a1a07;--btn2:#5b6bd6;--btn2Ink:#fff;
+ --lock:#efe8da;--lockInk:#8a8170;
+ --t1:#ffd6c2;--t2:#cfe3ff;--t3:#d9f2d4;--t4:#f3d9ff;--t5:#fff0b8;--t6:#ffd0dc;
+ color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+ --bg:#12162b;--card:#1d2240;--ink:#f3f1ff;--soft:#a9a7c6;--line:#2c3260;
+ --hero1:#232b58;--hero2:#3b3280;--btn:#ffab6e;--btn2:#7181f0;
+ --lock:#22284a;--lockInk:#8d8bb0;
+ --t1:#5a3a33;--t2:#2e4467;--t3:#2f4d36;--t4:#4b3460;--t5:#5a4d22;--t6:#5c3240;
+ color-scheme:dark}}
+:root[data-theme=dark]{
+ --bg:#12162b;--card:#1d2240;--ink:#f3f1ff;--soft:#a9a7c6;--line:#2c3260;
+ --hero1:#232b58;--hero2:#3b3280;--btn:#ffab6e;--btn2:#7181f0;
+ --lock:#22284a;--lockInk:#8d8bb0;
+ --t1:#5a3a33;--t2:#2e4467;--t3:#2f4d36;--t4:#4b3460;--t5:#5a4d22;--t6:#5c3240;
+ color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.35 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ padding:0 0 calc(28px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.hero{background:linear-gradient(160deg,var(--hero1),var(--hero2));color:var(--heroInk);
+ padding:calc(22px + env(safe-area-inset-top)) 0 26px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.hero .stars{position:absolute;inset:0;pointer-events:none;opacity:.8;
+ background-image:radial-gradient(2px 2px at 12% 30%,#fff8,transparent),radial-gradient(2px 2px at 30% 12%,#fff9,transparent),
+ radial-gradient(1.5px 1.5px at 70% 22%,#fffa,transparent),radial-gradient(2px 2px at 88% 40%,#fff8,transparent),
+ radial-gradient(1.5px 1.5px at 55% 8%,#fff9,transparent),radial-gradient(2px 2px at 92% 12%,#fffb,transparent)}
+.title{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:.2px;position:relative}
+.moon{width:34px;height:34px;border-radius:50%;box-shadow:inset -9px -3px 0 0 var(--moon);transform:rotate(-20deg);flex:none}
+.count{margin-top:18px;display:flex;align-items:baseline;gap:10px;position:relative}
+.count b{font-size:56px;line-height:1;font-weight:900;color:var(--moon)}
+.count span{font-size:19px;font-weight:700;opacity:.95}
+.big{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:22px;padding:18px 18px;margin-top:14px;
+ font:inherit;text-align:left;cursor:pointer;min-height:86px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.big .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:26px;flex:none;background:rgba(255,255,255,.35)}
+.big .tx{display:flex;flex-direction:column;min-width:0}
+.big .l1{font-size:22px;font-weight:900}
+.big .l2{font-size:16px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b1{background:var(--btn);color:var(--btnInk)}
+.b2{background:var(--btn2);color:var(--btn2Ink)}
+.bh{background:#e8456b;color:#fff}
+.big.off{opacity:.55;pointer-events:none}
+h2{font-size:20px;font-weight:900;margin:28px 2px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border-radius:20px;padding:14px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;
+ color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.10)}
+.tile:active{transform:translateY(2px)}
+.tile .bk{font-size:34px}
+.tile .nm{font-size:17px;font-weight:800;line-height:1.2}
+.tile.tonight{outline:3px solid var(--btn);outline-offset:-3px}
+.tile .tag{font-size:13px;font-weight:800;color:var(--soft)}
+.row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:14px 16px;margin-bottom:10px;min-height:72px}
+.row .em{font-size:30px;width:40px;text-align:center}
+.row .nm{font-weight:800;font-size:18px}
+.row .sub{font-size:15px;color:var(--soft);font-weight:600}
+.row .go{margin-left:auto;background:var(--btn2);color:var(--btn2Ink);font-weight:900;border-radius:14px;padding:12px 16px;font-size:16px}
+.row.locked{background:var(--lock);border-color:transparent;color:var(--lockInk)}
+.row.locked .sub{color:var(--lockInk)}
+.row.locked .go{background:transparent;color:var(--lockInk);padding:12px 4px;font-size:22px}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:22px 18px;text-align:center;color:var(--soft);font-weight:700}
+.foot{margin-top:30px;text-align:center}
+.ghost{font:inherit;font-weight:800;font-size:16px;color:var(--soft);background:transparent;border:2px solid var(--line);border-radius:16px;padding:14px 22px;cursor:pointer}
+dialog{border:0;border-radius:24px;padding:22px;width:min(92vw,440px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,12,30,.55)}
+dialog h3{margin:0 0 16px;font-size:21px}
+dialog label{display:block;font-weight:800;margin:14px 0 6px}
+dialog input{width:100%;font:inherit;font-size:19px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+dialog .save{width:100%;margin-top:22px;border:0;border-radius:18px;padding:18px;font:inherit;font-size:20px;font-weight:900;background:var(--btn);color:var(--btnInk)}
+dialog .cancel{width:100%;margin-top:10px;border:0;background:transparent;font:inherit;font-weight:800;color:var(--soft);padding:12px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="stars"></div><div class="wrap">
+ <div class="title"><div class="moon"></div>Dad's Bedtime Library</div>
+ <div class="count" id="count"></div>
+</div></header>
+<main class="wrap">
+ <div id="today"></div>
+ <a id="tonight" class="big b1" target="_blank" rel="noopener"><div class="ic">▶</div><div class="tx"><div class="l1">Tonight's story</div><div class="l2" id="tonightName"></div></div></a>
+ <a id="hello" class="big b2" target="_blank" rel="noopener"><div class="ic">👋</div><div class="tx"><div class="l1">Today's hello from Dad</div><div class="l2" id="helloSub"></div></div></a>
+ <h2>All the stories</h2>
+ <div id="stories"></div>
+ <h2>Holiday surprises</h2>
+ <div id="holidays"></div>
+ <div class="foot"><button class="ghost" id="edit">Change dates</button></div>
+</main>
+<dialog id="dlg">
+ <form method="dialog" id="form">
+  <h3>Change dates</h3>
+  <label for="home">Dad comes home</label>
+  <input type="date" id="home">
+  <label for="bday">Little sister's birthday</label>
+  <input type="date" id="bday">
+  <button class="save" value="save">Save</button>
+  <button class="cancel" value="cancel" type="submit">Cancel</button>
+ </form>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const DEF_HOME="2027-11-01";
+const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+const set=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+const pad=n=>String(n).padStart(2,"0");
+const now=new Date();
+const TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const dnum=s=>{const[y,m,d]=s.split("-").map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const DAY=dnum(TODAY);
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const nice=s=>{const[y,m,d]=s.split("-").map(Number);return MON[m-1]+" "+d};
+const url=id=>"https://drive.google.com/file/d/"+encodeURIComponent(id)+"/view";
+const COLORS=["--t1","--t2","--t3","--t4","--t5","--t6"];
+const BOOKS=["📕","📗","📘","📙","📔","📒"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function demo(L){if(!/[?&]demo=1/.test(location.search))return L;
+ L.stories=["Goodnight Moon","The Very Hungry Caterpillar","Brown Bear, Brown Bear","Llama Llama Red Pajama","Guess How Much I Love You"].map((t,i)=>({title:t,id:"demo"+i}));
+ L.everyday=[{id:"d1"},{id:"d2"}];L.holidays.forEach((h,i)=>{if(i<4)h.id="h"+i});L.holidays[0].date="2026-12-01";return L}
+
+function render(L){
+ L=demo(L);
+ const home=get("bl_home",DEF_HOME),bday=get("bl_bday","");
+ const left=dnum(home)-DAY;
+ $("count").innerHTML=left>0?`<b>${left}</b><span>${left===1?"day":"days"} until Dad's home</span>`:`<b>🎉</b><span>Dad's home!</span>`;
+ const S=(L.stories||[]).filter(s=>s&&s.id),E=(L.everyday||[]).filter(s=>s&&s.id);
+ const tIdx=S.length?((DAY%S.length)+S.length)%S.length:-1;
+ const tn=$("tonight");
+ if(S.length){tn.href=url(S[tIdx].id);tn.classList.remove("off");$("tonightName").textContent=S[tIdx].title}
+ else{tn.removeAttribute("href");tn.classList.add("off");$("tonightName").textContent="Coming soon"}
+ const he=$("hello");
+ if(E.length){he.href=url(E[((DAY%E.length)+E.length)%E.length].id);he.classList.remove("off");$("helloSub").textContent="A new one every day"}
+ else{he.removeAttribute("href");he.classList.add("off");$("helloSub").textContent="Coming soon"}
+ $("stories").innerHTML=S.length?`<div class="grid">${S.map((s,i)=>`<a class="tile${i===tIdx?" tonight":""}" style="background:var(${COLORS[i%6]})" href="${esc(url(s.id))}" target="_blank" rel="noopener"><div class="bk">${BOOKS[i%6]}</div><div><div class="tag">${i===tIdx?"TONIGHT":""}</div><div class="nm">${esc(s.title)}</div></div></a>`).join("")}</div>`
+  :`<div class="empty">📚 Dad's stories will show up here.</div>`;
+ const H=(L.holidays||[]).map(h=>({...h,date:h.key==="bday-baby"&&!h.date?bday:h.date})).filter(h=>h.id&&h.date).sort((a,b)=>a.date<b.date?-1:1);
+ const todays=H.find(h=>h.date===TODAY);
+ $("today").innerHTML=todays?`<a class="big bh" href="${esc(url(todays.id))}" target="_blank" rel="noopener"><div class="ic">${todays.emoji}</div><div class="tx"><div class="l1">Happy ${esc(todays.title)}!</div><div class="l2">Dad made a video for today</div></div></a>`:"";
+ $("holidays").innerHTML=H.length?H.map(h=>{const open=h.date<=TODAY;
+  return open?`<a class="row" href="${esc(url(h.id))}" target="_blank" rel="noopener"><div class="em">${h.emoji}</div><div><div class="nm">${esc(h.title)}</div><div class="sub">${nice(h.date)}</div></div><div class="go">Watch</div></a>`
+  :`<div class="row locked"><div class="em">${h.emoji}</div><div><div class="nm">${esc(h.title)}</div><div class="sub">Opens ${nice(h.date)}</div></div><div class="go">🔒</div></div>`}).join("")
+  :`<div class="empty">🎁 Holiday videos will show up here and open on the day.</div>`;
+}
+let LIB={stories:[],everyday:[],holidays:[]};
+fetch("/library.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{LIB=j;render(LIB)}).catch(()=>render(LIB));
+render(LIB);
+$("edit").onclick=()=>{$("home").value=get("bl_home",DEF_HOME);$("bday").value=get("bl_bday","");$("dlg").showModal()};
+$("dlg").addEventListener("close",()=>{if($("dlg").returnValue==="save"){set("bl_home",$("home").value);set("bl_bday",$("bday").value);render(LIB)}});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+</script>
+</body>
+</html>
