@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wifey Workout Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF9F4;
+    --cream-deep:#FBEFE6;
+    --blush:#F4C7C0;
+    --blush-soft:#FBE3DF;
+    --rose:#B8677D;
+    --rose-deep:#9C4C63;
+    --plum:#5C3A4E;
+    --sage:#A9BFA0;
+    --sage-deep:#7F9A77;
+    --gold:#D4A857;
+    --ink:#4A3540;
+    --white:#FFFFFF;
+    --radius-lg:28px;
+    --radius-md:18px;
+    --radius-sm:12px;
+    --shadow:0 12px 32px -12px rgba(92,58,78,0.18);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Work Sans',sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{font-family:'Fraunces',serif;}
+  ::selection{background:var(--blush);color:var(--plum);}
+
+  /* ---------- top bloom decoration ---------- */
+  .bloom-bg{
+    position:fixed;top:0;left:0;right:0;height:420px;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(244,199,192,0.55), transparent 42%),
+      radial-gradient(circle at 88% 2%, rgba(169,191,160,0.4), transparent 38%),
+      radial-gradient(circle at 55% -10%, rgba(212,168,87,0.25), transparent 45%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ---------- header / hero ---------- */
+  header.hero{
+    position:relative;
+    z-index:1;
+    max-width:960px;
+    margin:0 auto;
+    padding:52px 24px 20px;
+    text-align:center;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12.5px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--rose-deep);font-weight:600;
+    background:var(--white);
+    padding:7px 16px;border-radius:999px;
+    box-shadow:var(--shadow);
+  }
+  .eyebrow svg{width:13px;height:13px;}
+  h1.title{
+    font-size:clamp(38px,7vw,64px);
+    font-weight:600;
+    font-style:italic;
+    margin:18px 0 6px;
+    color:var(--plum);
+    line-height:1.05;
+  }
+  .subtitle{
+    font-size:16.5px;
+    color:#8A6E7A;
+    max-width:480px;
+    margin:0 auto;
+    line-height:1.55;
+  }
+  .subtitle b{color:var(--rose-deep);font-weight:600;}
+
+  /* ---------- countdown + progress ring row ---------- */
+  .hero-stats{
+    position:relative;z-index:1;
+    max-width:920px;margin:34px auto 0;
+    display:grid;grid-template-columns:1fr 1.15fr 1fr;
+    gap:16px;padding:0 24px;
+  }
+  @media(max-width:760px){.hero-stats{grid-template-columns:1fr;}}
+  .stat-card{
+    background:var(--white);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow);
+    padding:22px 20px;
+    text-align:center;
+  }
+  .stat-card .label{
+    font-size:11.5px;letter-spacing:0.1em;text-transform:uppercase;
+    color:#B08694;font-weight:600;margin-bottom:6px;
+  }
+  .stat-card .value{
+    font-family:'Fraunces',serif;font-size:36px;font-weight:600;color:var(--plum);
+  }
+  .stat-card .value small{font-size:16px;font-weight:500;color:#B08694;}
+
+  .ring-card{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .ring-wrap{position:relative;width:150px;height:150px;margin:4px auto 8px;}
+  .ring-wrap svg{transform:rotate(-90deg);}
+  .ring-center{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  .ring-center .n{font-family:'Fraunces',serif;font-size:26px;font-weight:600;color:var(--rose-deep);}
+  .ring-center .u{font-size:10.5px;color:#B08694;letter-spacing:0.06em;text-transform:uppercase;}
+
+  /* ---------- glute badge ---------- */
+  .glute-badge{
+    display:inline-flex;align-items:center;gap:8px;
+    margin-top:6px;font-size:12.5px;font-weight:600;color:var(--sage-deep);
+    background:#F1F6EE;padding:6px 14px;border-radius:999px;
+  }
+  .glute-badge.short{color:var(--gold);background:#FBF2E2;}
+
+  /* ---------- nav tabs ---------- */
+  nav.tabs{
+    position:sticky;top:0;z-index:5;
+    background:rgba(255,249,244,0.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid #F0DFE1;
+    margin-top:46px;
+  }
+  .tabs-inner{
+    max-width:920px;margin:0 auto;padding:12px 24px;
+    display:flex;gap:8px;overflow-x:auto;
+  }
+  .tab-btn{
+    flex:0 0 auto;
+    font-family:'Work Sans',sans-serif;
+    font-size:14px;font-weight:600;
+    color:#B08694;background:transparent;border:none;
+    padding:10px 16px;border-radius:999px;cursor:pointer;
+    transition:all .18s ease;white-space:nowrap;
+  }
+  .tab-btn:hover{background:var(--blush-soft);color:var(--rose-deep);}
+  .tab-btn.active{background:var(--rose);color:var(--white);box-shadow:0 6px 16px -6px rgba(184,103,125,0.55);}
+
+  main{max-width:920px;margin:0 auto;padding:32px 24px 90px;position:relative;z-index:1;}
+  section.panel{display:none;}
+  section.panel.active{display:block;animation:fade .35s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  h2.section-title{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:600;
+    font-size:28px;color:var(--plum);margin:0 0 4px;
+  }
+  p.section-sub{color:#8A6E7A;font-size:14.5px;margin:0 0 22px;line-height:1.5;}
+
+  /* ---------- day cards ---------- */
+  .day-card{
+    background:var(--white);border-radius:var(--radius-lg);
+    box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden;
+  }
+  .day-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 24px;cursor:pointer;
+    background:linear-gradient(120deg,var(--blush-soft),#FFF9F4);
+  }
+  .day-head .dinfo .dname{font-family:'Fraunces',serif;font-size:20px;font-weight:600;color:var(--plum);}
+  .day-head .dinfo .dtag{font-size:12.5px;color:var(--rose-deep);font-weight:600;margin-top:2px;}
+  .day-head .chev{transition:transform .25s ease;color:var(--rose-deep);}
+  .day-card.open .chev{transform:rotate(180deg);}
+  .day-body{max-height:0;overflow:hidden;transition:max-height .35s ease;}
+  .day-card.open .day-body{max-height:1600px;}
+  .day-body-inner{padding:6px 24px 22px;}
+
+  .rest-day{
+    display:flex;align-items:center;gap:14px;padding:18px 24px;color:#B08694;font-size:14.5px;
+  }
+
+  .superset-group{
+    border-left:3px solid var(--sage);
+    padding-left:14px;margin:14px 0;
+  }
+  .superset-label{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--sage-deep);margin-bottom:8px;}
+
+  .ex-row{
+    display:flex;align-items:flex-start;gap:12px;
+    padding:10px 0;border-bottom:1px dashed #F0DFE1;
+  }
+  .ex-row:last-child{border-bottom:none;}
+  .ex-check{
+    flex:0 0 auto;width:22px;height:22px;border-radius:7px;border:2px solid var(--rose);
+    cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:2px;
+    transition:all .15s ease;background:var(--white);
+  }
+  .ex-check.checked{background:var(--rose);}
+  .ex-check.checked svg{display:block;}
+  .ex-check svg{display:none;width:12px;height:12px;stroke:white;}
+  .ex-main{flex:1;}
+  .ex-name{font-weight:600;font-size:15px;color:var(--ink);}
+  .ex-name.done{text-decoration:line-through;color:#C4A8AF;}
+  .ex-meta{font-size:13px;color:#B08694;margin-top:2px;}
+  .glute-pill{
+    display:inline-block;font-size:10.5px;font-weight:700;color:var(--sage-deep);
+    background:#EEF4EB;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;
+  }
+  .core-pill{
+    display:inline-block;font-size:10.5px;font-weight:700;color:var(--gold);
+    background:#FBF2E2;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;
+  }
+
+  .cardio-block{
+    background:var(--cream-deep);border-radius:var(--radius-md);padding:16px 18px;margin-top:14px;
+  }
+  .cardio-block .ctitle{font-weight:700;font-size:13.5px;color:var(--rose-deep);margin-bottom:4px;}
+  .cardio-block .cdesc{font-size:13.5px;color:#8A6E7A;line-height:1.5;}
+
+  /* ---------- glute tracker bar ---------- */
+  .glute-tracker{
+    background:linear-gradient(120deg,#F1F6EE,#FBF2E2);
+    border-radius:var(--radius-lg);padding:22px 24px;margin-bottom:26px;
+    display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  }
+  .glute-tracker .gt-text{flex:1;min-width:200px;}
+  .gt-title{font-family:'Fraunces',serif;font-weight:600;font-size:18px;color:var(--plum);}
+  .gt-sub{font-size:13px;color:#8A6E7A;margin-top:2px;}
+  .gt-bar-wrap{flex:1;min-width:180px;}
+  .gt-bar-bg{background:#fff;border-radius:999px;height:14px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,0.06);}
+  .gt-bar-fill{height:100%;background:linear-gradient(90deg,var(--sage),var(--sage-deep));border-radius:999px;transition:width .4s ease;}
+  .gt-count{font-size:12.5px;color:var(--sage-deep);font-weight:700;margin-top:6px;text-align:right;}
+
+  /* ---------- week switcher ---------- */
+  .week-switcher{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;
+  }
+  .week-pills{display:flex;gap:6px;flex-wrap:wrap;}
+  .week-pill{
+    font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;
+    color:var(--rose-deep);background:var(--white);border:1.5px solid var(--blush-soft);
+    padding:8px 15px;border-radius:999px;cursor:pointer;transition:all .15s ease;
+  }
+  .week-pill:hover{background:var(--blush-soft);}
+  .week-pill.active{background:var(--rose);border-color:var(--rose);color:var(--white);box-shadow:0 6px 14px -6px rgba(184,103,125,0.5);}
+  .week-auto-note{font-size:12px;color:#B08694;}
+  .week-auto-note button{
+    background:none;border:none;color:var(--sage-deep);font-weight:700;font-size:12px;
+    cursor:pointer;text-decoration:underline;padding:0;margin-left:4px;
+  }
+
+  /* ---------- cardio menu grid ---------- */
+  .zone-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px;}
+  @media(max-width:700px){.zone-grid{grid-template-columns:1fr;}}
+  .zone-card{
+    background:var(--white);border-radius:var(--radius-md);box-shadow:var(--shadow);padding:20px;
+    border-top:4px solid var(--sage);
+  }
+  .zone-card.mod{border-top-color:var(--gold);}
+  .zone-card.high{border-top-color:var(--rose);}
+  .zone-name{font-family:'Fraunces',serif;font-weight:600;font-size:18px;color:var(--plum);}
+  .zone-feel{font-size:12.5px;color:var(--rose-deep);font-weight:600;margin:4px 0 10px;}
+  .zone-desc{font-size:13.5px;color:#8A6E7A;line-height:1.5;margin-bottom:10px;}
+  .zone-time{font-size:12px;color:#B08694;font-weight:600;}
+
+  .activity-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:10px;}
+  .activity-chip{
+    background:var(--white);border:1.5px solid var(--blush-soft);border-radius:var(--radius-sm);
+    padding:14px 10px;text-align:center;font-size:13px;font-weight:600;color:var(--plum);
+  }
+  .activity-chip .emoji{font-size:22px;display:block;margin-bottom:4px;}
+
+  /* ---------- progress log ---------- */
+  .log-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+  @media(max-width:700px){.log-grid{grid-template-columns:1fr;}}
+  .log-card{background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:22px;}
+  .log-card .lc-label{font-size:11.5px;letter-spacing:0.08em;text-transform:uppercase;color:#B08694;font-weight:700;}
+  .log-card .lc-value{font-family:'Fraunces',serif;font-size:32px;color:var(--rose-deep);font-weight:600;margin-top:4px;}
+  .entry-form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+  .entry-form input{
+    font-family:'Work Sans',sans-serif;font-size:14px;padding:11px 14px;border-radius:12px;
+    border:1.5px solid var(--blush-soft);background:var(--white);flex:1;min-width:130px;
+  }
+  .entry-form input:focus{outline:2px solid var(--rose);outline-offset:1px;}
+  .btn-primary{
+    background:var(--rose);color:white;border:none;padding:11px 22px;border-radius:12px;
+    font-weight:600;font-size:14px;cursor:pointer;transition:background .15s ease;
+  }
+  .btn-primary:hover{background:var(--rose-deep);}
+  .btn-ghost{
+    background:transparent;color:var(--rose-deep);border:1.5px solid var(--blush-soft);
+    padding:10px 18px;border-radius:12px;font-weight:600;font-size:13.5px;cursor:pointer;
+  }
+  canvas#weightChart{width:100%;height:220px;}
+  .chart-card{background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:22px;margin-bottom:20px;}
+  .log-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  .log-table th{text-align:left;color:#B08694;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.05em;padding:8px 6px;border-bottom:1.5px solid var(--blush-soft);}
+  .log-table td{padding:9px 6px;border-bottom:1px dashed #F0DFE1;color:var(--ink);}
+  .log-table tr:last-child td{border-bottom:none;}
+  .del-btn{background:none;border:none;color:#D4A2AC;cursor:pointer;font-size:13px;}
+  .empty-note{color:#B08694;font-size:14px;padding:20px 0;text-align:center;}
+
+  /* ---------- calculator ---------- */
+  .calc-card{background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:26px;margin-bottom:18px;}
+  .calc-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+  select, .calc-row input{
+    font-family:'Work Sans',sans-serif;font-size:14px;padding:11px 14px;border-radius:12px;
+    border:1.5px solid var(--blush-soft);background:var(--cream);flex:1;min-width:140px;
+  }
+  .calc-result{
+    background:linear-gradient(120deg,var(--blush-soft),#FBF2E2);
+    border-radius:var(--radius-md);padding:20px;text-align:center;margin-top:6px;
+  }
+  .calc-result .cr-num{font-family:'Fraunces',serif;font-size:40px;font-weight:600;color:var(--rose-deep);}
+  .calc-result .cr-label{font-size:12.5px;color:#8A6E7A;margin-top:2px;}
+  .pct-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;}
+  @media(max-width:600px){.pct-grid{grid-template-columns:repeat(2,1fr);}}
+  .pct-cell{background:var(--cream);border-radius:10px;padding:10px 6px;text-align:center;}
+  .pct-cell .pv{font-weight:700;color:var(--plum);font-size:15px;}
+  .pct-cell .pl{font-size:10.5px;color:#B08694;}
+
+  footer{text-align:center;padding:30px 20px 50px;color:#C4A8AF;font-size:12.5px;position:relative;z-index:1;}
+  footer .heart{color:var(--rose);}
+</style>
+</head>
+<body>
+
+<div class="bloom-bg"></div>
+
+<header class="hero">
+  <span class="eyebrow">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.6-9.5-9.1C.7 8.4 2.4 5 6 5c2 0 3.4 1.1 4 2.3C10.6 6.1 12 5 14 5c3.6 0 5.3 3.4 3.5 6.9C19 16.4 12 21 12 21z"/></svg>
+    Bridesmaid Ready
+  </span>
+  <h1 class="title">Wifey Workout Plan</h1>
+  <p class="subtitle">Strong, glowing, and <b>glute-focused</b> — built to have you feeling incredible for your sister's big day.</p>
+</header>
+
+<div class="hero-stats">
+  <div class="stat-card">
+    <div class="label">Days to the Wedding</div>
+    <div class="value" id="countdownDays">--</div>
+  </div>
+  <div class="stat-card ring-card">
+    <div class="label">Goal Progress</div>
+    <div class="ring-wrap">
+      <svg width="150" height="150" viewBox="0 0 150 150">
+        <circle cx="75" cy="75" r="64" stroke="#F5E4E0" stroke-width="12" fill="none"/>
+        <circle id="progressRing" cx="75" cy="75" r="64" stroke="#B8677D" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402"/>
+      </svg>
+      <div class="ring-center">
+        <span class="n" id="lbsLostDisplay">0</span>
+        <span class="u">lbs of 30 lost</span>
+      </div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Weekly Glute Volume</div>
+    <div class="value"><span id="gluteWeeklyTotal">0</span><small>/15 sets</small></div>
+  </div>
+</div>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab-btn active" data-tab="plan">This Week's Plan</button>
+    <button class="tab-btn" data-tab="cardio">Cardio Menu</button>
+    <button class="tab-btn" data-tab="progress">Progress Log</button>
+    <button class="tab-btn" data-tab="calc">Strength Calculator</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ============ PLAN TAB ============ -->
+  <section class="panel active" id="panel-plan">
+    <h2 class="section-title">Your Training Week</h2>
+    <p class="section-sub">A 4-week rotation keeps things fresh — same structure and volume every week, different exercises. It advances on its own, or tap a week to preview it.</p>
+
+    <div class="week-switcher">
+      <div class="week-pills" id="weekPills"></div>
+      <div class="week-auto-note" id="weekAutoNote"></div>
+    </div>
+
+    <div class="glute-tracker">
+      <div class="gt-text">
+        <div class="gt-title">🍑 Glute Volume Tracker</div>
+        <div class="gt-sub">Sweet spot: <b>10–15 sets</b> of glute-focused work every week</div>
+      </div>
+      <div class="gt-bar-wrap">
+        <div class="gt-bar-bg"><div class="gt-bar-fill" id="gtBarFill" style="width:0%"></div></div>
+        <div class="gt-count"><span id="gtBarCount">0</span> / 15 sets this week</div>
+      </div>
+    </div>
+
+    <div id="dayList"></div>
+  </section>
+
+  <!-- ============ CARDIO TAB ============ -->
+  <section class="panel" id="panel-cardio">
+    <h2 class="section-title">Cardio, Your Way</h2>
+    <p class="section-sub">No set activity required — pick whatever's available at the Y and match it to the intensity zone your plan calls for.</p>
+
+    <div class="zone-grid">
+      <div class="zone-card">
+        <div class="zone-name">Easy Zone</div>
+        <div class="zone-feel">Conversational pace</div>
+        <div class="zone-desc">You can chat in full sentences the whole time. This is recovery and base-building work — it should feel almost too easy.</div>
+        <div class="zone-time">25–40 min</div>
+      </div>
+      <div class="zone-card mod">
+        <div class="zone-name">Moderate Zone</div>
+        <div class="zone-feel">Steady, a little breathless</div>
+        <div class="zone-desc">You could talk in short sentences, not paragraphs. This is your bread-and-butter fat-burning pace.</div>
+        <div class="zone-time">20–35 min</div>
+      </div>
+      <div class="zone-card high">
+        <div class="zone-name">Intense Zone</div>
+        <div class="zone-feel">Hard, intervals</div>
+        <div class="zone-desc">Talking is basically out. Push hard for a set time or distance, recover, repeat. Used sparingly for a metabolic boost.</div>
+        <div class="zone-time">12–20 min total work</div>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="font-size:20px;margin-top:8px;">Pick Your Activity</h2>
+    <p class="section-sub">Anything at the Y counts — mix it up so it stays fun.</p>
+    <div class="activity-grid">
+      <div class="activity-chip"><span class="emoji">🚶‍♀️</span>Walking</div>
+      <div class="activity-chip"><span class="emoji">🏃‍♀️</span>Jogging / Running</div>
+      <div class="activity-chip"><span class="emoji">🚴‍♀️</span>Bike / Spin</div>
+      <div class="activity-chip"><span class="emoji">🏊‍♀️</span>Swimming</div>
+      <div class="activity-chip"><span class="emoji">🚣‍♀️</span>Rowing Machine</div>
+      <div class="activity-chip"><span class="emoji">🧗‍♀️</span>Stair Climber</div>
+      <div class="activity-chip"><span class="emoji">⛸️</span>Elliptical</div>
+      <div class="activity-chip"><span class="emoji">🩰</span>Dance / Group Class</div>
+    </div>
+
+    <div class="cardio-block">
+      <div class="ctitle">How your week uses this</div>
+      <div class="cdesc">Wednesday calls for an <b>Easy Zone</b> session and Saturday calls for <b>Intense Zone</b> intervals — but the activity is always up to you. Swim on Wednesday, bike on Saturday, whatever sounds good that day.</div>
+    </div>
+  </section>
+
+  <!-- ============ PROGRESS TAB ============ -->
+  <section class="panel" id="panel-progress">
+    <h2 class="section-title">Progress Log</h2>
+    <p class="section-sub">Log your weight whenever you check in. Everything below updates automatically.</p>
+
+    <div class="log-grid">
+      <div class="log-card">
+        <div class="lc-label">Lbs to Go</div>
+        <div class="lc-value" id="lbsToGo">30.0</div>
+      </div>
+      <div class="log-card">
+        <div class="lc-label">Weeks Until the Wedding</div>
+        <div class="lc-value" id="weeksLeft">--</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <canvas id="weightChart"></canvas>
+    </div>
+
+    <div class="calc-card">
+      <div class="entry-form">
+        <input type="date" id="entryDate">
+        <input type="number" step="0.1" id="entryWeight" placeholder="Weight (lbs)">
+        <button class="btn-primary" onclick="addEntry()">Log Weight</button>
+      </div>
+      <table class="log-table" id="logTable">
+        <thead><tr><th>Date</th><th>Weight</th><th>Change</th><th></th></tr></thead>
+        <tbody id="logTableBody"></tbody>
+      </table>
+      <div class="empty-note" id="emptyNote">No entries yet — log your starting weight to begin tracking.</div>
+    </div>
+  </section>
+
+  <!-- ============ CALCULATOR TAB ============ -->
+  <section class="panel" id="panel-calc">
+    <h2 class="section-title">Strength Calculator</h2>
+    <p class="section-sub">Estimate your one-rep max from any working set, then see suggested weights at each percentage.</p>
+
+    <div class="calc-card">
+      <div class="calc-row">
+        <select id="calcExercise">
+          <option>Hip Thrust</option>
+          <option>Goblet Squat</option>
+          <option>Leg Press</option>
+          <option>Dumbbell Bench Press</option>
+          <option>Romanian Deadlift</option>
+          <option>Seated Cable Row</option>
+        </select>
+      </div>
+      <div class="calc-row">
+        <input type="number" id="calcWeight" placeholder="Weight lifted (lbs)">
+        <input type="number" id="calcReps" placeholder="Reps completed">
+      </div>
+      <button class="btn-primary" onclick="calc1RM()">Estimate 1RM</button>
+
+      <div class="calc-result" id="calcResultBox" style="display:none;">
+        <div class="cr-num" id="crNum">--</div>
+        <div class="cr-label">estimated one-rep max</div>
+        <div class="pct-grid" id="pctGrid"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>Made with <span class="heart">♥</span> for the strongest bridesmaid at the wedding.</footer>
+
+<script>
+/* ============ DATA ============ */
+const WEDDING_DATE = new Date('2027-01-16T00:00:00');
+const GOAL_LOSS = 30;
+
+/* Each week keeps identical volume/structure (same sets, same superset counts,
+   same muscle-group caps) — only the specific exercises rotate for variety. */
+function buildWeek(mon, tue, thu, fri, wedActivation){
+  return [
+    { key:'mon', name:'Monday', tag:'Glutes & Hamstrings', rest:false, exercises:mon },
+    { key:'tue', name:'Tuesday', tag:'Upper Body Push & Pull', rest:false, exercises:tue },
+    { key:'wed', name:'Wednesday', tag:'Easy Zone Cardio + Activation', rest:false, cardio:'easy', exercises:[
+      { name:wedActivation, meta:'2 sets × 15', glute:true },
+      { name:'Cardio — Easy Zone (your choice of activity)', meta:'25–35 min, conversational pace' },
+    ]},
+    { key:'thu', name:'Thursday', tag:'Glutes & Legs', rest:false, exercises:thu },
+    { key:'fri', name:'Friday', tag:'Full Body & Upper Finisher', rest:false, exercises:fri },
+    { key:'sat', name:'Saturday', tag:'Intense Zone Cardio', rest:false, cardio:'high', exercises:[
+      { name:'Cardio — Intense Zone Intervals (your choice of activity)', meta:'6–8 rounds: 30 sec hard / 90 sec easy' },
+    ]},
+    { key:'sun', name:'Sunday', tag:'Rest & Recovery', rest:true, exercises:[] },
+  ];
+}
+
+const WEEK1 = buildWeek(
+  [ // Monday
+    { name:'Barbell Hip Thrust', meta:'3 sets × 10–12', glute:true },
+    { superset:'A' },
+    { name:'Dumbbell Romanian Deadlift', meta:'3 sets × 10', glute:true },
+    { name:'Lying Hamstring Curl', meta:'3 sets × 12' },
+    { superset:'B' },
+    { name:'Walking Lunge', meta:'2 sets × 10/leg', glute:true },
+    { name:'Standing Calf Raise', meta:'3 sets × 15' },
+    { superset:'C' },
+    { name:'Single-Arm Dumbbell Row', meta:'3 sets × 12/side' },
+    { name:'Face Pull', meta:'2 sets × 15' },
+    { name:'Plank', meta:'3 sets × 30–45 sec', core:true },
+  ],
+  [ // Tuesday
+    { name:'Dumbbell Bench Press', meta:'4 sets × 10' },
+    { superset:'A' },
+    { name:'Lat Pulldown', meta:'3 sets × 12' },
+    { name:'Dumbbell Shoulder Press', meta:'3 sets × 10' },
+    { superset:'B' },
+    { name:'EZ-Bar Bicep Curl', meta:'3 sets × 12' },
+    { name:'Triceps Rope Pushdown', meta:'3 sets × 12' },
+    { superset:'C' },
+    { name:'Incline Dumbbell Press', meta:'3 sets × 10' },
+    { name:'Standing Calf Raise', meta:'3 sets × 15' },
+    { name:'Dead Bug', meta:'3 sets × 10/side', core:true },
+  ],
+  [ // Thursday
+    { name:'Leg Press (feet high & wide)', meta:'3 sets × 10' },
+    { superset:'A' },
+    { name:'Step-Up', meta:'3 sets × 10/leg', glute:true },
+    { name:'Leg Extension', meta:'2 sets × 12' },
+    { superset:'B' },
+    { name:'Hip Abduction Machine', meta:'2 sets × 15', glute:true },
+    { name:'Goblet Squat', meta:'2 sets × 10' },
+    { superset:'C' },
+    { name:'Back Extension', meta:'3 sets × 12' },
+    { name:'Adductor Machine', meta:'2 sets × 15' },
+    { name:'Side Plank', meta:'3 sets × 30 sec/side', core:true },
+  ],
+  [ // Friday
+    { superset:'A' },
+    { name:'Arnold Press', meta:'2 sets × 10' },
+    { name:'Hammer Curl', meta:'3 sets × 12' },
+    { superset:'B' },
+    { name:'Overhead Triceps Extension', meta:'3 sets × 12' },
+    { name:'Cable Woodchopper', meta:'3 sets × 15' },
+    { superset:'C' },
+    { name:"Farmer's Carry", meta:'3 sets × 30 sec' },
+    { name:'Suitcase Carry', meta:'3 sets × 30 sec/side' },
+    { name:'Bicycle Crunch', meta:'3 sets × 20', core:true },
+  ],
+  'Banded Lateral Walk'
+);
+
+const WEEK2 = buildWeek(
+  [ // Monday
+    { name:'Single-Leg Hip Thrust', meta:'3 sets × 8/leg', glute:true },
+    { superset:'A' },
+    { name:'Kettlebell Swing', meta:'3 sets × 15', glute:true },
+    { name:'Seated Hamstring Curl', meta:'3 sets × 12' },
+    { superset:'B' },
+    { name:'Curtsy Lunge', meta:'2 sets × 10/leg', glute:true },
+    { name:'Seated Calf Raise', meta:'3 sets × 15' },
+    { superset:'C' },
+    { name:'Chest-Supported Row', meta:'3 sets × 12' },
+    { name:'Reverse Pec Deck Fly', meta:'2 sets × 15' },
+    { name:'Side Plank Reach', meta:'3 sets × 30 sec/side', core:true },
+  ],
+  [ // Tuesday
+    { name:'Barbell Bench Press', meta:'4 sets × 8' },
+    { superset:'A' },
+    { name:'Assisted Pull-Up', meta:'3 sets × 8' },
+    { name:'Machine Shoulder Press', meta:'3 sets × 10' },
+    { superset:'B' },
+    { name:'Dumbbell Bicep Curl', meta:'3 sets × 12' },
+    { name:'Skull Crusher', meta:'3 sets × 12' },
+    { superset:'C' },
+    { name:'Cable Chest Fly', meta:'3 sets × 15' },
+    { name:'Seated Calf Raise', meta:'3 sets × 15' },
+    { name:'Cable Crunch', meta:'3 sets × 15', core:true },
+  ],
+  [ // Thursday
+    { name:'Hack Squat', meta:'3 sets × 10' },
+    { superset:'A' },
+    { name:'Lateral Step-Up', meta:'3 sets × 10/leg', glute:true },
+    { name:'Sissy Squat', meta:'2 sets × 10' },
+    { superset:'B' },
+    { name:'Cable Hip Abduction', meta:'2 sets × 15/leg', glute:true },
+    { name:'Front Squat (light)', meta:'2 sets × 8' },
+    { superset:'C' },
+    { name:'Reverse Hyperextension', meta:'3 sets × 12' },
+    { name:'Cable Adduction', meta:'2 sets × 15/side' },
+    { name:'Side Plank with Leg Lift', meta:'3 sets × 20 sec/side', core:true },
+  ],
+  [ // Friday
+    { superset:'A' },
+    { name:'Cable Lateral Raise', meta:'2 sets × 15' },
+    { name:'Cable Curl', meta:'3 sets × 12' },
+    { superset:'B' },
+    { name:'Triceps Kickback', meta:'3 sets × 12' },
+    { name:'Standing Oblique Twist', meta:'3 sets × 15' },
+    { superset:'C' },
+    { name:'Suitcase Carry (opposite)', meta:'3 sets × 30 sec/side' },
+    { name:"Farmer's Carry", meta:'3 sets × 30 sec' },
+    { name:'Mountain Climbers', meta:'3 sets × 20', core:true },
+  ],
+  'Clamshell'
+);
+
+const WEEK3 = buildWeek(
+  [ // Monday
+    { name:'Barbell Glute Bridge', meta:'3 sets × 12', glute:true },
+    { superset:'A' },
+    { name:'Good Morning', meta:'3 sets × 10', glute:true },
+    { name:'Stability Ball Hamstring Curl', meta:'3 sets × 15' },
+    { superset:'B' },
+    { name:'Reverse Lunge', meta:'2 sets × 10/leg', glute:true },
+    { name:'Calf Press on Leg Press', meta:'3 sets × 15' },
+    { superset:'C' },
+    { name:'Wide-Grip Cable Row', meta:'3 sets × 12' },
+    { name:'Band Pull-Apart', meta:'2 sets × 20' },
+    { name:'Weighted Plank', meta:'3 sets × 30 sec', core:true },
+  ],
+  [ // Tuesday
+    { name:'Push-Up (weighted if needed)', meta:'4 sets × 12' },
+    { superset:'A' },
+    { name:'Single-Arm Lat Pulldown', meta:'3 sets × 12/side' },
+    { name:'Landmine Press', meta:'3 sets × 10/side' },
+    { superset:'B' },
+    { name:'Cable Bicep Curl', meta:'3 sets × 15' },
+    { name:'Overhead Cable Extension', meta:'3 sets × 12' },
+    { superset:'C' },
+    { name:'Cable Chest Fly', meta:'3 sets × 15' },
+    { name:'Calf Press on Leg Press', meta:'3 sets × 15' },
+    { name:'Hanging Knee Raise', meta:'3 sets × 12', core:true },
+  ],
+  [ // Thursday
+    { name:'Goblet Squat', meta:'3 sets × 12' },
+    { superset:'A' },
+    { name:'Weighted Step-Up', meta:'3 sets × 8/leg', glute:true },
+    { name:'Single-Leg Leg Extension', meta:'2 sets × 12/leg' },
+    { superset:'B' },
+    { name:'Banded Hip Abduction', meta:'2 sets × 20', glute:true },
+    { name:'Split Squat', meta:'2 sets × 10/leg' },
+    { superset:'C' },
+    { name:'Good Morning (light)', meta:'3 sets × 10' },
+    { name:'Sumo Squat Hold', meta:'2 sets × 30 sec' },
+    { name:'Pallof Press', meta:'3 sets × 12/side', core:true },
+  ],
+  [ // Friday
+    { superset:'A' },
+    { name:'Landmine Press', meta:'2 sets × 10/side' },
+    { name:'Concentration Curl', meta:'3 sets × 10/side' },
+    { superset:'B' },
+    { name:'Diamond Push-Up', meta:'3 sets × 10' },
+    { name:'Medicine Ball Rotational Throw', meta:'3 sets × 10/side' },
+    { superset:'C' },
+    { name:"Farmer's Carry", meta:'3 sets × 40 sec' },
+    { name:"Waiter's Walk", meta:'3 sets × 20 sec/side' },
+    { name:'Toe Touches', meta:'3 sets × 15', core:true },
+  ],
+  'Fire Hydrant'
+);
+
+const WEEK4 = buildWeek(
+  [ // Monday
+    { name:'Smith Machine Hip Thrust', meta:'3 sets × 10', glute:true },
+    { superset:'A' },
+    { name:'Single-Leg Romanian Deadlift', meta:'3 sets × 8/leg', glute:true },
+    { name:'Glute-Ham Raise', meta:'3 sets × 8' },
+    { superset:'B' },
+    { name:'Lateral Lunge', meta:'2 sets × 10/leg', glute:true },
+    { name:'Single-Leg Calf Raise', meta:'3 sets × 12/leg' },
+    { superset:'C' },
+    { name:'Inverted Row', meta:'3 sets × 10' },
+    { name:'Cable Face Pull (rope)', meta:'2 sets × 15' },
+    { name:'Plank Shoulder Tap', meta:'3 sets × 20 taps', core:true },
+  ],
+  [ // Tuesday
+    { name:'Machine Chest Press', meta:'4 sets × 10' },
+    { superset:'A' },
+    { name:'Wide-Grip Pulldown', meta:'3 sets × 12' },
+    { name:'Seated Dumbbell Press', meta:'3 sets × 10' },
+    { superset:'B' },
+    { name:'Preacher Curl', meta:'3 sets × 10' },
+    { name:'Close-Grip Push-Up', meta:'3 sets × 10' },
+    { superset:'C' },
+    { name:'Incline Machine Press', meta:'3 sets × 10' },
+    { name:'Single-Leg Calf Raise', meta:'3 sets × 12/leg' },
+    { name:'Reverse Crunch', meta:'3 sets × 15', core:true },
+  ],
+  [ // Thursday
+    { name:'Smith Machine Squat', meta:'3 sets × 10' },
+    { superset:'A' },
+    { name:'Step-Up with Knee Drive', meta:'3 sets × 10/leg', glute:true },
+    { name:'Leg Extension', meta:'2 sets × 15' },
+    { superset:'B' },
+    { name:'Standing Cable Abduction', meta:'2 sets × 15/side', glute:true },
+    { name:'Wall Sit', meta:'2 sets × 30 sec' },
+    { superset:'C' },
+    { name:'Stability Ball Hamstring Curl', meta:'3 sets × 12' },
+    { name:'Copenhagen Plank', meta:'2 sets × 20 sec/side' },
+    { name:'Standing Oblique Crunch', meta:'3 sets × 15/side', core:true },
+  ],
+  [ // Friday
+    { superset:'A' },
+    { name:'Seated Dumbbell Press', meta:'2 sets × 10' },
+    { name:'Reverse Curl', meta:'3 sets × 12' },
+    { superset:'B' },
+    { name:'Cable Pushdown (V-bar)', meta:'3 sets × 12' },
+    { name:'Cable Woodchopper (reverse)', meta:'3 sets × 15' },
+    { superset:'C' },
+    { name:'Sandbag Carry', meta:'3 sets × 30 sec' },
+    { name:'Suitcase Carry', meta:'3 sets × 30 sec/side' },
+    { name:'Flutter Kicks', meta:'3 sets × 30 sec', core:true },
+  ],
+  'Monster Walk'
+);
+
+const WEEKS = [WEEK1, WEEK2, WEEK3, WEEK4];
+
+/* ---- week rotation: advances automatically, or preview any week manually ---- */
+function isoWeekNumber(d){
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(),0,1));
+  return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+}
+function autoWeekIndex(){
+  return (isoWeekNumber(new Date()) - 1) % 4;
+}
+function getWeekOverride(){
+  const v = localStorage.getItem('wifey_week_override_v1');
+  return v===null ? null : parseInt(v,10);
+}
+function setWeekOverride(idx){ localStorage.setItem('wifey_week_override_v1', String(idx)); }
+function clearWeekOverride(){ localStorage.removeItem('wifey_week_override_v1'); }
+
+let currentWeekIndex = (getWeekOverride()!==null) ? getWeekOverride() : autoWeekIndex();
+
+const CALC_LABELS = {
+  'Hip Thrust':'HT','Goblet Squat':'GS','Leg Press':'LP',
+  'Dumbbell Bench Press':'DB','Romanian Deadlift':'RDL','Seated Cable Row':'ROW'
+};
+
+/* ============ STATE / STORAGE ============ */
+const LS_LOG = 'wifey_weight_log_v1';
+
+function checksKey(){ return 'wifey_checked_v1_week'+(currentWeekIndex+1); }
+function loadChecks(){ try{return JSON.parse(localStorage.getItem(checksKey()))||{};}catch(e){return {};} }
+function saveChecks(o){ localStorage.setItem(checksKey(), JSON.stringify(o)); }
+function loadLog(){ try{return JSON.parse(localStorage.getItem(LS_LOG))||[];}catch(e){return [];} }
+function saveLog(l){ localStorage.setItem(LS_LOG, JSON.stringify(l)); }
+
+let checks = loadChecks();
+let log = loadLog();
+
+/* ============ TABS ============ */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ============ WEEK SWITCHER ============ */
+function renderWeekSwitcher(){
+  const pillsWrap = document.getElementById('weekPills');
+  pillsWrap.innerHTML = '';
+  for(let i=0;i<4;i++){
+    const pill = document.createElement('button');
+    pill.className = 'week-pill' + (i===currentWeekIndex ? ' active':'');
+    pill.textContent = 'Week '+(i+1);
+    pill.addEventListener('click', ()=>{
+      currentWeekIndex = i;
+      setWeekOverride(i);
+      checks = loadChecks();
+      renderWeekSwitcher();
+      renderPlan();
+      updateGluteTracker();
+    });
+    pillsWrap.appendChild(pill);
+  }
+  const note = document.getElementById('weekAutoNote');
+  const isAuto = getWeekOverride() === null;
+  if(isAuto){
+    note.innerHTML = 'Auto-rotating weekly';
+  } else {
+    note.innerHTML = 'Previewing manually.<button id="resetAutoBtn">Back to auto</button>';
+    const btn = document.getElementById('resetAutoBtn');
+    if(btn){
+      btn.addEventListener('click', ()=>{
+        clearWeekOverride();
+        currentWeekIndex = autoWeekIndex();
+        checks = loadChecks();
+        renderWeekSwitcher();
+        renderPlan();
+        updateGluteTracker();
+      });
+    }
+  }
+}
+
+/* ============ RENDER PLAN ============ */
+function renderPlan(){
+  const list = document.getElementById('dayList');
+  list.innerHTML = '';
+  WEEKS[currentWeekIndex].forEach((day, di)=>{
+    const card = document.createElement('div');
+    card.className = 'day-card' + (di===0 ? ' open':'');
+    const head = document.createElement('div');
+    head.className='day-head';
+    head.innerHTML = `<div class="dinfo"><div class="dname">${day.name}</div><div class="dtag">${day.tag}</div></div>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>`;
+    head.addEventListener('click',()=>card.classList.toggle('open'));
+    card.appendChild(head);
+
+    const body = document.createElement('div');
+    body.className='day-body';
+    const inner = document.createElement('div');
+    inner.className='day-body-inner';
+
+    if(day.rest){
+      inner.innerHTML = `<div class="rest-day">🌸 Rest day — stretch, hydrate, and let those muscles rebuild.</div>`;
+    } else {
+      let openSuperset = false;
+      day.exercises.forEach((ex, ei)=>{
+        if(ex.superset){
+          if(openSuperset) inner.innerHTML += '</div>';
+          inner.innerHTML += `<div class="superset-group"><div class="superset-label">Superset ${ex.superset}</div>`;
+          openSuperset = true;
+          return;
+        }
+        if(ex.core && openSuperset){
+          inner.innerHTML += '</div>';
+          openSuperset = false;
+        }
+        const id = day.key+'-'+ei;
+        const isChecked = !!checks[id];
+        inner.innerHTML += `
+          <div class="ex-row">
+            <div class="ex-check ${isChecked?'checked':''}" data-id="${id}">
+              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <div class="ex-main">
+              <span class="ex-name ${isChecked?'done':''}">${ex.name}</span>
+              ${ex.glute?'<span class="glute-pill">GLUTE</span>':''}
+              ${ex.core?'<span class="core-pill">CORE</span>':''}
+              <div class="ex-meta">${ex.meta}</div>
+            </div>
+          </div>`;
+      });
+      if(openSuperset) inner.innerHTML += '</div>';
+    }
+    body.appendChild(inner);
+    card.appendChild(body);
+    list.appendChild(card);
+  });
+
+  document.querySelectorAll('.ex-check').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const id = el.dataset.id;
+      checks[id] = !checks[id];
+      saveChecks(checks);
+      renderPlan();
+      updateGluteTracker();
+    });
+  });
+}
+
+/* ============ GLUTE TRACKER ============ */
+function weeklyGluteSets(){
+  let total = 0;
+  WEEKS[currentWeekIndex].forEach(day=>{
+    if(day.rest) return;
+    day.exercises.forEach(ex=>{
+      if(ex.glute){
+        const m = ex.meta.match(/(\d+)\s*sets/i);
+        total += m ? parseInt(m[1],10) : 0;
+      }
+    });
+  });
+  return total;
+}
+function updateGluteTracker(){
+  const total = weeklyGluteSets();
+  document.getElementById('gluteWeeklyTotal').textContent = total;
+  document.getElementById('gtBarCount').textContent = total;
+  const pct = Math.min(100, (total/15)*100);
+  document.getElementById('gtBarFill').style.width = pct+'%';
+}
+
+/* ============ COUNTDOWN ============ */
+function updateCountdown(){
+  const now = new Date();
+  const diffMs = WEDDING_DATE - now;
+  const days = Math.max(0, Math.ceil(diffMs / (1000*60*60*24)));
+  const weeks = Math.max(0, (diffMs / (1000*60*60*24*7)).toFixed(1));
+  document.getElementById('countdownDays').textContent = days;
+  document.getElementById('weeksLeft').textContent = weeks;
+}
+
+/* ============ WEIGHT LOG ============ */
+function addEntry(){
+  const dateEl = document.getElementById('entryDate');
+  const weightEl = document.getElementById('entryWeight');
+  const date = dateEl.value;
+  const weight = parseFloat(weightEl.value);
+  if(!date || isNaN(weight)){ return; }
+  log.push({date, weight});
+  log.sort((a,b)=> new Date(a.date) - new Date(b.date));
+  saveLog(log);
+  dateEl.value=''; weightEl.value='';
+  renderLog();
+}
+function deleteEntry(idx){
+  log.splice(idx,1);
+  saveLog(log);
+  renderLog();
+}
+function renderLog(){
+  const tbody = document.getElementById('logTableBody');
+  const emptyNote = document.getElementById('emptyNote');
+  tbody.innerHTML='';
+  if(log.length===0){
+    emptyNote.style.display='block';
+    document.getElementById('logTable').style.display='none';
+  } else {
+    emptyNote.style.display='none';
+    document.getElementById('logTable').style.display='table';
+    log.forEach((e,i)=>{
+      const prev = i>0 ? log[i-1].weight : null;
+      const change = prev!==null ? (e.weight-prev).toFixed(1) : '—';
+      const changeDisplay = prev!==null ? (change>0?'+'+change:change) : '—';
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${formatDate(e.date)}</td><td>${e.weight.toFixed(1)} lbs</td><td>${changeDisplay}</td>
+        <td><button class="del-btn" onclick="deleteEntry(${i})">Remove</button></td>`;
+      tbody.appendChild(row);
+    });
+  }
+
+  // stats
+  const start = log.length>0 ? log[0].weight : null;
+  const current = log.length>0 ? log[log.length-1].weight : null;
+  const lost = (start!==null && current!==null) ? Math.max(0, start-current) : 0;
+  document.getElementById('lbsLostDisplay').textContent = lost.toFixed(1);
+  document.getElementById('lbsToGo').textContent = Math.max(0, GOAL_LOSS-lost).toFixed(1);
+
+  const circumference = 2*Math.PI*64;
+  const pct = Math.min(1, lost/GOAL_LOSS);
+  const ring = document.getElementById('progressRing');
+  ring.setAttribute('stroke-dasharray', circumference);
+  ring.setAttribute('stroke-dashoffset', circumference*(1-pct));
+
+  drawChart();
+}
+function formatDate(d){
+  const dt = new Date(d+'T00:00:00');
+  return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+/* ============ CHART ============ */
+function drawChart(){
+  const canvas = document.getElementById('weightChart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width*dpr;
+  canvas.height = 220*dpr;
+  ctx.scale(dpr,dpr);
+  const W = rect.width, H = 220;
+  ctx.clearRect(0,0,W,H);
+
+  if(log.length===0){
+    ctx.fillStyle = '#C4A8AF';
+    ctx.font = '14px Work Sans';
+    ctx.textAlign='center';
+    ctx.fillText('Log a weight entry to see your trend line here', W/2, H/2);
+    return;
+  }
+
+  const pad = {top:20,right:20,bottom:30,left:44};
+  const weights = log.map(e=>e.weight);
+  const minW = Math.min(...weights) - 2;
+  const maxW = Math.max(...weights) + 2;
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  function xFor(i){ return pad.left + (log.length===1 ? plotW/2 : (i/(log.length-1))*plotW); }
+  function yFor(w){ return pad.top + (1-((w-minW)/(maxW-minW)))*plotH; }
+
+  // gridlines
+  ctx.strokeStyle = '#F0DFE1';
+  ctx.lineWidth = 1;
+  for(let i=0;i<=3;i++){
+    const y = pad.top + (i/3)*plotH;
+    ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(W-pad.right,y); ctx.stroke();
+  }
+
+  // goal line (start - 30)
+  if(log.length>0){
+    const goalW = log[0].weight - GOAL_LOSS;
+    if(goalW >= minW){
+      const gy = yFor(goalW);
+      ctx.strokeStyle = '#A9BFA0';
+      ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(pad.left,gy); ctx.lineTo(W-pad.right,gy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#7F9A77';
+      ctx.font = '11px Work Sans';
+      ctx.textAlign='left';
+      ctx.fillText('Goal weight', pad.left+4, gy-5);
+    }
+  }
+
+  // line
+  ctx.strokeStyle = '#B8677D';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  log.forEach((e,i)=>{
+    const x = xFor(i), y = yFor(e.weight);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  // fill
+  ctx.lineTo(xFor(log.length-1), pad.top+plotH);
+  ctx.lineTo(xFor(0), pad.top+plotH);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(184,103,125,0.08)';
+  ctx.fill();
+
+  // points
+  log.forEach((e,i)=>{
+    const x = xFor(i), y = yFor(e.weight);
+    ctx.beginPath();
+    ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle = '#B8677D';
+    ctx.fill();
+    ctx.strokeStyle='#fff';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+  });
+
+  // x labels (first, mid, last)
+  ctx.fillStyle = '#B08694';
+  ctx.font = '11px Work Sans';
+  ctx.textAlign='center';
+  [0, Math.floor((log.length-1)/2), log.length-1].forEach(i=>{
+    if(i<0) return;
+    ctx.fillText(formatDate(log[i].date), xFor(i), H-8);
+  });
+}
+
+/* ============ 1RM CALCULATOR ============ */
+function calc1RM(){
+  const w = parseFloat(document.getElementById('calcWeight').value);
+  const r = parseFloat(document.getElementById('calcReps').value);
+  if(isNaN(w) || isNaN(r) || r<1){ return; }
+  const oneRM = r===1 ? w : w * (1 + r/30); // Epley formula
+  document.getElementById('crNum').textContent = Math.round(oneRM)+' lbs';
+  const grid = document.getElementById('pctGrid');
+  grid.innerHTML='';
+  [95,90,85,80,75,70,65,60].forEach(p=>{
+    const val = Math.round(oneRM*(p/100));
+    grid.innerHTML += `<div class="pct-cell"><div class="pv">${val}</div><div class="pl">${p}%</div></div>`;
+  });
+  document.getElementById('calcResultBox').style.display='block';
+}
+
+/* ============ INIT ============ */
+renderWeekSwitcher();
+renderPlan();
+updateGluteTracker();
+updateCountdown();
+renderLog();
+window.addEventListener('resize', drawChart);
+</script>
+</body>
+</html>
