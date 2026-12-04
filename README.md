@@ -8,7 +8,7 @@ Source of truth for Stephen's Home Screen web apps. One folder per app; each Ver
 | poland-lift | https://poland-lift.vercel.app | poland-lift |
 | charleston-life | https://charleston-life.vercel.app | charleston-life |
 | dads-bedtime-library | https://dads-bedtime-library.vercel.app | dads-bedtime-library |
-| wifey-workout-plan | https://wifey-workout-plan.vercel.app | wifey-workout-plan |
+| bride-workout-plan | https://bride-workout-plan.vercel.app | bride-workout-plan |
 
 Rules: edit files here, commit, push to main; never upload a deploy that isn't in this repo. Never create a new Vercel project or app copy. Verify on the stable domain after every deploy.
 Out the Door and Charleston Life are public builds of the private hub artifacts; the build scripts from the Mac (DEPLOY.md, build_*_pub.py) belong in `<app>/build/` once copied in.

@@ -7,7 +7,7 @@ APPS = {  # folder -> stable production domain (never a deploy-hash URL)
     "poland-lift": "https://poland-lift.vercel.app",
     "charleston-life": "https://charleston-life.vercel.app",
     "dads-bedtime-library": "https://dads-bedtime-library.vercel.app",
-    "wifey-workout-plan": "https://wifey-workout-plan.vercel.app",
+    "bride-workout-plan": "https://bride-workout-plan.vercel.app",
 }
 BASE = ["/", "/sw.js", "/manifest.webmanifest", "/robots.txt"]
 REF = re.compile(r"""["'(](/?[A-Za-z0-9_\-./]+\.(?:png|jpg|jpeg|svg|ico|json|webmanifest|js|css|txt|webp))["')?#]""")
