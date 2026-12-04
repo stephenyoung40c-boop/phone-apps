@@ -118,7 +118,8 @@ const DEF_PLAN={v:2,sessions:[
   {n:[["Overhead Cable Tricep Ext","Rope Pushdown"],["Skullcrusher","DB Overhead Tricep Ext"],["JM Press","Cable Tricep Kickback"]],t:"w",sets:3,lo:10,hi:15,inc:5,pair:"B"},
   {n:[["DB Shoulder Press","Landmine Press"],["Standing Barbell OHP","Half-Kneeling DB Press"],["Push Press","Arnold Press"]],t:"w",sets:3,lo:6,hi:10,inc:5,pair:"C",alts:["Machine Shoulder Press"]},
   {n:[["DB Curl","Hammer Curl"],["EZ-Bar Curl","Cross-Body Hammer Curl"],["Barbell Curl","Bayesian Cable Curl"]],t:"w",sets:3,lo:8,hi:12,inc:5,pair:"C"},
-  {n:[["Sumo Deadlift (light)","45° Back Extension"],["Sumo Deadlift (light)","Kettlebell Swing"],["Sumo Deadlift (light)","Good Morning"]],t:"w",sets:3,lo:6,hi:10,inc:5,note:"Light: positions and adductors, not a max."}]},
+  {n:[["Sumo Deadlift (light)","45° Back Extension"],["Sumo Deadlift (light)","Kettlebell Swing"],["Sumo Deadlift (light)","Good Morning"]],t:"w",sets:3,lo:6,hi:10,inc:5,note:"Light: positions and adductors, not a max."},
+  {n:[["Leg Press Calf Raise","Single-Leg DB Calf Raise"],["Smith Machine Calf Raise","Donkey Calf Raise"],["Leg Press Calf Raise","Deficit Single-Leg Calf Raise"]],t:"w",sets:3,lo:10,hi:15,inc:5,rest:60,note:"Full stretch at the bottom, 1 s pause."}]},
  {id:"B",short:"Bench",name:"Bench day",kind:"lift",ex:[
   {main:"bench",n:"Bench Press",alts:["DB Bench Press","Machine Chest Press"]},
   {n:[["Walking Lunge","Reverse Lunge"],["Bulgarian Split Squat","Front-Foot-Elevated Reverse Lunge"],["DB Step-Up","Barbell Reverse Lunge"]],t:"w",sets:3,lo:8,hi:12,inc:5,note:"Reps per leg, weight per hand."},
@@ -134,7 +135,7 @@ const DEF_PLAN={v:2,sessions:[
   {n:[["Farmer's Carry","Suitcase Carry"],["Farmer's Carry","Trap Bar Carry"],["Farmer's Carry","Front-Rack KB Carry"]],t:"w",sets:3,lo:40,hi:40,rl:"m",inc:5,pair:"B",note:"Weight per hand. SDC carry prep."},
   {n:[["Chin-Up","Lat Pulldown"],["Weighted Chin-Up","Single-Arm Lat Pulldown"],["Close-Grip Chin-Up","Wide-Grip Lat Pulldown"]],t:"w",sets:3,lo:6,hi:10,inc:5,pair:"C"},
   {n:[["Cable Chest Fly","DB Fly"],["Pec Deck","Low-to-High Cable Fly"],["Incline DB Fly","Cable Crossover"]],t:"w",sets:3,lo:10,hi:15,inc:5,pair:"C"},
-  {n:[["Lying Leg Curl","Seated Leg Curl"],["Single-Leg Lying Leg Curl","Barbell Hip Thrust"],["Seated Leg Curl","Single-Leg Hip Thrust"]],t:"w",sets:2,lo:8,hi:12,inc:5,pair:"D"},
+  {n:[["Lying Leg Curl","Seated Leg Curl"],["Single-Leg Lying Leg Curl","Barbell Hip Thrust"],["Nordic Ham Curl","Single-Leg Hip Thrust"]],t:"w",sets:2,lo:8,hi:12,inc:5,pair:"D"},
   {n:[["Standing Calf Raise","Seated Calf Raise"],["Single-Leg Calf Raise","Seated Calf Raise"],["Standing Calf Raise","Tibialis Raise"]],t:"w",sets:2,lo:10,hi:15,inc:5,pair:"D"}]},
  {id:"R",short:"Easy",name:"Easy run + core",kind:"run",run:"easy",ex:[
   {n:[["Hanging Leg Raise","Ab Wheel Rollout"],["Toes-to-Bar","Weighted Dead Bug"],["Weighted Hanging Leg Raise","Stir-the-Pot"]],t:"reps",sets:3,lo:8,hi:15},
@@ -428,7 +429,7 @@ function bind(){
   document.querySelectorAll(".set input").forEach(inp=>inp.onchange=()=>{
    const[k,ei,si]=inp.id.split("-"),x=draft.items[+ei],t=x.sets[+si];
    if(k==="w"){t.w=fromD(inp.value);for(let j=+si+1;j<x.sets.length;j++)if(!x.sets[j].on)x.sets[j].w=t.w;saveDraft();const sc=window.scrollY;render();window.scrollTo(0,sc)}
-   else{t.r=x.t==="time"||x.t==="hold"?parseT(inp.value):parseInt(inp.value)||null;saveDraft()}
+   else{t.r=x.t==="time"||x.t==="hold"?parseT(inp.value):parseInt(inp.value)||null;for(let j=+si+1;j<x.sets.length;j++)if(!x.sets[j].on)x.sets[j].r=t.r;saveDraft();const sc=window.scrollY;render();window.scrollTo(0,sc)}
   });
   document.querySelectorAll("[data-swap]").forEach(sel=>sel.onchange=()=>{const x=draft.items[+sel.dataset.swap];x.n=sel.value;if(!x.main){const h=S().acc[x.n];x.sets.forEach(t=>{if(!t.on)t.w=h?h.w:null})}saveDraft();render()});
   document.querySelectorAll("[data-rf]").forEach(i=>i.oninput=()=>{draft.runLog[i.dataset.rf]=i.value;saveDraft()});
