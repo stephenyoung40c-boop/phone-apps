@@ -11,6 +11,7 @@
 <link rel="icon" href="/icon-192.png">
 <script>{const t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}</script>
 
+<link rel="preconnect" href="https://upload.wikimedia.org">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
@@ -446,6 +447,73 @@ details[open]>summary~*{animation:open .35s cubic-bezier(.2,.7,.2,1)}
 @keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 @media(max-width:720px){.dnbox h2.dn,.wkbox h2,.gd>summary h2,#mapsec details>summary h2{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.cover .kb svg,.cover .glow,.cover .shim path,.cover .birds,.cover .rays,.cover h1,.fin,.prog .tr i,.marq div,.tw i,details[open]>summary~*{animation:none!important}.fx .rv{opacity:1;transform:none}.fx .cover .in>*{opacity:1;transform:none;animation:none}html{scroll-behavior:auto}}
+
+/* round 2: photos, today, surprise */
+.cover{min-height:min(78svh,640px)}
+.cover .slides{position:absolute;inset:0;overflow:hidden}
+.cover .slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.8s ease}
+.cover .slides img.on{opacity:1;animation:kb2 9s ease-out forwards}
+@keyframes kb2{from{transform:scale(1.16) translate(1.5%,1%)}to{transform:scale(1.03)}}
+.cover.ph .rays{opacity:0}
+.cover.ph::after{background:linear-gradient(180deg,rgba(6,22,28,.45) 0%,rgba(6,22,28,0) 26%,rgba(6,22,28,.2) 48%,rgba(6,22,28,.88) 80%,#0a2833 100%)}
+.pcred{position:absolute;right:10px;bottom:6px;z-index:3;font-size:10px;line-height:1.2;color:rgba(255,255,255,.62);max-width:60vw;text-align:right;pointer-events:none}
+.who{color:#ffe2c4}
+.today.band{padding-top:18px;padding-bottom:4px}
+.tday{display:grid;gap:12px}
+.wxc{border-radius:24px;padding:18px 18px 16px;color:#fff;background:linear-gradient(140deg,#1d6a73,#0f3a4a 70%);box-shadow:0 18px 40px -24px rgba(10,40,51,.9);position:relative;overflow:hidden}
+.wxc.rain{background:linear-gradient(140deg,#4a6b86,#1f3346 70%)}
+.wxc.sun{background:linear-gradient(140deg,#f2a65a,#d8643a 45%,#1d6a73)}
+.wxc.cold{background:linear-gradient(140deg,#5d8fb8,#2b4f7a 70%)}
+.wxc::before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%)}
+.wxh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:14px;color:rgba(255,255,255,.85);margin-bottom:6px}
+.wxh span:last-child{color:#ffe2c4}
+.wxnow{display:flex;align-items:center;gap:14px}
+.wxnow svg{width:62px;height:62px;flex:none}
+.wxnow b{font:600 56px/1 Fraunces,Georgia,serif}
+.wxnow strong{display:block;font-size:17px;line-height:1.25}
+.wxnow small{display:block;font-size:14px;color:rgba(255,255,255,.8)}
+.wxdays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.wxdays div{background:rgba(255,255,255,.14);border-radius:14px;padding:8px 6px;text-align:center;font-size:13px;font-weight:700}
+.wxdays svg{width:28px;height:28px;display:block;margin:2px auto}
+.wxdays b{font-size:17px}
+.pick{display:flex;align-items:center;gap:14px;border-radius:22px;padding:10px;background:var(--card);box-shadow:0 1px 0 var(--line),0 14px 30px -22px rgba(10,40,51,.55);text-decoration:none;color:var(--ink)!important;cursor:pointer;border:0;font:inherit;text-align:left;width:100%}
+.pick img{width:76px;height:76px;border-radius:16px;object-fit:cover;flex:none;background:var(--tag)}
+.pick small{display:block;font-size:13px;font-weight:800;color:#d8643a;letter-spacing:.03em;text-transform:uppercase}
+.pick b{display:block;font:600 20px/1.2 Fraunces,Georgia,serif}
+.pick span{flex:1;min-width:0}
+.pick i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--hot);display:grid;place-items:center}
+.pick i::after{content:"";width:10px;height:10px;border-right:3px solid #1b1208;border-top:3px solid #1b1208;transform:translateX(-2px) rotate(45deg)}
+.surp{font:inherit;cursor:pointer;border:0;border-radius:22px;min-height:76px;padding:12px 20px;display:flex;align-items:center;gap:14px;color:#fff;text-align:left;background:linear-gradient(120deg,#d9466f,#8a5cc7 50%,#1d6a73);background-size:200% 100%;animation:flow 6s linear infinite;box-shadow:0 16px 34px -18px rgba(138,92,199,.9)}
+.surp:active{transform:scale(.97)}
+.surp .dice{width:46px;height:46px;flex:none;border-radius:14px;background:#fff;display:grid;grid-template-columns:repeat(3,1fr);padding:7px;gap:2px;box-sizing:border-box}
+.surp .dice i{width:7px;height:7px;border-radius:50%;margin:auto;background:#8a5cc7;opacity:0}
+.surp .dice i:nth-child(1),.surp .dice i:nth-child(5),.surp .dice i:nth-child(9),.surp .dice i:nth-child(3),.surp .dice i:nth-child(7){opacity:1}
+.surp.go .dice{animation:roll .9s cubic-bezier(.3,1.4,.5,1)}
+@keyframes roll{to{transform:rotate(720deg)}}
+.surp b{display:block;font:600 22px/1.15 Fraunces,Georgia,serif}
+.surp small{display:block;font-size:14px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.reel.band{padding:18px 0 6px}
+.rh{font:600 clamp(26px,6.4vw,38px)/1.05 Fraunces,Georgia,serif;color:var(--ink);margin:0 0 12px}
+.rl{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px max(5vw,16px) 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rl::-webkit-scrollbar{display:none}
+.rc{flex:none;width:min(74vw,300px);height:min(96vw,380px);border-radius:24px;overflow:hidden;position:relative;scroll-snap-align:center;color:#fff!important;text-decoration:none;box-shadow:0 20px 36px -22px rgba(10,40,51,.9);background:#0f3a4a;border:0;padding:0;font:inherit;text-align:left;cursor:pointer}
+.rc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.rc:active img{transform:scale(1.06)}
+.rc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,22,28,0) 45%,rgba(6,22,28,.85))}
+.rc span{position:absolute;left:16px;right:16px;bottom:16px;z-index:1}
+.rc small{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:99px;padding:4px 10px;margin-bottom:6px}
+.rc b{display:block;font:600 26px/1.1 Fraunces,Georgia,serif}
+.rc em,.gcr{position:absolute;z-index:1;top:10px;right:12px;font-style:normal;font-size:9px;color:rgba(255,255,255,.7);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.gd{overflow:hidden}
+.gd>summary{position:relative;isolation:isolate;min-height:118px!important}
+.gd>summary .gph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.gd>summary.hasph::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,22,28,.82),rgba(6,22,28,.4) 62%,rgba(6,22,28,.1))}
+.gd>summary.hasph h2{color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.gd>summary.hasph::after{border-color:#fff!important}
+.gd[open]>summary .gph{transform:scale(1.07)}
+.gd>summary .gcr{top:auto;bottom:6px;right:14px}
+footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+@media(prefers-reduced-motion:reduce){.cover .slides img.on,.surp,.surp.go .dice{animation:none!important}}
 </style>
 
 <header class="cover" id="top">
@@ -486,14 +554,19 @@ details[open]>summary~*{animation:open .35s cubic-bezier(.2,.7,.2,1)}
 
 
 <div id="sbar" aria-hidden="true"></div>
-<nav class="tabs" id="tabs" aria-label="Sections"><a href="#dnbox" data-t="dnbox">To-dos</a><a href="#wkbox" data-t="wkbox">This month</a><a href="#g-kids" data-t="g-kids">Kids</a><a href="#g-mom" data-t="g-mom">Mom time</a><a href="#g-health" data-t="g-health">Doctors</a><a href="#g-outside" data-t="g-outside">Outside</a><a href="#g-shop" data-t="g-shop">Shopping</a><a href="#mapsec" data-t="mapbox">Map</a><a href="#hand" data-t="hand">While Stephen's gone</a></nav>
+<nav class="tabs" id="tabs" aria-label="Sections"><a href="#today" data-t="today">Today</a><a href="#dnbox" data-t="dnbox">To-dos</a><a href="#wkbox" data-t="wkbox">This month</a><a href="#g-kids" data-t="g-kids">Kids</a><a href="#g-mom" data-t="g-mom">Mom time</a><a href="#g-health" data-t="g-health">Doctors</a><a href="#g-outside" data-t="g-outside">Outside</a><a href="#g-shop" data-t="g-shop">Shopping</a><a href="#mapsec" data-t="mapbox">Map</a><a href="#hand" data-t="hand">While Stephen's gone</a></nav>
+<section class="band today" id="today"><div class="wrap"><div class="tday">
+<div class="wxc" id="wxc" hidden></div>
+<button class="pick" id="pick" type="button" hidden></button>
+<button class="surp" id="surp" type="button"><span class="dice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span><b>Surprise me</b><small id="surpn">Something fun to try nearby</small></span></button>
+</div></div></section>
 <section class="band donext"><div class="wrap"><details class="dnbox" id="dnbox"><summary><h2 class="dn">Do next</h2><span class="dnleft" id="dnleft"></span></summary>
 <ul class="tdl" id="tdl"></ul>
 <form class="tadd" id="tadd" autocomplete="off"><input id="tnew" placeholder="Add a to-do" aria-label="Add a to-do" enterkeyhint="done"><button type="submit">Add</button></form>
 <div class="tfoot"><button type="button" id="tclr">Remove checked</button><button type="button" id="trst">Start over</button><span>Saved on this phone</span></div>
 </details>
 <details class="wkbox" id="wkbox" hidden><summary><h2>This month near you</h2><span class="dnleft" id="wkn"></span></summary><div class="wkws" id="wkl"></div><p class="wkfoot" id="wkfoot"></p></details><p class="otd">Before the move: <a href="https://out-the-door-omega.vercel.app">Out the Door</a></p></div></section>
-<div class="marq" aria-hidden="true"><div><span>Beach mornings</span><span>Shem Creek sunsets</span><span>Sweet tea</span><span>Porch swings</span><span>Sandcastles</span><span>Salt air</span><span>Beach mornings</span><span>Shem Creek sunsets</span><span>Sweet tea</span><span>Porch swings</span><span>Sandcastles</span><span>Salt air</span></div></div>
+<section class="band reel" aria-label="Lowcountry favorites"><div class="wrap"><h2 class="rh">Lowcountry favorites</h2></div><div class="rl" id="reel"></div></section>
 <div class="band"><div class="wrap">
 <div class="find"><input id="q" type="search" placeholder="Search anything: dentist, pilates..." aria-label="Search the guide" autocomplete="off"><button id="clear" type="button" hidden>Clear</button></div>
 <div class="chips" id="chips"></div>
@@ -509,15 +582,11 @@ details[open]>summary~*{animation:open .35s cubic-bezier(.2,.7,.2,1)}
 </div>
 <p class="credit">Map dots from OpenStreetMap and the US Census geocoder. Coast: amCharts. Home is the general area only.</p>
 </details></div></section>
-<div class="marq m2" aria-hidden="true"><div><span>Lowcountry girls</span><span>Pluff mud</span><span>Palmettos</span><span>Tide pools</span><span>Sunday church</span><span>Story time</span><span>Lowcountry girls</span><span>Pluff mud</span><span>Palmettos</span><span>Tide pools</span><span>Sunday church</span><span>Story time</span></div></div>
 <section class="band hand" id="hand" hidden><div class="wrap"><h2 class="hh" id="hh"></h2><div class="hlist" id="hlist"></div><p class="hnote" id="hnote"></p></div></section>
 <div class="band"><div class="wrap"><p id="none" hidden>Nothing matches that. Try another word, or tap Everything.</p></div></div>
 
 <div class="band endband"><div class="wrap">
-<footer>
-<b class="fin">Charleston Life</b>
-<p>Places checked Nov 30, 2026. Hours and prices change, so tap More info before going. Ask about a military discount everywhere. No passwords or account numbers live here.</p>
-</footer>
+<footer></footer>
 </div></div>
 <button id="up" type="button" aria-label="Back to top" hidden><span style="font-size:20px">&uarr;</span><br>Top</button>
 
@@ -593,6 +662,7 @@ let tmr;$("q").addEventListener("input",e=>{q=e.target.value;clearTimeout(tmr);t
 $("clear").addEventListener("click",()=>{$("q").value="";q="";apply(true);$("q").focus()});
 $("up").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
 addEventListener("scroll",()=>{$("up").hidden=scrollY<900},{passive:true});
+window.CL={items,open:id=>{const el=$(id);if(el&&el.hidden){$("q").value="";q="";apply(false)}openItem(id)}};
 apply(false);
 const g=document.getElementById("grasses");let seed=7,r=()=>(seed=seed*16807%2147483647)/2147483647,out="";
 for(let k=0;k<70;k++){const x=r()*1200,y=400+r()*60,sc=.6+r()*.9;out+=`<use href="#grass" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${sc.toFixed(2)})"/>`}
@@ -752,11 +822,102 @@ setTimeout(()=>document.querySelectorAll(".rv:not(.vis)").forEach(el=>{const r=e
 const confetti=(x,y)=>{if(RM)return;const c=document.createElement("canvas");c.id="confetti";document.body.appendChild(c);const cx=c.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1);c.width=innerWidth*dpr;c.height=innerHeight*dpr;cx.scale(dpr,dpr);
  const C=["#ffcf8a","#e8833a","#5fd3c6","#1d6a73","#f07fa0","#9ad08a"],Q=[];for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,s=3+Math.random()*7;Q.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5,w:5+Math.random()*6,h:3+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:C[i%C.length]})}
  let t=0;const f=()=>{t++;cx.clearRect(0,0,innerWidth,innerHeight);Q.forEach(p=>{p.vy+=.25;p.vx*=.98;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.max(0,1-t/90);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});if(t<90)requestAnimationFrame(f);else c.remove()};f()};
+window.CLconfetti=confetti;
 const tdl=$("tdl");if(tdl)tdl.addEventListener("change",ev=>{const i=ev.target;if(i&&i.type==="checkbox"&&i.checked){const r=i.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2)}});
 
 /* little sparkle on taps of big buttons */
 if(!RM)document.addEventListener("pointerdown",ev=>{const b=ev.target.closest&&ev.target.closest(".btn,.tbtns a,.hb a,nav.tabs a,.tadd button,summary");if(!b)return;for(let i=0;i<6;i++){const s=document.createElement("i");s.className="spk";const a=i/6*6.28+Math.random()*.5,d=18+Math.random()*22;s.style.left=ev.clientX+"px";s.style.top=ev.clientY+"px";s.style.setProperty("--dx",Math.cos(a)*d+"px");s.style.setProperty("--dy",Math.sin(a)*d+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),950)}},{passive:true});
 })();
 
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+/* free-licensed photos from Wikimedia Commons */
+const PH={
+ beach:["d/d9","Sullivans-island-beach-sc1.jpg","Brian Stansberry, CC BY 3.0"],
+ light:["b/bc","Sullivans-Island-Lighthouse-dusk.jpg","JonathanLamb, CC BY 3.0"],
+ bridge:["4/46","Ravenel_Bridge_at_night_from_Mt_Pleasant_%28cropped%29.jpg","Juliancolton, CC BY-SA 4.0"],
+ rainbow:["6/62","Rainbow_Row_Charleston_July_2024_1.jpg","Thomson200, CC0"],
+ pine:["7/74","Pineapple_fountain_Waterfront_Park%2C_Charleston.jpg","Michael Rivera, CC BY-SA 4.0"],
+ market:["2/26","Charleston_City_Market_in_Charleston%2C_SC.jpg","Mollz03, CC BY-SA 4.0"],
+ oak:["2/21","Angel_Oak%2C_Johns_Island%2C_South_Carolina.jpg","MadeYourReadThis, CC BY-SA 4.0"],
+ pier:["9/93","Folly-Beach-Pier-sc.jpg","Brian Stansberry, CC BY 4.0"],
+ marsh:["d/dc","Mount_Pleasant_-_South_Carolina.jpg","B. Childress, CC BY-SA 3.0"],
+ park:["b/ba","Charleston-SC-Waterfront-Park.jpg","JonathanLamb, CC BY 3.0"]};
+const src=(k,w)=>{const p=PH[k];return "https://upload.wikimedia.org/wikipedia/commons/thumb/"+p[0]+"/"+p[1]+"/"+w+"px-"+p[1]};
+const cred=k=>"Photo: "+PH[k][2]+", Wikimedia Commons";
+const CL=window.CL||{items:[],open:()=>{}};
+const find=n=>CL.items.find(x=>x.s!=="start"&&x.n.indexOf(n)===0);
+const boom=()=>{if(window.CLconfetti)window.CLconfetti(innerWidth/2,innerHeight*.3)};
+const go=x=>{if(!x)return;CL.open(x.id)};
+
+/* greeting */
+(()=>{const w=document.querySelector(".cover .who");if(!w)return;const h=new Date().getHours();w.textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Katie · Awendaw"})();
+
+/* cover photo slideshow */
+(()=>{const cv=document.querySelector(".cover");if(!cv)return;const box=document.createElement("div");box.className="slides";box.setAttribute("aria-hidden","true");
+ const kb=cv.querySelector(".kb");kb.after(box);const cr=document.createElement("small");cr.className="pcred";cv.appendChild(cr);
+ const K=["beach","rainbow","bridge","light","oak","pier"],im=[];let cur=-1,ok=0;
+ K.forEach((k,i)=>{const g=new Image();g.alt="";g.decoding="async";if(i)g.loading="lazy";g.srcset=src(k,960)+" 960w, "+src(k,1280)+" 1280w";g.sizes="100vw";g.src=src(k,960);
+  g.onload=()=>{g.dataset.ok=1;ok++;if(cur<0)show(i)};g.onerror=()=>g.remove();box.appendChild(g);im.push(g)});
+ function show(i){cur=i;im.forEach((g,j)=>g.classList.toggle("on",j===i));cr.textContent=cred(K[i]);cv.classList.add("ph")}
+ setInterval(()=>{if(document.hidden||cur<0)return;for(let s=1;s<=K.length;s++){const n=(cur+s)%K.length;if(im[n].dataset.ok){if(n!==cur){const g=im[n];g.classList.remove("on");void g.offsetWidth;show(n)}return}}
+  const n=(cur+1)%K.length;im[n].loading="eager"},7000);})();
+
+/* photo reel */
+(()=>{const r=$("reel");if(!r)return;
+ const R=[["beach","Beach day","Sullivan's Island","Sullivan's Island beach"],["pine","Wade and splash","Pineapple Fountain","Rainbow Row, the Battery"],["oak","Picnic in the shade","Angel Oak","Angel Oak"],["pier","Pier and sand","Folly Beach","Folly Beach County Park"],["marsh","Marsh walk","Mount Pleasant","Palmetto Islands County Park"],["rainbow","Photo walk","Rainbow Row","Rainbow Row, the Battery"],["light","Sunset spot","Sullivan's lighthouse","Sullivan's Island beach"],["bridge","Bridge Run in spring","Ravenel Bridge","Cooper River Bridge Run"],["market","Sweetgrass baskets","City Market",""]];
+ r.innerHTML=R.map((c,i)=>{const x=c[3]&&find(c[3]);return `<${x?"button type=\"button\"":"div"} class="rc"${x?` data-i="${x.id}"`:""}><img loading="lazy" decoding="async" alt="${esc(c[2])}" src="${src(c[0],500)}" onerror="this.closest('.rc').remove()"><em>${esc(cred(c[0]))}</em><span><small>${esc(c[1])}</small><b>${esc(c[2])}</b></span></${x?"button":"div"}>`}).join("");
+ r.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)CL.open(b.dataset.i)});})();
+
+/* photo banners on the drop-downs */
+const GP={start:"beach",home:"bridge",kids:"pine",mom:"rainbow",health:"marsh",outside:"oak",shop:"market",help:"light",events:"pier"};
+const banners=()=>document.querySelectorAll(".gd>summary").forEach(s=>{if(s.querySelector(".gph"))return;const g=s.closest(".grp"),k=GP[g?g.id.replace(/^g-/,""):"start"];if(!k)return;
+ const im=document.createElement("img");im.className="gph";im.alt="";im.loading="lazy";im.decoding="async";im.src=src(k,500);im.onerror=()=>{im.remove();s.classList.remove("hasph");c.remove()};
+ const c=document.createElement("small");c.className="gcr";c.textContent=PH[k][2];s.prepend(im);s.appendChild(c);s.classList.add("hasph")});
+banners();const mm=$("main");if(mm)new MutationObserver(banners).observe(mm,{childList:true});
+
+/* surprise me */
+(()=>{const b=$("surp"),n=$("surpn");if(!b)return;const skip=/^(start|dates|markets|social|support|care|postpartum|childcare|church)$/;
+ const pool=()=>CL.items.filter(x=>!skip.test(x.s));let busy=false;
+ b.addEventListener("click",()=>{const P=pool();if(busy||!P.length)return;busy=true;const x=P[Math.floor(Math.random()*P.length)];
+  b.classList.remove("go");void b.offsetWidth;b.classList.add("go");let t=0;const spin=()=>{n.textContent=P[Math.floor(Math.random()*P.length)].n;if(++t<(RM?1:9))setTimeout(spin,90)};spin();
+  setTimeout(()=>{n.textContent=x.n;setTimeout(()=>{busy=false;go(x);setTimeout(boom,500)},RM?0:450)},RM?50:900)})})();
+
+/* today: weather from the National Weather Service, plus a kid pick */
+const IC={sun:'<circle cx="32" cy="32" r="12" fill="#ffd36b"/><g stroke="#ffd36b" stroke-width="4" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5"/></g>',
+ part:'<circle cx="24" cy="24" r="10" fill="#ffd36b"/><path d="M20 50h26a10 10 0 0 0 0-20 14 14 0 0 0-27 3 8.5 8.5 0 0 0 1 17z" fill="#fff"/>',
+ cloud:'<path d="M16 48h32a11 11 0 0 0 0-22 16 16 0 0 0-31 4 9 9 0 0 0-1 18z" fill="#fff"/>',
+ rain:'<path d="M16 38h32a11 11 0 0 0 0-22 16 16 0 0 0-31 4 9 9 0 0 0-1 18z" fill="#fff"/><g stroke="#9fd6ff" stroke-width="4" stroke-linecap="round"><path d="M22 46l-3 8M34 46l-3 8M46 46l-3 8"/></g>',
+ storm:'<path d="M16 36h32a11 11 0 0 0 0-22 16 16 0 0 0-31 4 9 9 0 0 0-1 18z" fill="#fff"/><path d="M34 38l-8 12h7l-4 10 12-15h-7l4-7z" fill="#ffd36b"/>',
+ moon:'<path d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="#ffe7b0"/>'};
+const kind=(f,day)=>{f=String(f||"");if(/thunder/i.test(f))return"storm";if(/rain|shower|drizzle|snow|sleet/i.test(f))return"rain";if(/partly|mostly sunny|mostly clear/i.test(f))return day?"part":"moon";if(/cloud|fog|overcast/i.test(f))return"cloud";return day?"sun":"moon"};
+const svg=k=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+IC[k]+"</svg>";
+const tm=s=>{const d=new Date(s);if(isNaN(d))return"";return d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})};
+const PICKS={rain:["Sky Zone Mount Pleasant","OutSlide In","Wando Mount Pleasant Library","The Little Gym"],hot:["Isle of Palms County Park","Sullivan's Island beach","Palmetto Islands County Park"],cold:["Wando Mount Pleasant Library","The Little Gym","Kindermusik","Sky Zone Mount Pleasant"],nice:["Palmetto Islands County Park","Church at LifePark Noah's Ark playground","Sewee Visitor","Isle of Palms County Park","Boone Hall Farms","Park West Recreation Complex"]};
+const PP={rain:"light",hot:"beach",cold:"marsh",nice:"oak"};
+function pick(mood,label){const p=$("pick");if(!p)return;const L=PICKS[mood].map(find).filter(Boolean);if(!L.length)return;const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),x=L[doy%L.length];
+ p.innerHTML=`<img alt="" loading="lazy" src="${src(PP[mood],500)}" onerror="this.remove()"><span><small>${esc(label)}</small><b>${esc(x.n)}</b></span><i aria-hidden="true"></i>`;p.hidden=false;p.onclick=()=>go(x)}
+function draw(w){const c=$("wxc");if(!c||!w||!Array.isArray(w.p)||!w.p.length)return;const P=w.p,now=P[0];
+ const dayP=P.find(x=>x.isDaytime)||now,k=kind(now.shortForecast,now.isDaytime),pop=(now.probabilityOfPrecipitation||{}).value||0;
+ const nxt=P[1],hl=nxt?(nxt.isDaytime?"High "+nxt.temperature+"°":"Low "+nxt.temperature+"°"):"";
+ const days=P.filter((x,i)=>i>0&&x.isDaytime).slice(0,3);
+ c.className="wxc"+(k==="rain"||k==="storm"?" rain":(dayP.temperature>=80&&k==="sun"?" sun":(dayP.temperature<50?" cold":"")));
+ c.innerHTML=`<div class="wxh"><span>${esc(now.name)} in Awendaw</span><span>${w.ss?"Sunset "+esc(tm(w.ss)):""}</span></div><div class="wxnow">${svg(k)}<b>${esc(now.temperature)}°</b><span><strong>${esc(now.shortForecast)}</strong><small>${[pop?"Rain "+pop+"%":"",hl].filter(Boolean).map(esc).join(" · ")}</small></span></div>`+
+  (days.length?`<div class="wxdays">${days.map(x=>`<div>${esc(String(x.name).slice(0,3))}${svg(kind(x.shortForecast,true))}<b>${esc(x.temperature)}°</b></div>`).join("")}</div>`:"");
+ c.hidden=false;
+ const dpop=(dayP.probabilityOfPrecipitation||{}).value||0,wet=dpop>=50||/rain|shower|thunder/i.test(dayP.shortForecast),t=dayP.temperature,lbl=(dayP===now?"Today's pick":"Tomorrow's pick");
+ pick(wet?"rain":t>=88?"hot":t<55?"cold":"nice",lbl+(wet?" · rainy day":t>=88?" · hot day":t<55?" · chilly day":" · nice day"))}
+const KEY="cl-wx-v1";let cache=null;try{cache=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(cache&&Date.now()-cache.at<12*36e5){draw(cache.w)}
+if(!cache||Date.now()-cache.at>90*6e4){const j=u=>fetch(u,{headers:{Accept:"application/geo+json"}}).then(r=>{if(!r.ok)throw 0;return r.json()});
+ Promise.all([j("https://api.weather.gov/gridpoints/CHS/97,87/forecast"),j("https://api.weather.gov/points/32.99,-79.63").catch(()=>null)]).then(([f,pt])=>{
+  const p=(f.properties.periods||[]).filter(x=>new Date(x.endTime)>new Date()).slice(0,8).map(x=>({name:x.name,isDaytime:x.isDaytime,temperature:x.temperature,shortForecast:x.shortForecast,probabilityOfPrecipitation:{value:(x.probabilityOfPrecipitation||{}).value}}));
+  if(!p.length)throw 0;const ss=pt&&pt.properties&&pt.properties.astronomicalData&&pt.properties.astronomicalData.sunset||"";const w={p,ss};
+  try{localStorage.setItem(KEY,JSON.stringify({at:Date.now(),w}))}catch(e){}draw(w)}).catch(()=>{if($("pick").hidden)pick("nice","Today's pick")})}
+})();
 </script>
 </body></html>
