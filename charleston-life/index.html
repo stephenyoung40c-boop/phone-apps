@@ -528,7 +528,8 @@ details[open]>summary~*{animation:open .35s cubic-bezier(.2,.7,.2,1)}
 /* round 3: real map */
 .leaflet-tile,.leaflet-marker-icon{-webkit-user-select:none;user-select:none}
 .leaflet-container .leaflet-tile-pane img,.leaflet-container img.leaflet-tile{max-width:none!important;max-height:none!important;width:auto;padding:0}
-.leaflet-tile{visibility:hidden}.leaflet-tile-loaded{visibility:inherit}
+.leaflet-tile,.leaflet-tile-container{position:absolute;left:0;top:0}
+.leaflet-tile{visibility:hidden;width:256px;height:256px}.leaflet-tile-loaded{visibility:inherit}
 .leaflet-tile-pane{z-index:200}
 .leaflet-fade-anim .leaflet-tile{will-change:opacity}.leaflet-fade-anim .leaflet-popup{opacity:1}
 .leaflet-control-attribution{background:color-mix(in srgb,var(--card) 82%,transparent);color:var(--soft);font-size:10px;padding:1px 6px;border-radius:8px 0 0 0;margin:0!important}
@@ -543,7 +544,8 @@ details[open]>summary~*{animation:open .35s cubic-bezier(.2,.7,.2,1)}
 .medot{width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#2f80ff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,128,255,.25)}
 #card{min-height:0}
 #map.mdark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.7)}
-#mapsec details>summary{min-height:78px!important;padding:12px 52px 12px 14px!important}
+#mapsec details{padding:0 14px!important}
+#mapsec details>summary{min-height:78px!important;padding:12px 38px 12px 0!important}
 #mapsec details::before{display:none}
 #mapsec .head{display:flex;gap:14px;align-items:center}
 #mapsec .gdot{--c:#2e8b57}
@@ -694,9 +696,9 @@ if(window.L){
     all.addEventListener("click",e=>{e.preventDefault();fit()});return d}});
   new Btn().addTo(map);
   const core=Object.keys(pins).map(k=>[P[k].lat,P[k].lon]).filter(c=>c[0]>32.74&&c[0]<33.12&&c[1]>-79.98);core.push(HOME);
-  map.fitBounds(core,{padding:[24,24]});
+  window.CLcore=()=>map.fitBounds(core,{padding:[24,24]});CLcore();
 }else{$("map").innerHTML='<p class="nomap">The map could not load on this phone. Every place below still has a Directions button.</p>';$("map").style.height="auto"}
-$("mapbox").addEventListener("toggle",()=>{if($("mapbox").open&&map){map.invalidateSize();fit()}});
+$("mapbox").addEventListener("toggle",()=>{if($("mapbox").open&&map){map.invalidateSize();if(grp==="all"&&!q.trim())CLcore();else fit()}});
 function fit(){if(!map)return;const pts=Object.keys(pins).filter(k=>layer.hasLayer(pins[k])).map(k=>[P[k].lat,P[k].lon]);if(!pts.length)return;pts.push(HOME);map.fitBounds(pts,{padding:[30,30],maxZoom:13})}
 function apply(refit){
   const qq=q.trim().toLowerCase();
