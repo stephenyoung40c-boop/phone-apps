@@ -542,6 +542,12 @@ details[open]>summary~*{animation:open .35s cubic-bezier(.2,.7,.2,1)}
 .mbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .medot{width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#2f80ff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,128,255,.25)}
 #card{min-height:0}
+#map.mdark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.7)}
+#mapsec details>summary{min-height:78px!important;padding:12px 52px 12px 14px!important}
+#mapsec details::before{display:none}
+#mapsec .head{display:flex;gap:14px;align-items:center}
+#mapsec .gdot{--c:#2e8b57}
+#mapbox[open] .gdot{background:var(--c)}#mapbox[open] .gdot svg{stroke:#fff}
 footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 @media(prefers-reduced-motion:reduce){.cover .slides img.on,.surp::after,.surp.go .dice{animation:none!important}}
 </style>
@@ -605,7 +611,7 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 
 
 <main id="main"></main>
-<section id="mapsec" class="band"><div class="wrap"><details id="mapbox"><summary><span class="head"><h2>Map</h2></span></summary>
+<section id="mapsec" class="band"><div class="wrap"><details id="mapbox"><summary><span class="head"><i class="gdot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.3-7-11.5a7 7 0 0 1 14 0C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><span class="gtx"><h2>Map</h2><small class="gsub">Every place, with directions</small></span></span></summary>
 <div class="mapwrap">
 <div id="map" role="region" aria-label="Map of places"></div>
 <div id="card" aria-live="polite"><h3>Tap a pin to see the place</h3></div>
@@ -666,15 +672,15 @@ $("card").addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(
 if(window.L){
   map=L.map("map",{attributionControl:false,minZoom:8,maxZoom:18,zoomSnap:.5,tapTolerance:20,zoomControl:false});
   L.control.zoom({position:"topright"}).addTo(map);
-  L.control.attribution({position:"bottomright",prefix:false}).addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>').addTo(map);
+  L.control.attribution({position:"bottomright",prefix:false}).addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>').addTo(map);
   const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
-  const tileURL=d=>d?"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png":"https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-  let tiles=L.tileLayer(tileURL(isDark()),{subdomains:"abcd",maxZoom:20,detectRetina:false,crossOrigin:true}).addTo(map);
+  const setDark=()=>$("map").classList.toggle("mdark",isDark());setDark();
+  let tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
   let terr=0,tok=0,fell=false;
   const land=d=>{map.createPane("landPane").style.zIndex=350;const g=L.geoJSON(d,{pane:"landPane",interactive:false,style:{color:css("--edge"),weight:1,fillColor:css("--land"),fillOpacity:1}}).addTo(map);g.bringToBack()};
   const fallback=()=>{if(fell||tok>4)return;fell=true;map.removeLayer(tiles);import("https://cdn.jsdelivr.net/npm/@amcharts/amcharts5-geodata@5.1.6/region/usa/scHigh.js").then(m=>land(m.default||m)).catch(()=>{$("map").style.background=css("--land")})};
   tiles.on("tileload",()=>tok++);tiles.on("tileerror",()=>{if(++terr>=6)fallback()});
-  matchMedia("(prefers-color-scheme: dark)").addEventListener&&matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(!fell)tiles.setUrl(tileURL(isDark()))});
+  matchMedia("(prefers-color-scheme: dark)").addEventListener&&matchMedia("(prefers-color-scheme: dark)").addEventListener("change",setDark);
   const pinSVG=c=>`<div class="cpin"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 37C15 37 2 23.5 2 14.5a13 13 0 0 1 26 0C28 23.5 15 37 15 37z" fill="${c}" stroke="#fff" stroke-width="2.5"/><circle cx="15" cy="14.5" r="5" fill="#fff"/></svg></div>`;
   layer=L.layerGroup().addTo(map);
   Object.keys(P).forEach(k=>{const its=placeItems(k);if(!its.length||P[k].lat==null)return;const c=GC[its[0].gr];
