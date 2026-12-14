@@ -507,14 +507,41 @@ details[open]>summary~*{animation:open .35s cubic-bezier(.2,.7,.2,1)}
 .rc small{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:99px;padding:4px 10px;margin-bottom:6px}
 .rc b{display:block;font:600 26px/1.1 Fraunces,Georgia,serif}
 .rc em,.gcr{position:absolute;z-index:1;top:10px;right:12px;font-style:normal;font-size:9px;color:rgba(255,255,255,.7);text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.gd{overflow:hidden}
-.gd>summary{position:relative;isolation:isolate;min-height:118px!important}
-.gd>summary .gph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.gd>summary.hasph::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,22,28,.82),rgba(6,22,28,.4) 62%,rgba(6,22,28,.1))}
-.gd>summary.hasph h2{color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.45)}
-.gd>summary.hasph::after{border-color:#fff!important}
-.gd[open]>summary .gph{transform:scale(1.07)}
-.gd>summary .gcr{top:auto;bottom:6px;right:14px}
+/* round 3: clean drop-down headers */
+.gd::before{display:none}
+.gd>summary{min-height:78px!important;padding:12px 52px 12px 14px!important}
+.gd .head{gap:14px;align-items:center;min-width:0}
+.gdot{width:50px;height:50px;border-radius:16px;background:color-mix(in srgb,var(--c) 15%,var(--card));box-shadow:none}
+.gdot svg{stroke:var(--c);width:24px;height:24px}
+.topsec .gdot{background:var(--hot)}
+.topsec .gdot svg{stroke:#1b1208}
+.gd[open] .gdot{transform:none;background:var(--c)}
+.gd[open] .gdot svg{stroke:#fff}
+.topsec .gd[open] .gdot{background:var(--hot)}
+.topsec .gd[open] .gdot svg{stroke:#1b1208}
+.gtx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.gtx h2,.gtx .st{margin:0}
+.gsub{font-size:14px;line-height:1.3;color:var(--soft);font-weight:600}
+.gcnt{position:absolute;right:46px;top:50%;transform:translateY(-50%);min-width:30px;height:26px;padding:0 9px;border-radius:99px;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--tag);color:var(--soft)}
+.gd[open]>summary{border-bottom:1px solid var(--line)}
+@media(max-width:380px){.gcnt{display:none}}
+/* round 3: real map */
+.leaflet-tile,.leaflet-marker-icon{-webkit-user-select:none;user-select:none}
+.leaflet-container .leaflet-tile-pane img,.leaflet-container img.leaflet-tile{max-width:none!important;max-height:none!important;width:auto;padding:0}
+.leaflet-tile{visibility:hidden}.leaflet-tile-loaded{visibility:inherit}
+.leaflet-tile-pane{z-index:200}
+.leaflet-fade-anim .leaflet-tile{will-change:opacity}.leaflet-fade-anim .leaflet-popup{opacity:1}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--card) 82%,transparent);color:var(--soft);font-size:10px;padding:1px 6px;border-radius:8px 0 0 0;margin:0!important}
+.leaflet-control-attribution a{color:var(--soft)}
+#map{height:clamp(380px,62vh,560px);background:var(--sea)}
+@media(max-width:860px){#map{height:clamp(380px,62vh,560px)}}
+.cpin{position:absolute;left:-15px;top:-38px;width:30px;height:38px;transition:transform .2s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.cpin svg{width:30px;height:38px;display:block}
+.cpin.on{transform:scale(1.35);z-index:5}
+.mbtn{display:flex!important;align-items:center;justify-content:center}
+.mbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.medot{width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#2f80ff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,128,255,.25)}
+#card{min-height:0}
 footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 @media(prefers-reduced-motion:reduce){.cover .slides img.on,.surp::after,.surp.go .dice{animation:none!important}}
 </style>
@@ -581,9 +608,9 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 <section id="mapsec" class="band"><div class="wrap"><details id="mapbox"><summary><span class="head"><h2>Map</h2></span></summary>
 <div class="mapwrap">
 <div id="map" role="region" aria-label="Map of places"></div>
-<div id="card" aria-live="polite"><h3>Tap a dot on the map</h3><p class="hint">Each dot is a place in this guide. Its color matches the colored buttons at the top. Zoom in to see town names. Pinch or use + and − to zoom.</p></div>
+<div id="card" aria-live="polite"><h3>Tap a pin to see the place</h3></div>
 </div>
-<p class="credit">Map dots from OpenStreetMap and the US Census geocoder. Coast: amCharts. Home is the general area only.</p>
+
 </details></div></section>
 <section class="band hand" id="hand" hidden><div class="wrap"><h2 class="hh" id="hh"></h2><div class="hlist" id="hlist"></div><p class="hnote" id="hnote"></p></div></section>
 <div class="band"><div class="wrap"><p id="none" hidden>Nothing matches that. Try another word, or tap Everything.</p></div></div>
@@ -617,9 +644,10 @@ const IC={go:'<svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>',c
 const acts=x=>{const two=!!x.p&&!!x.u;if(!x.p&&!x.u&&!(x.g&&P[x.g]))return"";return `<div class="acts">${x.g&&P[x.g]?`<a class="btn go" href="${esc(dir(x.g))}" target="_blank" rel="noopener">${IC.go}Directions</a>`:""}${x.p?`<a class="btn call${x.u?"":" full"}" href="${esc(tel(x.p))}">${IC.call}Call</a>`:""}${x.u?`<a class="btn${two?"":" full"}" href="${esc(x.u)}" target="_blank" rel="noopener">${IC.info}${esc(x.l||"More info")}</a>`:""}</div>`};
 const season=`<div class="season">${M.map((m,k)=>`<div class="mo${k>=3&&k<=6?" hot":""}">${m}</div>`).join("")}${lanes.map(l=>`<div class="lane" style="--c:${l[1]} / ${l[2]+1}">${esc(l[0])}</div>`).join("")}</div>`;
 const GL={home:"Family basics",kids:"Kids",mom:"Mom time",health:"Doctors and health",outside:"Outside",shop:"Food and shopping",help:"Church and help",events:"Events"};
-const secHTML=(s,top)=>`<div class="sec${top?" topsec":""}" id="${s.id}"><details${top?' class="gd"':""}><summary><span class="head">${top?"<i class=\"gdot\" style=\"--c:#e2b65a\"></i>":""}<${top?"h2":"h3"} class="st">${esc(s.t)}</${top?"h2":"h3"}></span></summary>${s.season?season:""}<div class="grid">${s.i.map(x=>`<div class="item${x.top?" top":""}" id="${x.id}" style="--c:${GC[x.gr]}"><span class="dot"></span><h3>${esc(x.n)}</h3><p>${esc(x.d)}</p><div class="meta">${x.m.map(v=>`<span>${esc(v)}</span>`).join("")}</div>${x.how?`<details class="how"><summary>How to use it</summary><ol>${x.how.map(t=>`<li>${esc(t)}</li>`).join("")}</ol></details>`:""}${acts(x)}</div>`).join("")}</div>${s.tip?`<p class="tip">${esc(s.tip)}</p>`:""}</details></div>`;
+const secHTML=(s,top)=>`<div class="sec${top?" topsec":""}" id="${s.id}"><details${top?' class="gd"':""}><summary><span class="head">${top?"<i class=\"gdot\" style=\"--c:#e2b65a\"></i>":""}${top?`<span class="gtx"><h2 class="st">${esc(s.t)}</h2><small class="gsub">${esc(GS.start)}</small></span>`:`<h3 class="st">${esc(s.t)}</h3>`}</span>${top?`<b class="gcnt">${s.i.length}</b>`:""}</summary>${s.season?season:""}<div class="grid">${s.i.map(x=>`<div class="item${x.top?" top":""}" id="${x.id}" style="--c:${GC[x.gr]}"><span class="dot"></span><h3>${esc(x.n)}</h3><p>${esc(x.d)}</p><div class="meta">${x.m.map(v=>`<span>${esc(v)}</span>`).join("")}</div>${x.how?`<details class="how"><summary>How to use it</summary><ol>${x.how.map(t=>`<li>${esc(t)}</li>`).join("")}</ol></details>`:""}${acts(x)}</div>`).join("")}</div>${s.tip?`<p class="tip">${esc(s.tip)}</p>`:""}</details></div>`;
+const GS={start:"The few to try first",home:"Emergencies, calls, papers, key dates",kids:"Classes, swim, library, play, childcare",mom:"Workouts, Pilates, hair and nails",health:"Doctors and postpartum care",outside:"Parks, beaches, farms, day trips",shop:"Coffee, buy and sell",help:"Deployment help and her church",events:"The 2027 calendar"};
 const GORDER=["home","kids","mom","health","outside","shop","help","events"];
-$("main").innerHTML=`<section class="band glist"><div class="wrap">`+S.filter(s=>s.id==="start").map(s=>secHTML(s,true)).join("")+GORDER.map(g=>{const ss=S.filter(s=>s.id!=="start"&&SG[s.id]===g);if(!ss.length)return"";return `<div class="grp" id="g-${g}"><details class="gd"><summary><span class="head"><i class="gdot" style="--c:${GC[g]}"></i><h2>${esc(GL[g])}</h2></span></summary><div class="inner">${ss.map(s=>secHTML(s,false)).join("")}</div></details></div>`}).join("")+`</div></section>`;
+$("main").innerHTML=`<section class="band glist"><div class="wrap">`+S.filter(s=>s.id==="start").map(s=>secHTML(s,true)).join("")+GORDER.map(g=>{const ss=S.filter(s=>s.id!=="start"&&SG[s.id]===g);if(!ss.length)return"";return `<div class="grp" id="g-${g}"><details class="gd"><summary><span class="head"><i class="gdot" style="--c:${GC[g]}"></i><span class="gtx"><h2>${esc(GL[g])}</h2><small class="gsub">${esc(GS[g])}</small></span></span><b class="gcnt">${ss.reduce((n,s)=>n+s.i.length,0)}</b></summary><div class="inner">${ss.map(s=>secHTML(s,false)).join("")}</div></details></div>`}).join("")+`</div></section>`;
 $("chips").innerHTML=GROUPS.map((g,k)=>`<button class="chip" type="button" data-g="${g[0]}" aria-pressed="${k?"false":"true"}" style="--c:${g[2]}">${k?"<i></i>":""}${esc(g[1])}</button>`).join("");
 let grp="all",q="";
 function openItem(id){const el=$(id);if(!el)return;let d=el.closest("details");while(d){d.open=true;d=d.parentElement&&d.parentElement.closest("details")}el.scrollIntoView({behavior:"smooth",block:"start"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2200)}
@@ -630,24 +658,37 @@ const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color
 function placeItems(k){return items.filter(x=>x.g===k&&x.s!=="start")}
 function select(k){
   const its=placeItems(k).filter(x=>x.vis!==false);const p=P[k];const min=(its.find(x=>x.min)||{}).min;
-  Object.entries(pins).forEach(([kk,m])=>m.setStyle({radius:kk===k?14:10,weight:kk===k?4:2}));
+  Object.entries(pins).forEach(([kk,m])=>{const el=m.getElement&&m.getElement();if(el){const c=el.querySelector(".cpin");if(c)c.classList.toggle("on",kk===k)}m.setZIndexOffset(kk===k?2000:0)});
   const phone=(its.find(x=>x.p)||{}).p;
   $("card").innerHTML=`<h3>${esc(its.length===1?its[0].n:p.label)}</h3>${min?`<span class="time">${esc(min)} drive from home</span>`:""}${its.length>1?`<ul>${its.map(x=>`<li><a href="#${x.id}" data-go="${x.id}">${esc(x.n)}</a></li>`).join("")}</ul>`:`<p class="hint">${esc(its[0]?its[0].d:"")}</p>`}<div class="acts" style="margin-top:4px"><a class="btn go" href="${esc(dir(k))}" target="_blank" rel="noopener">${IC.go}Directions</a>${phone?`<a class="btn call${its.length===1?"":" full"}" href="${esc(tel(phone))}">${IC.call}Call</a>`:""}${its.length===1?`<a class="btn${phone?"":" full"}" href="#${its[0].id}" data-go="${its[0].id}">${IC.info}Details</a>`:""}</div>`;
 }
 $("card").addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(!a)return;e.preventDefault();openItem(a.dataset.go)});
 if(window.L){
-  map=L.map("map",{attributionControl:false,minZoom:7,maxZoom:16,zoomSnap:.5,tapTolerance:20});
-  const canvas=L.canvas({tolerance:12,padding:.3});
+  map=L.map("map",{attributionControl:false,minZoom:8,maxZoom:18,zoomSnap:.5,tapTolerance:20,zoomControl:false});
+  L.control.zoom({position:"topright"}).addTo(map);
+  L.control.attribution({position:"bottomright",prefix:false}).addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>').addTo(map);
+  const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+  const tileURL=d=>d?"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png":"https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+  let tiles=L.tileLayer(tileURL(isDark()),{subdomains:"abcd",maxZoom:20,detectRetina:false,crossOrigin:true}).addTo(map);
+  let terr=0,tok=0,fell=false;
+  const land=d=>{map.createPane("landPane").style.zIndex=350;const g=L.geoJSON(d,{pane:"landPane",interactive:false,style:{color:css("--edge"),weight:1,fillColor:css("--land"),fillOpacity:1}}).addTo(map);g.bringToBack()};
+  const fallback=()=>{if(fell||tok>4)return;fell=true;map.removeLayer(tiles);import("https://cdn.jsdelivr.net/npm/@amcharts/amcharts5-geodata@5.1.6/region/usa/scHigh.js").then(m=>land(m.default||m)).catch(()=>{$("map").style.background=css("--land")})};
+  tiles.on("tileload",()=>tok++);tiles.on("tileerror",()=>{if(++terr>=6)fallback()});
+  matchMedia("(prefers-color-scheme: dark)").addEventListener&&matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(!fell)tiles.setUrl(tileURL(isDark()))});
+  const pinSVG=c=>`<div class="cpin"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 37C15 37 2 23.5 2 14.5a13 13 0 0 1 26 0C28 23.5 15 37 15 37z" fill="${c}" stroke="#fff" stroke-width="2.5"/><circle cx="15" cy="14.5" r="5" fill="#fff"/></svg></div>`;
   layer=L.layerGroup().addTo(map);
   Object.keys(P).forEach(k=>{const its=placeItems(k);if(!its.length||P[k].lat==null)return;const c=GC[its[0].gr];
-    const m=L.circleMarker([P[k].lat,P[k].lon],{renderer:canvas,radius:10,color:"#ffffff",weight:2,fillColor:c,fillOpacity:1});
-    m.on("click",()=>select(k));pins[k]=m;m.addTo(layer)});
-  const tl=L.layerGroup();TOWNS.forEach(t=>L.marker([t[1],t[2]],{icon:L.divIcon({className:"town",html:`<span>${esc(t[0])}</span>`,iconSize:null}),interactive:false,keyboard:false}).addTo(tl));const tz=()=>{if(map.getZoom()>=10.5)tl.addTo(map);else tl.remove()};map.on("zoomend",tz);tz();
+    const m=L.marker([P[k].lat,P[k].lon],{icon:L.divIcon({className:"",html:pinSVG(c),iconSize:[0,0]}),title:its.length===1?its[0].n:P[k].label,riseOnHover:true});
+    m.on("click",()=>{select(k);map.panTo([P[k].lat,P[k].lon],{animate:true})});pins[k]=m;m.addTo(layer)});
   L.marker(HOME,{icon:L.divIcon({className:"homepin",html:"<span>Home</span>",iconSize:null}),interactive:false,keyboard:false,zIndexOffset:1000}).addTo(map);
+  const Btn=L.Control.extend({options:{position:"topright"},onAdd(){const d=L.DomUtil.create("div","leaflet-bar");
+    d.innerHTML='<a href="#" class="mbtn" role="button" aria-label="Show where I am" title="Where am I"><svg viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></a><a href="#" class="mbtn" role="button" aria-label="Show everything" title="Show everything"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></a>';
+    L.DomEvent.disableClickPropagation(d);const [me,all]=d.querySelectorAll("a");let dot=null;
+    me.addEventListener("click",e=>{e.preventDefault();if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(dot)dot.setLatLng(ll);else dot=L.marker(ll,{icon:L.divIcon({className:"",html:'<div class="medot"></div>',iconSize:[0,0]}),interactive:false,zIndexOffset:3000}).addTo(map);map.setView(ll,13)},()=>{},{enableHighAccuracy:true,timeout:10000})});
+    all.addEventListener("click",e=>{e.preventDefault();fit()});return d}});
+  new Btn().addTo(map);
   const core=Object.keys(pins).map(k=>[P[k].lat,P[k].lon]).filter(c=>c[0]>32.74&&c[0]<33.12&&c[1]>-79.98);core.push(HOME);
   map.fitBounds(core,{padding:[24,24]});
-  const land=d=>{map.createPane("landPane").style.zIndex=350;const g=L.geoJSON(d,{pane:"landPane",interactive:false,style:{color:css("--edge"),weight:1,fillColor:css("--land"),fillOpacity:1}}).addTo(map);g.bringToBack()};
-  import("https://cdn.jsdelivr.net/npm/@amcharts/amcharts5-geodata@5.1.6/region/usa/scHigh.js").then(m=>land(m.default||m)).catch(()=>{$("map").style.background=css("--land")});
 }else{$("map").innerHTML='<p class="nomap">The map could not load on this phone. Every place below still has a Directions button.</p>';$("map").style.height="auto"}
 $("mapbox").addEventListener("toggle",()=>{if($("mapbox").open&&map){map.invalidateSize();fit()}});
 function fit(){if(!map)return;const pts=Object.keys(pins).filter(k=>layer.hasLayer(pins[k])).map(k=>[P[k].lat,P[k].lon]);if(!pts.length)return;pts.push(HOME);map.fitBounds(pts,{padding:[30,30],maxZoom:13})}
@@ -875,13 +916,6 @@ const go=x=>{if(!x)return;CL.open(x.id)};
  const R=[["beach","Beach day","Sullivan's Island","Sullivan's Island beach"],["pine","Wade and splash","Pineapple Fountain","Rainbow Row, the Battery"],["oak","Picnic in the shade","Angel Oak","Angel Oak"],["pier","Pier and sand","Folly Beach","Folly Beach County Park"],["marsh","Marsh walk","Mount Pleasant","Palmetto Islands County Park"],["rainbow","Photo walk","Rainbow Row","Rainbow Row, the Battery"],["light","Sunset spot","Sullivan's lighthouse","Sullivan's Island beach"],["bridge","Bridge Run in spring","Ravenel Bridge","Cooper River Bridge Run"],["market","Sweetgrass baskets","City Market",""]];
  r.innerHTML=R.map((c,i)=>{const x=c[3]&&find(c[3]);return `<${x?"button type=\"button\"":"div"} class="rc"${x?` data-i="${x.id}"`:""}><img loading="lazy" decoding="async" alt="${esc(c[2])}" src="${src(c[0],500)}" onerror="this.closest('.rc').remove()"><em>${esc(cred(c[0]))}</em><span><small>${esc(c[1])}</small><b>${esc(c[2])}</b></span></${x?"button":"div"}>`}).join("");
  r.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)CL.open(b.dataset.i)});})();
-
-/* photo banners on the drop-downs */
-const GP={start:"beach",home:"bridge",kids:"pine",mom:"rainbow",health:"marsh",outside:"oak",shop:"market",help:"light",events:"pier"};
-const banners=()=>document.querySelectorAll(".gd>summary").forEach(s=>{if(s.querySelector(".gph"))return;const g=s.closest(".grp"),k=GP[g?g.id.replace(/^g-/,""):"start"];if(!k)return;
- const im=document.createElement("img");im.className="gph";im.alt="";im.loading="lazy";im.decoding="async";im.src=src(k,500);im.onerror=()=>{im.remove();s.classList.remove("hasph");c.remove()};
- const c=document.createElement("small");c.className="gcr";c.textContent=PH[k][2];s.prepend(im);s.appendChild(c);s.classList.add("hasph")});
-banners();const mm=$("main");if(mm)new MutationObserver(banners).observe(mm,{childList:true});
 
 /* surprise me */
 (()=>{const b=$("surp"),n=$("surpn");if(!b)return;const skip=/^(start|dates|markets|social|support|care|postpartum|childcare|church)$/;
