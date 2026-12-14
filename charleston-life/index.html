@@ -563,6 +563,13 @@ details[open]>summary~*{animation:open .35s cubic-bezier(.2,.7,.2,1)}
 #mapbox[open] .gdot{background:var(--c)}#mapbox[open] .gdot svg{stroke:#fff}
 footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 @media(prefers-reduced-motion:reduce){.cover .slides img.on,.surp::after,.surp.go .dice{animation:none!important}}
+
+/* round 6: compact iPhone-style action buttons, bigger place photos */
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts .btn,.acts .btn.go,.acts .btn.full{flex:1 1 auto;grid-column:auto;min-height:44px;padding:0 14px;font-size:15px;font-weight:700;gap:6px;letter-spacing:-.01em;box-shadow:0 3px 10px -6px rgba(10,40,51,.55)}
+.acts .btn svg{width:16px;height:16px;stroke-width:2.2}
+.acts .btn:not(.go):not(.call){box-shadow:0 3px 10px -6px rgba(232,131,58,.7)}
+.ith{width:76px;height:76px;border-radius:16px}
 </style>
 
 <header class="cover" id="top">
