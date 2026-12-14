@@ -265,14 +265,14 @@ footer p{font-size:14px}
 :root[data-theme=dark]{--bg:#0b171c;--page:#0b171c;--card:#13242b;--ink:#e9eff1;--soft:#a3b4bb;--marsh:#8fd3d8;--haint:#16303b;--gold:#f0964d;--pink:#f07fa0;--line:#22343c;--tag:#1a2f37;--sea:#102c37;--land:#16262a;--edge:#2c4148;--shadow:0 1px 0 var(--line),0 14px 34px -20px rgba(0,0,0,.8);--b1:#1d6a73;--b2:#1d8a6a;--b3:#f0964d}
 body{font-size:17px;-webkit-text-size-adjust:100%}
 ::selection{background:#ffcf8a;color:#1b1208}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
-section{scroll-margin-top:70px}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+section,.grp,.topsec,.dnbox,.wkbox,#hand{scroll-margin-top:84px}
 #sbar{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#5fd3c6,#e8833a,#ffcf8a);z-index:60;pointer-events:none}
 
 /* cover */
 .cover{position:relative;min-height:min(72svh,600px);display:grid;align-items:end;color:#fff;background:var(--deep);overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
 .cover .kb{position:absolute;inset:0;will-change:transform}
-.cover .kb svg{position:absolute;inset:0;width:100%;height:100%;animation:kb 26s ease-in-out infinite alternate;transform-origin:68% 62%}
+.cover .kb svg{position:absolute;inset:0;width:100%;height:100%;animation:kb 26s ease-in-out infinite alternate;transform-origin:53% 62%}
 @keyframes kb{from{transform:scale(1.12) translate3d(1.2%,0,0)}to{transform:scale(1.01) translate3d(-1.2%,-1%,0)}}
 .cover::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(10,40,51,.35) 0%,rgba(10,40,51,0) 22%,rgba(10,40,51,.35) 52%,rgba(10,40,51,.92) 82%,#0a2833 100%)}
 .cover .glow{animation:glow 6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
@@ -282,7 +282,7 @@ section{scroll-margin-top:70px}
 @keyframes shim{from{opacity:.15}to{opacity:.85}}
 .cover .birds{animation:fly 28s linear infinite}
 @keyframes fly{from{transform:translate(-120px,150px)}to{transform:translate(1320px,90px)}}
-.cover .rays{position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-conic-gradient(from 200deg at 68% 62%,rgba(255,214,160,.12) 0deg 4deg,transparent 4deg 13deg);-webkit-mask:radial-gradient(70% 60% at 68% 62%,#000,transparent 75%);mask:radial-gradient(70% 60% at 68% 62%,#000,transparent 75%);animation:rays 30s linear infinite;mix-blend-mode:screen}
+.cover .rays{position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-conic-gradient(from 200deg at 53% 62%,rgba(255,214,160,.12) 0deg 4deg,transparent 4deg 13deg);-webkit-mask:radial-gradient(70% 60% at 53% 62%,#000,transparent 75%);mask:radial-gradient(70% 60% at 53% 62%,#000,transparent 75%);animation:rays 30s linear infinite;mix-blend-mode:screen}
 @keyframes rays{to{transform:rotate(3deg) scale(1.04)}}
 #glint{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
 .cover .in{position:relative;z-index:2;width:100%;max-width:1240px;margin:0 auto;padding-bottom:max(26px,env(safe-area-inset-bottom,0px))}
@@ -459,11 +459,11 @@ details[open]>summary~*{animation:open .35s cubic-bezier(.2,.7,.2,1)}
 <path id="bird" d="M0 0 q7 -7 14 0 q7 -7 14 0" fill="none" stroke="#0b2730" stroke-width="2.4" stroke-linecap="round"/>
 </defs>
 <rect width="1200" height="460" fill="url(#sky)"/>
-<circle class="glow" cx="820" cy="292" r="210" fill="url(#sunglow)"/>
-<circle class="sun" cx="820" cy="292" r="64" fill="#fff0c4"/>
+<circle class="glow" cx="640" cy="292" r="210" fill="url(#sunglow)"/>
+<circle class="sun" cx="640" cy="292" r="64" fill="#fff0c4"/>
 <path d="M0 300 C120 286 210 292 300 284 C380 278 420 290 520 286 C640 281 700 292 820 288 C930 284 1040 292 1200 284 L1200 310 L0 310Z" fill="#123f4d"/>
 <rect y="304" width="1200" height="156" fill="url(#water)"/>
-<g class="shim" stroke="#ffcf8a" stroke-linecap="round" stroke-width="3"><path d="M770 322 h100" opacity=".8"/><path d="M745 340 h150" opacity=".6"/><path d="M790 358 h60" opacity=".7"/><path d="M730 378 h180" opacity=".45"/><path d="M780 398 h80" opacity=".5"/></g>
+<g class="shim" transform="translate(-180 0)" stroke="#ffcf8a" stroke-linecap="round" stroke-width="3"><path d="M770 322 h100" opacity=".8"/><path d="M745 340 h150" opacity=".6"/><path d="M790 358 h60" opacity=".7"/><path d="M730 378 h180" opacity=".45"/><path d="M780 398 h80" opacity=".5"/></g>
 <g stroke="#ffffff" stroke-opacity=".18" stroke-width="2" stroke-linecap="round"><path d="M120 340 h70 M260 372 h110 M980 352 h90 M1040 388 h70"/></g>
 <path d="M0 372 C150 352 300 362 430 382 C520 396 560 428 560 460 L0 460Z" fill="#1d4a3a"/>
 <path d="M1200 388 C1080 370 960 380 880 408 C840 422 820 444 820 460 L1200 460Z" fill="#17382c"/>
@@ -695,7 +695,7 @@ const dt=d=>{const[y,m,dd]=String(d).split("-").map(Number);return new Date(y,m-
 
 /* typewriter */
 (()=>{const el=$("tw");if(!el)return;const W=["Beach days with the girls","Story time and splash pads","Pilates, coffee, sunshine","Sunday church at LifePark","Sunsets on Shem Creek","Our Lowcountry year"];
- if(RM){el.textContent=W[0];return}const cur=document.createElement("i");el.after(cur);let w=0,c=0,del=false;
+ if(RM){el.textContent=W[0];return}let w=0,c=0,del=false;
  const tick=()=>{const s=W[w];if(!del){c++;el.textContent=s.slice(0,c);if(c>=s.length){del=true;return setTimeout(tick,2200)}}else{c--;el.textContent=s.slice(0,c);if(c<=0){del=false;w=(w+1)%W.length}}setTimeout(tick,del?35:70)};tick()})();
 
 /* next event card in the cover */
@@ -719,7 +719,7 @@ if(nav){nav.classList.add("js");const ind=document.createElement("span");ind.cla
  const sync=()=>links.forEach(a=>{const t=tgt(a),v=!t||t.closest("[hidden]")!==null||getComputedStyle(t).display==="none";if(a.hidden!==v)a.hidden=v});
  let cur=null;const mark=a=>{if(!a||a.hidden){ind.style.width="0";return}if(cur!==a){links.forEach(x=>x.classList.toggle("on",x===a));cur=a;nav.scrollTo({left:a.offsetLeft-24,behavior:RM?"auto":"smooth"})}ind.style.left=a.offsetLeft+"px";ind.style.width=a.offsetWidth+"px";ind.style.top=a.offsetTop+"px"};
  links.forEach(a=>a.addEventListener("click",ev=>{ev.preventDefault();mark(a);openTo(a.dataset.t)}));
- const spy=()=>{sync();let best=null;const y=nav.offsetHeight+30;links.forEach(a=>{if(a.hidden)return;const t=tgt(a);if(t&&t.getBoundingClientRect().top<=y)best=a});mark(best)};
+ const spy=()=>{sync();let best=null;const y=Math.max(nav.offsetHeight+30,innerHeight*.4);links.forEach(a=>{if(a.hidden)return;const t=tgt(a);if(t&&t.getBoundingClientRect().top<=y)best=a});mark(best)};
  addEventListener("scroll",()=>requestAnimationFrame(spy),{passive:true});addEventListener("resize",spy);
  new MutationObserver(spy).observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});
  const io=new MutationObserver(spy);const m=$("main");if(m)io.observe(m,{childList:true});spy()}
@@ -734,7 +734,8 @@ const icons=()=>document.querySelectorAll(".gd .gdot").forEach(dot=>{if(dot.firs
 /* reveal on scroll */
 let rio=null;if(!RM&&"IntersectionObserver" in window)rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("vis");rio.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px",threshold:.05});
 const reveal=()=>{if(!rio)return;let i=0;document.querySelectorAll(".dnbox,.wkbox,.find,.topsec,.grp,#mapsec details,.hh,.hc,footer").forEach(el=>{if(el.classList.contains("rv"))return;const r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){el.classList.add("rv","vis");return}el.classList.add("rv");el.style.setProperty("--dl",(i++%4)*0.06+"s");rio.observe(el)})};
-const decorate=()=>{icons();reveal()};decorate();
+const hcol=()=>document.querySelectorAll(".hc").forEach(d=>{const h=d.querySelector(".hi"),c=h&&h.style.getPropertyValue("--hc");if(c)d.style.setProperty("--acc",c)});
+const decorate=()=>{icons();hcol();reveal()};decorate();
 const mm=$("main");if(mm)new MutationObserver(decorate).observe(mm,{childList:true});
 const hl=$("hlist");if(hl)new MutationObserver(decorate).observe(hl,{childList:true});
 /* safety: never leave anything hidden by the reveal */
