@@ -5,139 +5,145 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mission Control">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b1f3f">
 <title>Mission Control</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/icon-192.png">
-<style>
-:root{--bg:#fff;--bg2:#f4f6f9;--card:#fff;--ink:#0b1220;--ink2:#4a5568;--ink3:#7a8699;--line:#e5e9f0;--accent:#0050d8;--accentbg:#e8f0ff;--green:#14804a;--yellow:#b7791f;--red:#c81e1e;--greenbg:#e6f4ec;--yellowbg:#fdf3e1;--redbg:#fde8e8}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0f17;--bg2:#121826;--card:#151b29;--ink:#f2f5fa;--ink2:#b4bfd0;--ink3:#8592a6;--line:#232c3d;--accent:#6ea0ff;--accentbg:#16233f;--green:#3ccf86;--yellow:#f2b84b;--red:#ff6b6b;--greenbg:#11291e;--yellowbg:#2e2412;--redbg:#341616}}
+<style>:root{--bg:#f3f5f9;--card:#fff;--ink:#0b1220;--ink2:#46536a;--ink3:#76839a;--line:#e3e8f0;--navy:#162e51;--blue:#005ea2;--red2:#d83933;--green:#13804a;--yellow:#b7791f;--red:#c81e1e;--greenbg:#e3f4ea;--yellowbg:#fdf1db;--redbg:#fde6e6;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0e16;--card:#141b29;--ink:#f2f5fa;--ink2:#b4bfd0;--ink3:#8592a6;--line:#222b3c;--green:#3ccf86;--yellow:#f2b84b;--red:#ff6b6b;--greenbg:#10291d;--yellowbg:#2e2412;--redbg:#341616;--shadow:none}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 32px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:720px;margin:0 auto;padding:0 20px}
-.bar{height:6px;background:var(--accent)}
-header{padding:28px 0 20px;border-bottom:1px solid var(--line)}
-.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-h1{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.025em;margin:8px 0 14px}
-.summary{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;font-size:14px;font-weight:600;background:var(--bg2);color:var(--ink2)}
-.pill.ok{background:var(--greenbg);color:var(--green)}.pill.warn{background:var(--yellowbg);color:var(--yellow)}.pill.bad{background:var(--redbg);color:var(--red)}
-.asof{font-size:13px;color:var(--ink3);margin-top:12px}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 20px;scrollbar-width:none}
-nav .wrap::-webkit-scrollbar{display:none}
-nav a{flex:none;font-size:14px;font-weight:600;color:var(--ink2);padding:10px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center}
-nav a:active,nav a.on{background:var(--accentbg);color:var(--accent)}
-section{padding:28px 0 4px}
-h2{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
-h2 span{font-weight:600;letter-spacing:0;text-transform:none}
-.list{border-top:1px solid var(--line)}
-.row{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);min-height:72px}
-.row:active{background:var(--bg2)}
-.ic{flex:none;width:44px;height:44px;border-radius:11px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:#fff;background:var(--accent)}
-.ic img{width:100%;height:100%;object-fit:cover}
-.ic.g-pages{background:#6b46c1}.ic.g-sheets{background:#16804b}.ic.g-channels{background:#1f2937}.ic.g-runs{background:#b45309}
-@media (prefers-color-scheme:dark){.ic.g-channels{background:#334155}}
-.mid{flex:1;min-width:0}
-.nm{font-weight:650;font-size:16px;display:flex;align-items:center;gap:8px}
-.nm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kl{color:var(--ink2);font-size:14px;margin-top:2px}
-.meta{color:var(--ink3);font-size:12.5px;margin-top:4px}
-.dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--green)}
-.dot.yellow{background:var(--yellow)}.dot.red{background:var(--red)}
-.cd{flex:none;text-align:right;min-width:52px}
-.cd strong{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--accent)}
-.cd small{font-size:11px;color:var(--ink3)}
-.up{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{background:var(--bg2);border-radius:14px;padding:14px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
-.tile strong{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--ink)}
-.tile .lb{font-size:13px;color:var(--ink2);margin-top:6px}
-.next{margin-top:12px}
-.nx{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.hero{background:linear-gradient(135deg,#0b1f3f 0%,#162e51 45%,#005ea2 100%);color:#fff;padding:calc(env(safe-area-inset-top) + 26px) 0 22px;position:relative}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#d83933 0 33%,#fff 33% 66%,#73b3e7 66%)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#a9c8ef}
+h1{font-size:38px;line-height:1.05;font-weight:800;letter-spacing:-.025em;margin:6px 0 14px}
+.summary{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;font-size:14px;font-weight:650;background:rgba(255,255,255,.14);color:#fff}
+.pill i{width:8px;height:8px;border-radius:50%;background:#4ade80}
+.pill.warn i{background:#fbbf24}.pill.bad i{background:#f87171}
+.asof{font-size:13px;color:#c8d8ee;margin-top:12px}
+.up{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.tile{border-radius:16px;padding:14px;min-height:92px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}
+.tile strong{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.tile .lb{font-size:13px;opacity:.92;margin-top:6px;line-height:1.3}
+.c0{background:linear-gradient(135deg,#d83933,#a52a25)}.c1{background:linear-gradient(135deg,#005ea2,#0b3d7a)}.c2{background:linear-gradient(135deg,#00a398,#007a72)}.c3{background:linear-gradient(135deg,#7b4fd4,#55309f)}
+.next{background:var(--card);border-radius:16px;margin-top:10px;padding:4px 14px;box-shadow:var(--shadow)}
+.nx{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.nx:last-child{border:0}
 .nx span:last-child{color:var(--ink3);white-space:nowrap}
-.tl{position:relative;padding-left:18px}
-.tl:before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;background:var(--line)}
-.ev{position:relative;padding:0 0 16px}
-.ev:before{content:"";position:absolute;left:-18px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
-.ev .t{font-size:12.5px;color:var(--ink3)}
-.ev .x{font-size:15px}
-.attn .row{border-left:3px solid var(--red);padding-left:12px}
-.attn .row.y{border-left-color:var(--yellow)}
-.empty{color:var(--ink3);font-size:14px;padding:6px 0}
-footer{color:var(--ink3);font-size:12.5px;padding:28px 0 0;text-align:center}
+.cap{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:22px 2px 8px}
+details.grp{background:var(--card);border-radius:18px;margin-top:12px;box-shadow:var(--shadow);overflow:hidden}
+details.grp summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:64px;cursor:pointer}
+details.grp summary::-webkit-details-marker{display:none}
+.gi{flex:none;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff}
+.gi svg{width:20px;height:20px}
+.gt{flex:1;min-width:0}
+.gt b{display:block;font-size:17px;font-weight:700}
+.gt small{font-size:13px;color:var(--ink3)}
+.badge{font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--greenbg);color:var(--green)}
+.badge.warn{background:var(--yellowbg);color:var(--yellow)}.badge.bad{background:var(--redbg);color:var(--red)}
+.chev{flex:none;width:18px;height:18px;color:var(--ink3);transition:transform .2s}
+details[open] .chev{transform:rotate(90deg)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 12px 14px}
+.card{position:relative;background:var(--bg);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:120px;border-top:3px solid var(--acc)}
+.card:active{opacity:.75}
+.ct{display:flex;align-items:center;gap:8px}
+.ic{flex:none;width:32px;height:32px;border-radius:9px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;background:var(--acc)}
+.ic img{width:100%;height:100%;object-fit:cover}
+.dot{position:absolute;top:12px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--green)}
+.dot.yellow{background:var(--yellow)}.dot.red{background:var(--red)}
+.nm{font-weight:700;font-size:14.5px;line-height:1.25;padding-right:12px}
+.kl{color:var(--ink2);font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{color:var(--ink3);font-size:11.5px;margin-top:auto}
+.cdn{font-weight:800;color:var(--acc)}
+.warnline{font-size:12px;font-weight:650}
+.g-apps{--acc:#005ea2}.g-trackers{--acc:#00a398}.g-channels{--acc:#7b4fd4}.g-runs{--acc:#e5751f}.g-attn{--acc:#d83933}
+.gi{background:var(--acc)}
+@media (prefers-color-scheme:dark){.g-apps{--acc:#3d8fd6}}
+.tl{position:relative;padding:4px 16px 8px 34px}
+.tl:before{content:"";position:absolute;left:20px;top:12px;bottom:18px;width:2px;background:var(--line)}
+.ev{position:relative;padding:0 0 14px}
+.ev:before{content:"";position:absolute;left:-19px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--acc)}
+.ev .t{font-size:12px;color:var(--ink3)}
+.ev .x{font-size:14.5px}
+.empty{color:var(--ink3);font-size:14px;padding:4px 16px 14px}
+footer{color:var(--ink3);font-size:12.5px;padding:22px 0 0;text-align:center}
+@media (min-width:640px){.up{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
-<div class="bar"></div>
-<header><div class="wrap">
+<div class="hero"><div class="wrap">
   <div class="eyebrow" id="today"></div>
   <h1>Mission Control</h1>
   <div class="summary" id="summary"><span class="pill">Loading</span></div>
   <div class="asof" id="asof"></div>
-</div></header>
-<nav><div class="wrap" id="nav"></div></nav>
+</div></div>
 <main class="wrap" id="main"></main>
 <footer class="wrap" id="foot"></footer>
 <script>
-const SB="https://mazzewarqaggymzjbnll.supabase.co/rest/v1/",KEY="sb_publishable_00g4UjRHj6wfqkzmNah3kQ_0Pq2znkn",CK="mc-cache-v1";
-const GROUPS=[["apps","Apps"],["pages","Pages"],["sheets","Sheets and docs"],["channels","Channels and projects"],["runs","Scheduled runs"]];
+const SB="https://mazzewarqaggymzjbnll.supabase.co/rest/v1/",KEY="sb_publishable_00g4UjRHj6wfqkzmNah3kQ_0Pq2znkn",CK="mc-cache-v1",OK="mc-open-v1";
+const SV={apps:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',trackers:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',channels:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',runs:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',timeline:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',attn:'<path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0z"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SV[k]}</svg>`;
+const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>';
+const GROUPS=[["apps","Apps",["apps"]],["trackers","Trackers",["pages","sheets"]],["channels","Channels and projects",["channels"]],["runs","Scheduled runs",["runs"]]];
 const TZ="America/Chicago";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ymd=d=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
-const todayStr=()=>ymd(new Date());
-function daysTo(s){const a=Date.parse(todayStr()+"T00:00:00Z"),b=Date.parse(s+"T00:00:00Z");return Math.round((b-a)/864e5)}
+function daysTo(s){const a=Date.parse(ymd(new Date())+"T00:00:00Z"),b=Date.parse(s+"T00:00:00Z");return Math.round((b-a)/864e5)}
 function ago(iso){if(!iso)return"";const m=(Date.now()-Date.parse(iso))/6e4;if(m<60)return"just now";const h=m/60;if(h<24)return Math.round(h)+"h ago";const d=Math.round(h/24);if(d<14)return d+"d ago";return new Date(iso).toLocaleDateString("en-US",{timeZone:TZ,month:"short",day:"numeric"})}
 const fmtDay=iso=>new Date(iso).toLocaleDateString("en-US",{timeZone:TZ,weekday:"short",month:"short",day:"numeric"});
-const fmtRun=iso=>{const d=new Date(iso);return fmtDay(iso)+", "+d.toLocaleTimeString("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit"})};
-function icon(it){const g="g-"+it.grp;if(it.icon&&/^https:\/\//.test(it.icon))return`<div class="ic ${g}"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.parentNode.textContent='${esc(it.name.trim()[0]||"?")}'"></div>`;return`<div class="ic ${g}">${esc((it.name.trim()[0]||"?").toUpperCase())}</div>`}
-function row(it,cls=""){
-  const href=/^https:\/\//.test(it.url||"")?it.url:null;
-  let right="";
-  if(it.countdown_to){const n=daysTo(it.countdown_to);if(n>=0)right=`<div class="cd"><strong>${n}</strong><small>${n===1?"day":"days"}</small></div>`}
-  let meta=[];
-  if(it.grp==="runs"){if(it.schedule)meta.push(esc(it.schedule));if(it.next_run&&Date.parse(it.next_run)>Date.now())meta.push("next "+fmtDay(it.next_run))}
+const fmtRun=iso=>fmtDay(iso)+", "+new Date(iso).toLocaleTimeString("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit"});
+let openSet;try{openSet=new Set(JSON.parse(localStorage.getItem(OK)||"[]"))}catch(e){openSet=new Set()}
+function icon(it){const ch=esc((it.name.trim()[0]||"?").toUpperCase());if(it.icon&&/^https:\/\//.test(it.icon))return`<div class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.parentNode.textContent='${ch}'"></div>`;return`<div class="ic">${ch}</div>`}
+function card(it){
+  const href=/^https:\/\//.test(it.url||"")?it.url:null;let meta=[];
+  if(it.grp==="runs"){if(it.next_run&&Date.parse(it.next_run)>Date.now())meta.push("Next "+fmtDay(it.next_run));else if(it.schedule)meta.push(esc(it.schedule))}
   else if(it.last_updated)meta.push("Updated "+ago(it.last_updated));
-  if(it.countdown_to&&daysTo(it.countdown_to)>=0)meta.push(esc(it.countdown_label||""));
-  if(it.status!=="green"&&it.status_note)meta.unshift(`<span style="color:var(--${it.status})">${esc(it.status_note)}</span>`);
-  const tag=href?`a href="${esc(href)}" target="_blank" rel="noopener"`:"div";
-  return`<${tag} class="row ${cls}">${icon(it)}<div class="mid"><div class="nm"><span class="dot ${esc(it.status)}"></span><b>${esc(it.name)}</b></div>${it.key_line?`<div class="kl">${esc(it.key_line)}</div>`:""}${meta.length?`<div class="meta">${meta.filter(Boolean).join(" · ")}</div>`:""}</div>${right}</${href?"a":"div"}>`}
+  if(it.countdown_to){const n=daysTo(it.countdown_to);if(n>=0)meta.unshift(`<span class="cdn">${n} ${n===1?"day":"days"}</span>`)}
+  const kl=it.grp==="runs"&&it.schedule&&!it.key_line?it.schedule:it.key_line;
+  const warn=it.status!=="green"&&it.status_note?`<div class="warnline" style="color:var(--${esc(it.status)})">${esc(it.status_note)}</div>`:"";
+  const open=href?`a href="${esc(href)}" target="_blank" rel="noopener"`:"div";
+  return`<${open} class="card"><span class="dot ${esc(it.status)}"></span><div class="ct">${icon(it)}</div><div class="nm">${esc(it.name)}</div>${warn}${kl?`<div class="kl">${esc(kl)}</div>`:""}${meta.length?`<div class="meta">${meta.join(" · ")}</div>`:""}</${href?"a":"div"}>`}
+function badge(L){const r=L.filter(i=>i.status==="red").length,y=L.filter(i=>i.status==="yellow").length;return r?`<span class="badge bad">${r} need a look</span>`:y?`<span class="badge warn">${y} to watch</span>`:`<span class="badge">All good</span>`}
+function group(id,label,sub,inner,b,forceOpen){const o=forceOpen||openSet.has(id);return`<details class="grp g-${id}" data-id="${id}"${o?" open":""}><summary><span class="gi">${svg(id)}</span><span class="gt"><b>${esc(label)}</b><small>${sub}</small></span>${b||""}${CHEV}</summary>${inner}</details>`}
 function render(d){
   const items=(d.items||[]).filter(i=>i.active!==false),tl=d.timeline||[];
   document.getElementById("today").textContent=new Date().toLocaleDateString("en-US",{timeZone:TZ,weekday:"long",month:"long",day:"numeric"});
   const red=items.filter(i=>i.status==="red"),yel=items.filter(i=>i.status==="yellow");
-  let s=`<span class="pill">${items.length} things tracked</span>`;
-  s+=red.length?`<span class="pill bad">${red.length} need a look</span>`:yel.length?`<span class="pill warn">${yel.length} to watch</span>`:`<span class="pill ok">All green</span>`;
-  if(red.length&&yel.length)s+=`<span class="pill warn">${yel.length} to watch</span>`;
+  let s=`<span class="pill">${items.length} tracked</span>`;
+  s+=red.length?`<span class="pill bad"><i></i>${red.length} need a look</span>`:yel.length?`<span class="pill warn"><i></i>${yel.length} to watch</span>`:`<span class="pill"><i></i>All green</span>`;
+  if(red.length&&yel.length)s+=`<span class="pill warn"><i></i>${yel.length} to watch</span>`;
   document.getElementById("summary").innerHTML=s;
   const chk=items.map(i=>i.checked_at).filter(Boolean).sort().pop();
   document.getElementById("asof").textContent=chk?`Last full check ${fmtDay(chk)}. Checked every Sunday.`:"";
-  let h="",nav=[];
-  if(red.length||yel.length){nav.push(["attn","Needs a look"]);h+=`<section id="attn" class="attn"><h2>Needs a look</h2><div class="list">${red.concat(yel).map(i=>row(i,i.status==="yellow"?"y":"")).join("")}</div></section>`}
-  const cds=items.filter(i=>i.countdown_to&&daysTo(i.countdown_to)>=0);const seen=new Set(),tiles=[];
-  cds.sort((a,b)=>a.countdown_to.localeCompare(b.countdown_to)).forEach(i=>{const k=i.countdown_to;if(seen.has(k))return;seen.add(k);tiles.push(i)});
-  const runs=items.filter(i=>i.grp==="runs"&&i.next_run&&Date.parse(i.next_run)>Date.now()).sort((a,b)=>a.next_run.localeCompare(b.next_run)).slice(0,5);
-  nav.push(["up","Coming up"]);
-  h+=`<section id="up"><h2>Coming up</h2><div class="up">${tiles.slice(0,4).map(i=>{const n=daysTo(i.countdown_to);return`<div class="tile"><strong>${n}</strong><div class="lb">${n===1?"day":"days"} ${esc(i.countdown_label||"")}</div></div>`}).join("")}</div>`;
-  h+=`<div class="next">${runs.map(r=>`<div class="nx"><span>${esc(r.name)}</span><span>${fmtRun(r.next_run)}</span></div>`).join("")}</div></section>`;
-  GROUPS.forEach(([g,label])=>{const L=items.filter(i=>i.grp===g).sort((a,b)=>(a.sort-b.sort)||a.name.localeCompare(b.name));if(!L.length)return;nav.push([g,label.split(" ")[0]]);h+=`<section id="${g}"><h2>${label}<span>${L.length}</span></h2><div class="list">${L.map(i=>row(i)).join("")}</div></section>`});
-  nav.push(["timeline","Timeline"]);
+  const seen=new Set(),tiles=[];
+  items.filter(i=>i.countdown_to&&daysTo(i.countdown_to)>=0).sort((a,b)=>a.countdown_to.localeCompare(b.countdown_to)).forEach(i=>{if(seen.has(i.countdown_to))return;seen.add(i.countdown_to);tiles.push(i)});
+  const runs=items.filter(i=>i.grp==="runs"&&i.next_run&&Date.parse(i.next_run)>Date.now()).sort((a,b)=>a.next_run.localeCompare(b.next_run)).slice(0,3);
+  let h=`<div class="up">${tiles.slice(0,4).map((i,k)=>{const n=daysTo(i.countdown_to);return`<div class="tile c${k}"><strong>${n}</strong><div class="lb">${n===1?"day":"days"} ${esc(i.countdown_label||"")}</div></div>`}).join("")}</div>`;
+  if(runs.length)h+=`<div class="next">${runs.map(r=>`<div class="nx"><span>${esc(r.name)}</span><span>${fmtRun(r.next_run)}</span></div>`).join("")}</div>`;
+  h+=`<div class="cap">Everything</div>`;
+  if(red.length||yel.length)h+=group("attn","Needs a look",`${red.length+yel.length} items`,`<div class="grid">${red.concat(yel).map(card).join("")}</div>`,"",true);
+  GROUPS.forEach(([id,label,gs])=>{const L=items.filter(i=>gs.includes(i.grp)).sort((a,b)=>(a.sort-b.sort)||a.name.localeCompare(b.name));if(!L.length)return;
+    const sub=id==="runs"?`${L.length} runs`:`${L.length} ${L.length===1?"item":"items"}`;
+    h+=group(id,label,sub,`<div class="grid">${L.map(card).join("")}</div>`,badge(L))});
   const names=Object.fromEntries(items.map(i=>[i.id,i.name]));
-  h+=`<section id="timeline"><h2>Timeline</h2>${tl.length?`<div class="tl">${tl.map(e=>`<div class="ev"><div class="t">${fmtDay(e.at)}${e.item_id&&names[e.item_id]?" · "+esc(names[e.item_id]):""}</div><div class="x">${esc(e.text)}</div></div>`).join("")}</div>`:`<div class="empty">Nothing yet.</div>`}</section>`;
+  const tlh=tl.length?`<div class="tl">${tl.slice(0,12).map(e=>`<div class="ev"><div class="t">${fmtDay(e.at)}${e.item_id&&names[e.item_id]?" · "+esc(names[e.item_id]):""}</div><div class="x">${esc(e.text)}</div></div>`).join("")}</div>`:`<div class="empty">Nothing yet.</div>`;
+  h+=group("timeline","Timeline",tl.length?"Latest "+fmtDay(tl[0].at):"No changes yet",tlh,"");
   document.getElementById("main").innerHTML=h;
-  document.getElementById("nav").innerHTML=nav.map(([id,l])=>`<a href="#${id}">${esc(l)}</a>`).join("");
-  document.getElementById("foot").textContent=d.cached?"Showing saved copy. Reopen when online to refresh.":"Read-only. Tap any row to open it.";
+  document.querySelectorAll("details.grp").forEach(el=>el.addEventListener("toggle",()=>{const id=el.dataset.id;if(id==="attn")return;el.open?openSet.add(id):openSet.delete(id);localStorage.setItem(OK,JSON.stringify([...openSet]))}));
+  document.getElementById("foot").textContent=d.cached?"Showing saved copy. Reopen when online to refresh.":"Read-only. Tap a card to open it.";
 }
 async function get(p){const r=await fetch(SB+p,{headers:{apikey:KEY,Authorization:"Bearer "+KEY},cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
 async function load(){
   try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(c)render({...c,cached:true})}catch(e){}
   try{const [items,timeline]=await Promise.all([get("mc_items?select=*&order=sort.asc"),get("mc_timeline?select=at,item_id,text&order=at.desc&limit=25")]);const d={items,timeline};localStorage.setItem(CK,JSON.stringify(d));render(d)}
-  catch(e){if(!localStorage.getItem(CK)){document.getElementById("summary").innerHTML='<span class="pill bad">Could not load. Check your connection.</span>'}else{document.getElementById("foot").textContent="Showing saved copy. Reopen when online to refresh."}}
+  catch(e){if(!localStorage.getItem(CK)){document.getElementById("summary").innerHTML='<span class="pill bad"><i></i>Could not load. Check your connection.</span>'}else{document.getElementById("foot").textContent="Showing saved copy. Reopen when online to refresh."}}
 }
 load();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")load()});
