@@ -129,6 +129,8 @@ function card(it){
   const href=/^https:\/\//.test(it.url||"")?it.url:null;let meta=[];
   if(it.grp==="runs"){if(it.next_run&&Date.parse(it.next_run)>Date.now())meta.push("Next "+fmtDay(it.next_run));else if(it.schedule)meta.push(esc(it.schedule))}
   else if(it.last_updated)meta.push("Updated "+ago(it.last_updated));
+  if(it.sync)meta.push(esc(it.sync));
+  if(it.sunset_on){const n=daysTo(it.sunset_on);if(n>=0)meta.push("Ends "+new Date(it.sunset_on+"T12:00:00Z").toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric"}))}
   if(it.countdown_to){const n=daysTo(it.countdown_to);if(n>=0)meta.unshift(`<span class="cdn">${n} ${n===1?"day":"days"}</span>`)}
   const kl=it.grp==="runs"&&it.schedule&&!it.key_line?it.schedule:it.key_line;
   const warn=it.status!=="green"&&it.status_note?`<div class="warnline" style="color:var(--${esc(it.status)})">${esc(it.status_note)}</div>`:"";
@@ -141,7 +143,7 @@ function otdNext(t){const today=ymd(new Date());return(Array.isArray(t)?t:[]).fi
 function render(d){
   const nx=otdNext(d.otd);
   lastD=d;
-  const all=(d.items||[]).filter(i=>i.active!==false).map(i=>i.id==="out-the-door"&&nx?{...i,key_line:"Next: "+(nx.label||fmtDay(nx.date+"T12:00:00Z"))+", "+nx.text}:i),items=filt?all.filter(i=>i.cat===filt):all,tl=d.timeline||[];
+  const all=(d.items||[]).filter(i=>i.active!==false&&!(i.sunset_on&&daysTo(i.sunset_on)<0)).map(i=>i.id==="out-the-door"&&nx?{...i,key_line:"Next: "+(nx.label||fmtDay(nx.date+"T12:00:00Z"))+", "+nx.text}:i),items=filt?all.filter(i=>i.cat===filt):all,tl=d.timeline||[];
   document.getElementById("today").textContent=new Date().toLocaleDateString("en-US",{timeZone:TZ,weekday:"long",month:"long",day:"numeric"});
   const red=all.filter(i=>i.status==="red"),yel=all.filter(i=>i.status==="yellow"),fr=items.filter(i=>i.status==="red"),fy=items.filter(i=>i.status==="yellow");
   let s=`<span class="pill">${all.length} tracked</span>`;
