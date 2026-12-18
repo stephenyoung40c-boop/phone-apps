@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Out the Door</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#1d4e4b">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,39 +14,43 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/icon-192.png">
 <script>{const t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <style>
 /* VOICE  plain, calm, a checklist for a busy couple, nothing extra
    IDEA   the clipboard by the front door: what's left before the house is empty
    PICTURE two big countdown tiles (move-out, deploy) and a dated run-sheet
-   COLOUR  same marsh teal, haint blue and sweetgrass gold as Charleston Life, azalea pink for deadlines
-   TYPE   Young Serif titles + Nunito Sans text, large; LAYOUT title, countdown, do next, timeline, tap-to-open sections */
-:root{color-scheme:light;--bg:#ffffff;--ink:#14302e;--soft:#4b6663;--marsh:#1d4e4b;--haint:#e4f3f1;--gold:#e2b65a;--pink:#c43a63;--card:#ffffff;--line:#cfe0dd;--page:#f3f7f6;--b3:#1e40af}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1d1c;--ink:#eef6f4;--soft:#b4cbc7;--marsh:#8fd3c6;--haint:#17332f;--pink:#f07fa0;--card:#16302d;--line:#2c4d49;--page:#0e1d1c;--b3:#3b63d6}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0e1d1c;--ink:#eef6f4;--soft:#b4cbc7;--marsh:#8fd3c6;--haint:#17332f;--pink:#f07fa0;--card:#16302d;--line:#2c4d49;--page:#0e1d1c;--b3:#3b63d6}
+   COLOUR  shared family look (shared/theme.css): white and navy, gold numbers, red for deadlines
+   TYPE   serif titles + system sans text, large; LAYOUT title, countdown, do next, timeline, tap-to-open sections */
+/*theme:start*/
+/* Young family shared look. Source of truth: phone-apps/shared/theme.css.
+   Values match Mission Control. --band is the dark strip for white text (headers, banners). Copied into each app by scripts/sync-theme.py;
+   edit here, run the script, commit. Don't edit the copy inside an app. */
+:root{color-scheme:light dark;--bg:#fff;--panel:#f3f3f4;--card:#fff;--ink:#14171c;--ink2:#4b5260;--ink3:#7d8491;--line:#e6e7ea;--navy:#162e51;--tint:#eef1f6;--gold:#e2b65a;--green:#1a7f45;--yellow:#a86b00;--red:#b50909;--on-navy:#fff;--band:#162e51;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;--radius:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1014;--panel:#1a1d23;--card:#14171c;--ink:#f1f2f4;--ink2:#b9bec8;--ink3:#8a909b;--line:#262a31;--navy:#9db7e0;--tint:#1b2433;--gold:#e2b65a;--green:#4cc47f;--yellow:#e0a93a;--red:#ff7a7a;--on-navy:#0e1014;--band:#1a1d23}}
+:root[data-theme=dark]{--bg:#0e1014;--panel:#1a1d23;--card:#14171c;--ink:#f1f2f4;--ink2:#b9bec8;--ink3:#8a909b;--line:#262a31;--navy:#9db7e0;--tint:#1b2433;--green:#4cc47f;--yellow:#e0a93a;--red:#ff7a7a;--on-navy:#0e1014;--band:#1a1d23}
+/*theme:end*/
+:root{--soft:var(--ink2);--marsh:var(--navy);--haint:var(--tint);--pink:var(--red);--page:var(--panel);--b3:var(--navy)}
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
 a{color:inherit}
 .band{padding:clamp(18px,3vw,36px) max(5vw,16px)}
 .wrap{max-width:900px;margin:0 auto}
-header{background:var(--marsh);color:var(--bg)}
-h1{font:400 clamp(34px,6vw,52px)/1.05 "Young Serif",Georgia,serif;margin:0 0 6px;text-wrap:balance}
+header{background:var(--band);color:#fff}
+h1{font:500 clamp(34px,6vw,52px)/1.05 var(--serif);margin:0 0 6px;text-wrap:balance}
 .lede{margin:0 0 18px;font-size:18px;max-width:48ch;opacity:.92}
 .count{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tile{background:var(--bg);color:var(--ink);border-radius:18px;padding:14px 16px}
-.tile b{display:block;font:400 clamp(40px,10vw,64px)/1 "Young Serif",Georgia,serif;color:var(--marsh)}
+.tile b{display:block;font:500 clamp(40px,10vw,64px)/1 var(--serif);color:var(--marsh)}
 .tile.dep b{color:var(--pink)}
 .tile span{font-weight:800}
 .tile small{display:block;color:var(--soft);font-size:15px}
-h2{font:400 clamp(24px,4vw,32px)/1.15 "Young Serif",Georgia,serif;margin:0}
+h2{font:500 clamp(24px,4vw,32px)/1.15 var(--serif);margin:0}
 .next{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;counter-reset:n}
 .next li{counter-increment:n;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 14px 60px;position:relative}
-.next li::before{content:counter(n);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#14302e;font-weight:800;display:grid;place-items:center}
+.next li::before{content:counter(n);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#14171c;font-weight:800;display:grid;place-items:center}
 .next b{display:block}
 .when{display:inline-block;margin-top:4px;font-size:14px;font-weight:800;color:var(--pink);white-space:nowrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;margin-top:10px;margin-right:8px;border-radius:99px;font-weight:800;text-decoration:none;color:#fff!important;background:var(--b3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;margin-top:10px;margin-right:8px;border-radius:99px;font-weight:800;text-decoration:none;color:var(--on-navy)!important;background:var(--b3)}
 details{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-top:12px}
 summary{list-style:none;cursor:pointer;padding:16px 52px 16px 18px;position:relative;min-height:56px}
 summary::-webkit-details-marker{display:none}
@@ -69,7 +73,7 @@ footer p{color:var(--soft);font-size:15px;margin:0}
 @media(prefers-reduced-motion:no-preference){.tile b{transition:color .3s}}
 
 summary{display:flex;align-items:center;padding:0 56px 0 18px;min-height:64px}
-summary h3{font:400 21px/1.2 "Young Serif",Georgia,serif;color:var(--marsh)}
+summary h3{font:500 21px/1.2 var(--serif);color:var(--marsh)}
 .lede{font-size:17px;margin-bottom:16px}
 header.band{padding-bottom:22px}
 .tile small{font-size:14px}
@@ -81,8 +85,8 @@ header.band{padding-bottom:22px}
 .dnbox>summary::-webkit-details-marker{display:none}
 .dnbox>summary::after{content:"";position:absolute;right:22px;top:50%;width:12px;height:12px;border-right:3px solid var(--marsh);border-bottom:3px solid var(--marsh);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
 .dnbox[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
-.dnbox h2.dn{font:400 24px/1.1 "Young Serif",Georgia,serif;margin:0;color:var(--marsh)}
-.dnleft{font-size:15px;font-weight:800;padding:3px 12px;border-radius:99px;background:var(--gold);color:#14302e}
+.dnbox h2.dn{font:500 24px/1.1 var(--serif);margin:0;color:var(--marsh)}
+.dnleft{font-size:15px;font-weight:800;padding:3px 12px;border-radius:99px;background:var(--gold);color:#14171c}
 .dnleft.zero{background:var(--haint);color:var(--marsh)}
 .tdl{list-style:none;margin:0;padding:0 12px}
 .tdl li{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:start;gap:6px;border-top:1px solid var(--line);padding:10px 0}
@@ -96,7 +100,7 @@ header.band{padding-bottom:22px}
 .tdl li.done b{text-decoration:line-through;opacity:.55}
 .tdl li.done small,.tdl li.done .tbtns{display:none}
 .tbtns{grid-column:1;display:flex;flex-wrap:wrap;gap:8px;padding-left:46px}
-.tbtns a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;background:var(--b3);color:#fff!important;font-weight:800;font-size:15px;text-decoration:none}
+.tbtns a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;background:var(--b3);color:var(--on-navy)!important;font-weight:800;font-size:15px;text-decoration:none}
 .tdl .x{grid-column:2;grid-row:1;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--soft);font-size:26px;line-height:1;cursor:pointer}
 .tdl .x:active{background:var(--haint)}
 .tadd{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
