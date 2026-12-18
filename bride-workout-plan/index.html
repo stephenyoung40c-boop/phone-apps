@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0f0f0f">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bride Plan">
@@ -13,21 +13,15 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Bride Workout Plan</title>
 <style>
-  :root {
-    --bg: #0f0f0f;
-    --surface: #1a1a1a;
-    --surface2: #222222;
-    --border: #2e2e2e;
-    --accent: #c084fc;
-    --accent2: #e879f9;
-    --text: #f0f0f0;
-    --muted: #8f8f8f;
-    --green: #4ade80;
-    --orange: #fb923c;
-    --blue: #60a5fa;
-    --red: #f87171;
-    color-scheme: dark;
-  }
+  /*theme:start*/
+/* Young family shared look. Source of truth: phone-apps/shared/theme.css.
+   Values match Mission Control. --band is the dark strip for white text (headers, banners). Copied into each app by scripts/sync-theme.py;
+   edit here, run the script, commit. Don't edit the copy inside an app. */
+:root{color-scheme:light dark;--bg:#fff;--panel:#f3f3f4;--card:#fff;--ink:#14171c;--ink2:#4b5260;--ink3:#7d8491;--line:#e6e7ea;--navy:#162e51;--tint:#eef1f6;--gold:#e2b65a;--green:#1a7f45;--yellow:#a86b00;--red:#b50909;--on-navy:#fff;--band:#162e51;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;--radius:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1014;--panel:#1a1d23;--card:#14171c;--ink:#f1f2f4;--ink2:#b9bec8;--ink3:#8a909b;--line:#262a31;--navy:#9db7e0;--tint:#1b2433;--gold:#e2b65a;--green:#4cc47f;--yellow:#e0a93a;--red:#ff7a7a;--on-navy:#0e1014;--band:#1a1d23}}
+:root[data-theme=dark]{--bg:#0e1014;--panel:#1a1d23;--card:#14171c;--ink:#f1f2f4;--ink2:#b9bec8;--ink3:#8a909b;--line:#262a31;--navy:#9db7e0;--tint:#1b2433;--green:#4cc47f;--yellow:#e0a93a;--red:#ff7a7a;--on-navy:#0e1014;--band:#1a1d23}
+/*theme:end*/
+  :root{--surface:var(--card);--surface2:var(--panel);--border:var(--line);--accent:var(--navy);--accent2:var(--navy);--text:var(--ink);--muted:var(--ink2);--orange:var(--yellow);--blue:var(--navy)}
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -35,7 +29,7 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    font-family: var(--sans);
     font-size: 15px;
     line-height: 1.5;
     padding-bottom: calc(40px + env(safe-area-inset-bottom));
@@ -46,7 +40,7 @@
 
   /* HEADER */
   .header {
-    background: linear-gradient(135deg, #1a0a2e 0%, #0f0f0f 60%);
+    background: var(--bg);
     padding: calc(20px + env(safe-area-inset-top)) 20px 16px;
     border-bottom: 1px solid var(--border);
     position: sticky;
@@ -57,7 +51,7 @@
     font-size: 22px;
     font-weight: 700;
     letter-spacing: -0.5px;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    background: var(--accent);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -96,7 +90,7 @@
   .phase-btn.active {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--on-navy);
   }
 
   /* PHASE INFO BANNER */
@@ -131,10 +125,10 @@
     border-radius: 12px;
     font-weight: 600;
   }
-  .tag-purple { background: #3b0764; color: var(--accent); }
-  .tag-orange { background: #431407; color: var(--orange); }
-  .tag-blue { background: #0c1a3d; color: var(--blue); }
-  .tag-green { background: #052e16; color: var(--green); }
+  .tag-purple { background: color-mix(in srgb,var(--navy) 12%,var(--card)); color: var(--accent); }
+  .tag-orange { background: color-mix(in srgb,var(--yellow) 12%,var(--card)); color: var(--orange); }
+  .tag-blue { background: color-mix(in srgb,var(--navy) 8%,var(--card)); color: var(--blue); }
+  .tag-green { background: color-mix(in srgb,var(--green) 12%,var(--card)); color: var(--green); }
 
   /* WEEK SELECTOR */
   .week-row {
@@ -186,10 +180,10 @@
   }
   .today-btn[hidden] { display: none; }
   .now-badge {
-    font-size: 10px; font-weight: 700; color: #000; background: var(--accent);
+    font-size: 10px; font-weight: 700; color: var(--on-navy); background: var(--accent);
     border-radius: 999px; padding: 2px 7px; margin-left: 6px; vertical-align: middle;
   }
-  .progress-dot.now { box-shadow: 0 0 0 3px rgba(192,132,252,0.35); }
+  .progress-dot.now { box-shadow: 0 0 0 3px color-mix(in srgb,var(--navy) 30%,transparent); }
   .settings-row { display: flex; flex-direction: column; gap: 10px; }
   .settings-row label { font-size: 13px; color: var(--muted); }
   .date-input {
@@ -199,22 +193,22 @@
   }
   .settings-hint { font-size: 12px; color: var(--muted); line-height: 1.4; }
   .reset-btn {
-    min-height: 44px; border-radius: 10px; border: 1px solid rgba(248,113,113,0.5);
+    min-height: 44px; border-radius: 10px; border: 1px solid color-mix(in srgb,var(--red) 50%,transparent);
     background: transparent; color: var(--red); font-size: 15px; font-weight: 600;
     font-family: inherit; cursor: pointer; margin-top: 4px;
   }
   .toast {
     position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom));
     transform: translateX(-50%) translateY(150%); opacity: 0; pointer-events: none;
-    background: #2a2a2a; color: var(--text); border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
     border-radius: 12px; padding: 8px 8px 8px 14px; display: flex; align-items: center; gap: 12px;
-    font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 50;
+    font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); z-index: 50;
     transition: transform 0.2s, opacity 0.2s; max-width: calc(100% - 32px);
   }
   .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
   .toast button {
     min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px;
-    background: var(--accent); color: #000; font-weight: 700; font-size: 14px; font-family: inherit; cursor: pointer;
+    background: var(--accent); color: var(--on-navy); font-weight: 700; font-size: 14px; font-family: inherit; cursor: pointer;
   }
 
   /* DELOAD NOTICE */
@@ -222,8 +216,8 @@
     margin: 12px 16px 0;
     padding: 12px 14px;
     border-radius: 10px;
-    background: #1c1400;
-    border: 1px solid #3d2e00;
+    background: color-mix(in srgb,var(--yellow) 10%,var(--card));
+    border: 1px solid color-mix(in srgb,var(--yellow) 35%,transparent);
     color: var(--orange);
     font-size: 13px;
     font-weight: 500;
@@ -274,10 +268,10 @@
     font-size: 16px;
     flex-shrink: 0;
   }
-  .dot-upper { background: #1e0a4a; }
-  .dot-lower { background: #0a2a1a; }
-  .dot-cardio { background: #2a0a0a; }
-  .dot-full { background: #0a1a2a; }
+  .dot-upper { background: color-mix(in srgb,var(--navy) 22%,var(--card)); }
+  .dot-lower { background: color-mix(in srgb,var(--green) 22%,var(--card)); }
+  .dot-cardio { background: color-mix(in srgb,var(--red) 22%,var(--card)); }
+  .dot-full { background: color-mix(in srgb,var(--navy) 12%,var(--card)); }
 
   .day-title {
     font-size: 15px;
@@ -313,7 +307,7 @@
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    border: 2px solid #3a3a3a;
+    border: 2px solid var(--line);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -325,7 +319,7 @@
   .complete-btn.done .ring {
     border-color: var(--green);
     background: var(--green);
-    color: #000;
+    color: var(--on-navy);
   }
   .chevron {
     color: var(--muted);
@@ -444,10 +438,10 @@
   /* WARMUP */
   .warmup-block {
     padding: 10px 16px;
-    background: #0d1a10;
+    background: color-mix(in srgb,var(--green) 8%,var(--card));
     border-bottom: 1px solid var(--border);
     font-size: 12px;
-    color: #6ee7b7;
+    color: var(--green);
   }
   .warmup-block strong { display: block; margin-bottom: 2px; }
 
@@ -480,7 +474,7 @@
   }
   .progress-week-label {
     font-size: 10px;
-    color: #6a6a6a;
+    color: var(--ink3);
   }
   .progress-dot {
     width: 36px;
@@ -493,7 +487,7 @@
     align-items: center;
     justify-content: center;
     font-size: 11px;
-    color: #6a6a6a;
+    color: var(--ink3);
     font-weight: 700;
     font-family: inherit;
     transition: all 0.15s;
@@ -503,7 +497,7 @@
   .progress-dot.done {
     border-color: var(--green);
     background: var(--green);
-    color: #000;
+    color: var(--on-navy);
   }
   .progress-dot.current {
     border-color: var(--accent);
@@ -521,7 +515,7 @@
   .rpe-row span { font-size: 12px; color: var(--muted); text-align: right; }
   .overload-note {
     font-size: 12px;
-    color: #7a7a7a;
+    color: var(--ink3);
     margin-top: 10px;
   }
 
@@ -542,7 +536,7 @@
   .stat-chip .num {
     font-size: 22px;
     font-weight: 800;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    background: var(--accent);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -642,7 +636,7 @@
 <!-- RPE GUIDE -->
 <div class="panel" style="margin-bottom:8px">
   <h3>🎯 RPE Quick Guide</h3>
-  <div class="rpe-row"><b style="color:#9a9a9a">RPE 6</b><span>4 reps left in tank</span></div>
+  <div class="rpe-row"><b style="color:var(--ink3)">RPE 6</b><span>4 reps left in tank</span></div>
   <div class="rpe-row"><b style="color:var(--accent)">RPE 7</b><span>3 reps left — Phase 1 target</span></div>
   <div class="rpe-row"><b style="color:var(--orange)">RPE 8</b><span>2 reps left — Phase 2 target</span></div>
   <div class="rpe-row"><b style="color:var(--red)">RPE 9</b><span>1 rep left — Phase 3 target</span></div>

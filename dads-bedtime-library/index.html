@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dad's Bedtime Library</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#1b2340">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,58 +15,47 @@
 <link rel="icon" href="/icon-192.png">
 <script>{const t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}</script>
 <style>
-:root{
- --bg:#fbf6ec;--card:#fff;--ink:#22223a;--soft:#6b6880;--line:#e8e0cf;
- --hero1:#2a3466;--hero2:#4a3f8f;--heroInk:#fff;
- --moon:#ffd98a;--btn:#ff9f5a;--btnInk:#2a1a07;--btn2:#5b6bd6;--btn2Ink:#fff;
- --lock:#efe8da;--lockInk:#8a8170;
- --t1:#ffd6c2;--t2:#cfe3ff;--t3:#d9f2d4;--t4:#f3d9ff;--t5:#fff0b8;--t6:#ffd0dc;
- color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
- --bg:#12162b;--card:#1d2240;--ink:#f3f1ff;--soft:#a9a7c6;--line:#2c3260;
- --hero1:#232b58;--hero2:#3b3280;--btn:#ffab6e;--btn2:#7181f0;
- --lock:#22284a;--lockInk:#8d8bb0;
- --t1:#5a3a33;--t2:#2e4467;--t3:#2f4d36;--t4:#4b3460;--t5:#5a4d22;--t6:#5c3240;
- color-scheme:dark}}
-:root[data-theme=dark]{
- --bg:#12162b;--card:#1d2240;--ink:#f3f1ff;--soft:#a9a7c6;--line:#2c3260;
- --hero1:#232b58;--hero2:#3b3280;--btn:#ffab6e;--btn2:#7181f0;
- --lock:#22284a;--lockInk:#8d8bb0;
- --t1:#5a3a33;--t2:#2e4467;--t3:#2f4d36;--t4:#4b3460;--t5:#5a4d22;--t6:#5c3240;
- color-scheme:dark}
+/*theme:start*/
+/* Young family shared look. Source of truth: phone-apps/shared/theme.css.
+   Values match Mission Control. --band is the dark strip for white text (headers, banners). Copied into each app by scripts/sync-theme.py;
+   edit here, run the script, commit. Don't edit the copy inside an app. */
+:root{color-scheme:light dark;--bg:#fff;--panel:#f3f3f4;--card:#fff;--ink:#14171c;--ink2:#4b5260;--ink3:#7d8491;--line:#e6e7ea;--navy:#162e51;--tint:#eef1f6;--gold:#e2b65a;--green:#1a7f45;--yellow:#a86b00;--red:#b50909;--on-navy:#fff;--band:#162e51;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;--radius:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1014;--panel:#1a1d23;--card:#14171c;--ink:#f1f2f4;--ink2:#b9bec8;--ink3:#8a909b;--line:#262a31;--navy:#9db7e0;--tint:#1b2433;--gold:#e2b65a;--green:#4cc47f;--yellow:#e0a93a;--red:#ff7a7a;--on-navy:#0e1014;--band:#1a1d23}}
+:root[data-theme=dark]{--bg:#0e1014;--panel:#1a1d23;--card:#14171c;--ink:#f1f2f4;--ink2:#b9bec8;--ink3:#8a909b;--line:#262a31;--navy:#9db7e0;--tint:#1b2433;--green:#4cc47f;--yellow:#e0a93a;--red:#ff7a7a;--on-navy:#0e1014;--band:#1a1d23}
+/*theme:end*/
+:root{--soft:var(--ink2);--hero1:var(--band);--hero2:var(--band);--heroInk:#fff;--moon:var(--gold);--btn:var(--gold);--btnInk:#14171c;--btn2:var(--navy);--btn2Ink:var(--on-navy);--lock:var(--panel);--lockInk:var(--ink3);--t1:var(--panel);--t2:var(--panel);--t3:var(--panel);--t4:var(--panel);--t5:var(--panel);--t6:var(--panel)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:17px/1.35 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+body{font:17px/1.35 var(--sans);
  padding:0 0 calc(28px + env(safe-area-inset-bottom))}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
-.hero{background:linear-gradient(160deg,var(--hero1),var(--hero2));color:var(--heroInk);
+.hero{background:var(--hero1);color:var(--heroInk);
  padding:calc(22px + env(safe-area-inset-top)) 0 26px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
 .hero .stars{position:absolute;inset:0;pointer-events:none;opacity:.8;
  background-image:radial-gradient(2px 2px at 12% 30%,#fff8,transparent),radial-gradient(2px 2px at 30% 12%,#fff9,transparent),
  radial-gradient(1.5px 1.5px at 70% 22%,#fffa,transparent),radial-gradient(2px 2px at 88% 40%,#fff8,transparent),
  radial-gradient(1.5px 1.5px at 55% 8%,#fff9,transparent),radial-gradient(2px 2px at 92% 12%,#fffb,transparent)}
-.title{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:.2px;position:relative}
+.title{display:flex;align-items:center;gap:10px;font:500 24px/1.1 var(--serif);position:relative}
 .moon{width:34px;height:34px;border-radius:50%;box-shadow:inset -9px -3px 0 0 var(--moon);transform:rotate(-20deg);flex:none}
 .count{margin-top:18px;display:flex;align-items:baseline;gap:10px;position:relative}
-.count b{font-size:56px;line-height:1;font-weight:900;color:var(--moon)}
+.count b{font:500 56px/1 var(--serif);color:var(--moon)}
 .count span{font-size:19px;font-weight:700;opacity:.95}
 .big{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:22px;padding:18px 18px;margin-top:14px;
- font:inherit;text-align:left;cursor:pointer;min-height:86px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
-.big:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
-.big .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:26px;flex:none;background:rgba(255,255,255,.35)}
+ font:inherit;text-align:left;cursor:pointer;min-height:86px;box-shadow:none}
+.big:active{transform:translateY(2px);box-shadow:none}
+.big .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:26px;flex:none;background:color-mix(in srgb,currentColor 14%,transparent)}
 .big .tx{display:flex;flex-direction:column;min-width:0}
 .big .l1{font-size:22px;font-weight:900}
 .big .l2{font-size:16px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b1{background:var(--btn);color:var(--btnInk)}
 .b2{background:var(--btn2);color:var(--btn2Ink)}
-.bh{background:#e8456b;color:#fff}
+.bh{background:var(--red);color:var(--on-navy)}
 .big.off{opacity:.55;pointer-events:none}
-h2{font-size:20px;font-weight:900;margin:28px 2px 10px}
+h2{font:500 24px/1.15 var(--serif);margin:28px 2px 10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{border-radius:20px;padding:14px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;
- color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.10)}
+ color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .tile:active{transform:translateY(2px)}
 .tile .bk{font-size:34px}
 .tile .nm{font-size:17px;font-weight:800;line-height:1.2}
@@ -86,7 +75,7 @@ h2{font-size:20px;font-weight:900;margin:28px 2px 10px}
 .ghost{font:inherit;font-weight:800;font-size:16px;color:var(--soft);background:transparent;border:2px solid var(--line);border-radius:16px;padding:14px 22px;cursor:pointer}
 dialog{border:0;border-radius:24px;padding:22px;width:min(92vw,440px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(10,12,30,.55)}
-dialog h3{margin:0 0 16px;font-size:21px}
+dialog h3{margin:0 0 16px;font:500 22px/1.2 var(--serif)}
 dialog label{display:block;font-weight:800;margin:14px 0 6px}
 dialog input{width:100%;font:inherit;font-size:19px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 dialog .save{width:100%;margin-top:22px;border:0;border-radius:18px;padding:18px;font:inherit;font-size:20px;font-weight:900;background:var(--btn);color:var(--btnInk)}

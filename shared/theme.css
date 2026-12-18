@@ -1,0 +1,6 @@
+/* Young family shared look. Source of truth: phone-apps/shared/theme.css.
+   Values match Mission Control. --band is the dark strip for white text (headers, banners). Copied into each app by scripts/sync-theme.py;
+   edit here, run the script, commit. Don't edit the copy inside an app. */
+:root{color-scheme:light dark;--bg:#fff;--panel:#f3f3f4;--card:#fff;--ink:#14171c;--ink2:#4b5260;--ink3:#7d8491;--line:#e6e7ea;--navy:#162e51;--tint:#eef1f6;--gold:#e2b65a;--green:#1a7f45;--yellow:#a86b00;--red:#b50909;--on-navy:#fff;--band:#162e51;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;--radius:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1014;--panel:#1a1d23;--card:#14171c;--ink:#f1f2f4;--ink2:#b9bec8;--ink3:#8a909b;--line:#262a31;--navy:#9db7e0;--tint:#1b2433;--gold:#e2b65a;--green:#4cc47f;--yellow:#e0a93a;--red:#ff7a7a;--on-navy:#0e1014;--band:#1a1d23}}
+:root[data-theme=dark]{--bg:#0e1014;--panel:#1a1d23;--card:#14171c;--ink:#f1f2f4;--ink2:#b9bec8;--ink3:#8a909b;--line:#262a31;--navy:#9db7e0;--tint:#1b2433;--green:#4cc47f;--yellow:#e0a93a;--red:#ff7a7a;--on-navy:#0e1014;--band:#1a1d23}
