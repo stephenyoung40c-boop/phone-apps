@@ -102,7 +102,7 @@ details.fold .cnt{background:var(--navy);color:#fff;border-radius:999px;font-siz
 details.fold>.fb{padding:4px 12px 12px}details.fold>.fb>.card{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;box-shadow:none;padding:14px 4px}details.fold>.fb>.card:last-child{border-bottom:0}
 details.offer>summary{display:block;list-style:none;cursor:pointer}details.offer>summary::after{content:none!important}details.offer>summary::-webkit-details-marker{display:none}
 details.offer>summary .hint{font-size:13px;color:var(--navy);font-weight:600;margin-top:6px}details.offer[open]>summary .hint{display:none}
-details.acts{display:inline-block}details.acts>summary{list-style:none;cursor:pointer}details.acts>summary::-webkit-details-marker{display:none}
+.why{margin-top:10px}.why>summary{color:var(--navy);font-weight:600;font-size:14.5px;cursor:pointer}details.acts{display:inline-block}details.acts>summary{list-style:none;cursor:pointer}details.acts>summary::-webkit-details-marker{display:none}
 details.acts[open]{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .stepper{display:flex;align-items:center;gap:6px}.stepper .btn{min-height:40px;width:44px;padding:0;font-size:20px}.stepper span{min-width:22px;text-align:center;font-weight:700}
 .ck{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15.5px}.ck input{width:22px;height:22px}
@@ -314,11 +314,11 @@ function vCalendar(ds){const goal=+((D.goals||{}).income||{}).target||0,now=ym(i
  const months={};dated.forEach(d=>{const k=ym(d.expect);(months[k]=months[k]||[]).push(d)});
  const keys=Object.keys(months).sort();const thisExp=(months[now]||[]).reduce((a,d)=>a+(+d.amount||0),0);
  const pct=goal?Math.min(100,Math.round((paid+thisExp)/goal*100)):0;
- const row=d=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(d.brand)}</b><div class="muted" style="font-size:13.5px">${d.expect?fmtD(d.expect):""}${d.expectNote?` · ${esc(d.expectNote)}`:""}${/^invoice due/i.test(d.stage)?" · send the invoice to start the clock":""}</div></div><div class="num" style="margin:0;font-size:18px">${money(d.amount)}</div></div>`;
+ const row=d=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(d.brand)}</b><div class="muted" style="font-size:13.5px">${d.expect?fmtD(d.expect):""}${d.expect&&d.expectNote?(/^you set/i.test(d.expectNote)?"":" · estimate"):""}</div></div><div class="num" style="margin:0;font-size:18px">${money(d.amount)}</div></div>`;
  return `<h2>Money calendar</h2><div class="card">
  ${goal?`<div class="row"><div><b>${monthName(now)}</b><div class="muted" style="font-size:13.5px">${money(paid)} paid${thisExp?` + ${money(thisExp)} expected`:""} of your ${money(goal)} goal</div></div><div class="num" style="margin:0">${pct}%</div></div><div class="bar"><i style="width:${pct}%;background:var(--sage)"></i></div>`:`<div class="muted">Set a monthly income goal on Grow to track it here.</div>`}
  ${keys.map(k=>`<div style="margin-top:14px"><div class="row"><b style="color:var(--navy)">${monthName(k)}</b><b>${money(months[k].reduce((a,d)=>a+(+d.amount||0),0))}</b></div>${months[k].map(row).join("")}</div>`).join("")}
- ${undated.length?`<div style="margin-top:14px"><div class="row"><b style="color:var(--navy)">No pay date yet</b><b>${money(undated.reduce((a,d)=>a+(+d.amount||0),0))}</b></div>${undated.map(row).join("")}<div class="muted" style="font-size:13px;margin-top:6px">Tap Edit on a deal to add the date they said they'd pay.</div></div>`:""}
+ ${undated.length?`<div style="margin-top:14px"><div class="row"><b style="color:var(--navy)">No pay date yet</b><b>${money(undated.reduce((a,d)=>a+(+d.amount||0),0))}</b></div>${undated.map(row).join("")}<div class="muted" style="font-size:13px;margin-top:6px">Tap Edit on a deal to add its pay date.</div></div>`:""}
  ${!coming.length?`<div class="muted" style="margin-top:8px">No payments on the way yet.</div>`:""}</div>`}
 
 /* ---------- Quick quote ---------- */
@@ -446,7 +446,7 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  ${snz.length?fold("t-snz","Snoozed",snz.map(t=>vTodo(t)).join(""),snz.length,false):""}
  ${dn.length?fold("t-done","Done",dn.map(t=>vTodo(t)).join(""),dn.length,false):""}
  <h2>Ask Claude</h2>
- <div class="card"><div class="muted">Tell me what you did, what you want, or what to look into. I answer ${esc(checks())}, and I'll never email anyone for you.</div>
+ <div class="card"><div class="muted">Tell me what you did or need. I answer ${esc(checks())}.</div>
  <form class="add" id="askForm"><input type="text" id="askIn" placeholder="e.g. I uploaded the HealthyBaby invoice" maxlength="400"><button class="btn p" type="submit">Send</button></form>
  ${general.slice(0,2).map(askView).join("")}${general.length>2?fold("t-asks","Earlier answers",general.slice(2).map(askView).join(""),general.length-2,false):""}</div>
  ${fold("t-mine","My list",`${mine.length?mine.map((m,i)=>`<div class="item${m.done?" done":""}" style="padding:4px 0"><button class="chkwrap" data-mine="${i}" aria-label="Mark done"><span class="chk${m.done?" on":""}"></span></button><div class="it" style="padding-top:8px"><div class="t" style="font-weight:500">${esc(m.t)}</div></div></div>`).join(""):`<div class="muted">Anything else on your mind goes here.</div>`}
@@ -458,8 +458,11 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
 function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99)).map(i=>({...i,id:"in-"+slug(i.brand)}));
  const live=all.filter(i=>!isDone(i.id)),n=x=>live.filter(i=>i.kind===x).length;const list=live.filter(i=>i.kind===inboxF),handled=all.filter(i=>isDone(i.id));
  const waiting=(D.today||[]).filter(t=>t.brand&&!isDone(t.id)).sort((a,b)=>(a.rank||99)-(b.rank||99));
- return `<h1 style="margin:6px 0 4px">Inbox</h1><div class="muted">Brand emails, Instagram comments and brand DMs.</div>
- <div style="height:12px"></div>${waiting.length?fold("i-wait","Deals waiting on you",`${waiting.map(t=>glanceRow(t)).join("")}<div class="muted" style="font-size:13.5px;margin-top:8px">Act on these from Today.</div>`,waiting.length,true):""}
+ const ig=!!(D.ig||{}).connected,nc=igCount(),nd=dmCount();if(!ig&&inboxV!=="mail")inboxV="mail";
+ const seg=ig?`<div class="chips seg" style="margin:10px 0 14px">${[["mail","Emails",n("reply")],["comments","Comments",nc],["dms","DMs",nd]].map(([id,l,c])=>`<button class="chip${inboxV===id?" on":""}" data-iv="${id}">${l}${c?` · ${c}`:""}</button>`).join("")}</div>`:`<div style="height:12px"></div>`;
+ if(inboxV==="comments")return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vIgComments()}`;
+ if(inboxV==="dms")return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vDMs()}`;
+ return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${waiting.length?fold("i-wait","Deals waiting on you",`${waiting.map(t=>glanceRow(t)).join("")}<div class="muted" style="font-size:13.5px;margin-top:8px">Act on these from Today.</div>`,waiting.length,true):""}
  <h2 style="margin-top:22px">New offers</h2>
  <div class="chips" style="margin-top:12px">${[["reply","Worth a reply"],["gift","Gifted"],["skip","Skip"]].map(([id,l])=>`<button class="chip${inboxF===id?" on":""}" data-if="${id}">${l} · ${n(id)}</button>`).join("")}</div>
  ${list.map(i=>{const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);return `<details class="card offer"${pend.length?" open":""}><summary><div class="row"><h3>${esc(i.brand)}${NEW.has(i.id)?` <span class="pill n">New</span>`:""}</h3><span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span></div>
@@ -468,7 +471,7 @@ function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  <div class="take"><em>My take</em>${esc(i.take)}</div>${statusPill(i.id)}${pend.map(askView).join("")}
  <div class="links">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}${i.kind!=="skip"&&!pend.some(a=>a.kind==="draft")?`<button class="btn" data-ask="draft" data-item="${esc(i.id)}" data-title="${esc("Reply to "+i.brand)}">Draft my reply</button>`:""}
  ${i.kind!=="skip"?`<button class="btn" data-done="${esc(i.id)}">I replied</button>`:""}<button class="btn" data-ign="${esc(i.id)}">${i.kind==="skip"?"Ignore":"Not for me"}</button></div></details>`}).join("")||`<div class="empty"><span class="sc">Nothing here</span></div>`}
- ${vIgComments()}${vDMs()}
+
  ${handled.length?fold("i-done","Handled",`${handled.map(i=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(i.brand)}</b><div style="margin-top:4px">${statusPill(i.id)}</div></div><button class="btn" ${String(doneMap()[i.id]||"")[0]==="x"?"data-ign":"data-done"}="${esc(i.id)}">Undo</button></div>`).join("")}`,handled.length,false):""}
  ${typeof D.inboxNote==="string"?`<p class="muted">${esc(D.inboxNote)}</p>`:""}
  `}
@@ -485,11 +488,14 @@ function cmtCard(c,kind){const r=(igR().c||{})[c.id]||{};const txt=r.text||"";co
  ${kind==="hide"?`<div class="links"><button class="btn p" data-chide="${esc(c.id)}">Hide comment</button><button class="btn" data-cskip="${esc(c.id)}">Leave it</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Open post</a>`:""}</div>`
  :`<textarea id="ct-${esc(c.id)}" style="min-height:70px;margin-top:10px">${esc(txt)}</textarea>
  <div class="links"><button class="btn p" data-csend="${esc(c.id)}">Send reply</button><button class="btn" data-cskip="${esc(c.id)}">Skip</button><details class="acts"><summary class="btn">More</summary><button class="btn" data-chide="${esc(c.id)}">Hide comment</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Open post</a>`:""}</details></div>`}</div>`}
+let inboxV=localStorage.getItem("kcc_iv")||"mail";
+function igCount(){const C=D.igcomments;if(!C)return 0;const H=igc(),R=igR().c||{};return (C.items||[]).filter(c=>!H[c.id]&&(R[c.id]||{}).kind!=="skip").length}
+function dmCount(){const M=D.igdms;if(!M)return 0;const H=igc();return (M.items||[]).filter(c=>c.brand&&!c.lastFromMe&&!H[c.id]).length}
 function vIgComments(){const C=D.igcomments;if(!C||!(D.ig||{}).connected)return"";const H=igc(),R=igR().c||{};
  const items=(C.items||[]).filter(c=>!H[c.id]);
  const hide=items.filter(c=>(R[c.id]||{}).kind==="hide"),skip=items.filter(c=>(R[c.id]||{}).kind==="skip"),reply=items.filter(c=>!["hide","skip"].includes((R[c.id]||{}).kind));
  const drafted=reply.filter(c=>(R[c.id]||{}).text);const rest=reply.filter(c=>!(R[c.id]||{}).text);
- const head=`<h2 style="margin-top:22px">Instagram comments</h2><div class="muted" style="font-size:13.5px;margin-top:2px">I write the replies. Edit any of them, then tap Send. Nothing goes out until you do.</div>`;
+ const head=`<div class="muted" style="font-size:13.5px">I draft every reply. Edit it, then tap Send twice.</div>`;
  if(!items.length)return head+`<div class="empty"><span class="sc">All caught up</span></div>`;
  return head+`<div style="height:10px"></div>`
   +(drafted.length?fold("c-reply","Replies ready to send",drafted.slice(0,15).map(c=>cmtCard(c,"reply")).join(""),drafted.length,true):"")
@@ -498,11 +504,11 @@ function vIgComments(){const C=D.igcomments;if(!C||!(D.ig||{}).connected)return"
   +(skip.length?fold("c-skip","No reply needed",`<div class="muted" style="font-size:13.5px">${skip.slice(0,12).map(c=>esc(c.text.slice(0,60))).join(" · ")}</div><div class="links"><button class="btn" id="cSkipAll">Clear all ${skip.length}</button></div>`,skip.length,false):"")
   +(C.error?`<div class="muted" style="font-size:13px">${/permission/i.test(C.error)?"Tap Connect Instagram once more to turn on comments.":"Instagram didn't send comments last time. I'll try again."}</div>`:"")}
 function vDMs(){const M=D.igdms;if(!M||!(D.ig||{}).connected)return"";const H=igc(),R=igR().d||{};
- const head=`<h2 style="margin-top:22px">Brand DMs</h2>`;
+ const head="";
  if(M.error&&/manage_messages|permission/i.test(M.error))return head+`<div class="card"><b>Turn on DMs</b><div class="muted" style="font-size:13.5px;margin:4px 0 10px">Tap Connect Instagram once more and allow messages. In the Instagram app, also turn on Settings, Messages and story replies, Message controls, Connected tools, Allow access to messages.</div><a class="btn p" href="${IGFN}/start">Connect Instagram</a></div>`;
  const items=(M.items||[]).filter(c=>c.brand&&!c.lastFromMe&&!H[c.id]);
  if(!items.length)return head+`<div class="muted" style="font-size:13.5px">No brand DMs waiting.</div>`;
- return head+`<div class="muted" style="font-size:13.5px;margin-top:2px">Instagram lets apps reply only within 24 hours of their last message. After that, I copy the reply and open the chat for you.</div><div style="height:10px"></div>`+items.slice(0,10).map(c=>{const r=R[c.id]||{};const open=c.lastIn&&Date.now()-Date.parse(c.lastIn)<24*36e5;
+ return head+`<div class="muted" style="font-size:13.5px">Instagram lets me send only within 24 hours of their last message. After that, I copy the reply and open the chat.</div><div style="height:10px"></div>`+items.slice(0,10).map(c=>{const r=R[c.id]||{};const open=c.lastIn&&Date.now()-Date.parse(c.lastIn)<24*36e5;
   return `<div class="card"><div class="row"><b>@${esc(c.user)}</b><span class="pill ${open?"g":"t"}">${open?"Can reply here":"Over 24 hours"}</span></div>
   <div style="margin-top:6px">${esc(c.text)}</div><textarea id="dt-${esc(c.id)}" style="min-height:70px;margin-top:10px">${esc(r.text||"")}</textarea>
   <div class="links"><button class="btn p" data-dsend="${esc(c.id)}">${open?"Send reply":"Copy and open chat"}</button><button class="btn" data-dskip="${esc(c.id)}">Done</button></div></div>`}).join("")}
@@ -515,7 +521,7 @@ async function copyOpen(text,url){try{await navigator.clipboard.writeText(text)}
 function museEntries(){return D.stats&&Array.isArray(D.stats.entries)?D.stats.entries:[]}
 function igOn(){const i=D.ig||{};return !!(i.connected&&!i.lastError)}
 function igEntry(){const g=D.igstats;if(!g||!g.at)return null;const d=String(g.at).slice(0,10),wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
- const gr=g.growth||{};return{at:g.at,src:"ig",account:{date:d,followers:g.followers||0,reach7:g.reach7||0,reach30:g.reach30||0},posts:g.posts||[],stories:(g.stories||[]).filter(x=>(x.date||"")>=wk),growth:(gr.gained!=null||gr.days||gr.hours)?gr:null}}
+ const gr=g.growth||{};return{at:g.at,src:"ig",account:{date:d,followers:g.followers||0,reach7:g.reach7||0,reach30:g.reach30||0},posts:g.posts||[],stories:(g.stories||[]).filter(x=>x.views>0&&(x.date||"")>=wk),growth:(gr.gained!=null||gr.days||gr.hours)?gr:null}}
 function statsData(){const m=museEntries(),ig=igEntry();if(!ig)return m;
  const ps=(ig.posts||[]).map(p=>p.date).filter(Boolean).sort(),from=ps.length?ps[0]:ig.account.date;
  const ss=(D.igstats.stories||[]).map(x=>x.date).filter(Boolean).sort(),sfrom=ss.length?ss[0]:"9999";
@@ -539,7 +545,7 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  ${vIg()}
 
  <div class="tiles">${lastAcc?`<div class="tile"><b>${k(lastAcc.reach30||0)}</b><span>30-day reach</span></div><div class="tile"><b>${k(lastAcc.reach7||0)}</b><span>7-day reach</span></div>`:`<div class="tile"><b>–</b><span>30-day reach</span></div><div class="tile"><b>–</b><span>7-day reach</span></div>`}${(D.igstats||{}).profileViews7?`<div class="tile"><b>${k(D.igstats.profileViews7)}</b><span>profile visits, 7 days</span></div>`:""}</div>
- ${g.note&&g.suggested?`<p class="muted" style="margin:0 0 6px">${esc(g.note)}</p>`:""}${igOn()?"":`<button class="btn" id="editGoals">Change goals</button>`}
+ ${g.note&&g.suggested&&!igOn()?`<p class="muted" style="margin:0 0 6px">${esc(g.note)}</p>`:""}${igOn()?"":`<button class="btn" id="editGoals">Change goals</button>`}
  ${vInsights()}
  <h2>Your numbers</h2>
  ${vAudience()}
@@ -622,7 +628,7 @@ function vIdeas(){const ideas=D.ideas||[],series=D.series||[];
  const card=x=>{const id="idea-"+(x.id||x.idea),on=!!doneMap()[id];return `<div class="card item${on?" done":""}"><button class="chkwrap" data-done="${esc(id)}" aria-label="Mark posted"><span class="chk${on?" on":""}"></span></button><div class="it"><div class="row"><div class="t">${esc(x.idea)}</div>${x.tag?`<span class="pill${/ask/i.test(x.tag)?" n":/helpful/i.test(x.tag)?" g":""}">${esc(x.tag)}</span>`:""}</div>${on?"":`<div class="take" style="font-style:normal">“${esc(x.hook)}”</div><div class="d">${esc(x.format||"")}</div>${plan().some(p=>p.idea===id)?`<div class="muted" style="font-size:13px;margin-top:6px">On your plan</div>`:`<div class="links"><button class="btn" data-planidea="${esc(id)}">Plan it</button></div>`}`}</div></div>`};
  return `<h1 style="margin:6px 0 4px">Ideas</h1>
  <div class="chips" style="margin-top:12px">${chip("plan","Planner",plan().filter(p=>p.status!=="posted").length)}${chip("content","Ideas",ideas.length)}${chip("series","Series",series.length)}</div>
- ${ideaF==="plan"?vPlanner():ideaF==="content"?`${typeof D.ideasNote==="string"?`<p class="muted" style="margin-top:0">${esc(D.ideasNote)}</p>`:""}${groups.map(g=>{const xs=ideas.filter(x=>x.pillar===g);return xs.length?fold("id-"+slug(g),esc(g),xs.map(card).join(""),xs.filter(x=>!doneMap()["idea-"+(x.id||x.idea)]).length,g===groups[0]):""}).join("")}`
+ ${ideaF==="plan"?vPlanner():ideaF==="content"?`${groups.map(g=>{const xs=ideas.filter(x=>x.pillar===g);return xs.length?fold("id-"+slug(g),esc(g),xs.map(card).join(""),xs.filter(x=>!doneMap()["idea-"+(x.id||x.idea)]).length,g===groups[0]):""}).join("")}`
  :`<p class="muted" style="margin-top:0">For the 9 months Stephen is deployed.</p>${series.map(x=>`<details class="card offer"><summary><div class="row"><h3>${esc(x.name)}</h3><span class="pill t">${esc(x.cadence)}</span></div><div class="muted" style="margin-top:4px">${esc(x.pillar)}</div><div class="hint">Show more</div></summary><div><div class="muted" style="margin-top:4px">${esc(x.format)}</div><div style="margin-top:8px;font-size:14.5px">${esc(x.why)}</div>${(x.episodes||[]).length?`<ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px">${x.episodes.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:""}</div></details>`).join("")}${typeof D.seriesNote==="string"?`<div class="card"><div class="take" style="margin:0"><em>Safety</em>${esc(D.seriesNote.replace(/^Safety note while he's gone: /,""))}</div></div>`:""}`}`}
 
 function vPitch(){const p=D.pitch||[];
@@ -674,22 +680,21 @@ function vAudience(){const a=latestAudience(),w=latestWeek();let h="";
   h+=fold("g-stories2",`Stories last week`,`<div class="tiles"><div class="tile"><b>${k(sum("views")/st.length)}</b><span>avg views</span></div><div class="tile"><b>${st.some(s=>s.taps!=null)?k(sum("taps")):"–"}</b><span>link taps</span></div><div class="tile"><b>${k(sum("replies"))}</b><span>replies</span></div></div>
   <table><tr><th>Day</th><th class="r">Views</th><th class="r">Taps</th><th class="r">Replies</th></tr>${st.slice().sort((x,y)=>(y.date||"").localeCompare(x.date||"")).slice(0,30).map(s=>`<tr><td>${fmtD(s.date)||esc(s.date)}</td><td class="r">${k(s.views||0)}</td><td class="r">${s.taps==null?"–":k(s.taps)}</td><td class="r">${k(s.replies||0)}</td></tr>`).join("")}</table>`,st.length,true)}
  if(a){h+=fold("g-aud2",`Audience · ${fmtD(a.date)||"latest"}`,`${a.women||a.men?`<div class="row" style="margin:6px 0 10px"><b>Women ${a.women||0}%</b><b>Men ${a.men||0}%</b></div><div class="bar" style="height:10px;margin-bottom:12px"><i style="width:${a.women||0}%;background:var(--navy)"></i></div>`:""}
-  ${(a.ages||[]).length?`<h3 style="margin-top:6px">Ages</h3>${pctBars(a.ages)}`:""}${(a.cities||[]).length?`<h3 style="margin-top:12px">Top cities</h3>${pctBars(a.cities)}`:""}${(a.countries||[]).length?`<h3 style="margin-top:12px">Top countries</h3>${pctBars(a.countries)}`:""}`,null,false)}
+  ${(a.ages||[]).length?`<h3 style="margin-top:6px">Ages</h3>${pctBars(a.ages)}`:""}${(a.cities||[]).length?`<h3 style="margin-top:12px">Top cities</h3>${pctBars(a.cities.map(c=>[String(c[0]).split(",")[0],c[1]]))}`:""}${(a.countries||[]).length?`<h3 style="margin-top:12px">Top countries</h3>${pctBars(a.countries)}`:""}`,null,false)}
  return h}
 function kitText(){const F=latestFollowers(),ents=statsData(),acc=ents.length?ents[ents.length-1].account:null,w=latestWeek(),a=latestAudience();const L=[`@${(D.meta||{}).handle||"thekatieyoung"} · ${k(F.f)} Instagram followers`];
  if(acc&&acc.reach30)L.push(`30-day reach: ${k(acc.reach30)}`);
  const posts=[];ents.forEach(e=>(e.posts||[]).forEach(p=>posts.push(p)));const reels=posts.filter(p=>/reel/i.test(p.type||"")&&p.views);if(reels.length)L.push(`Average Reel views: ${k(reels.reduce((x,p)=>x+p.views,0)/reels.length)}`);
  if(w&&(w.stories||[]).length)L.push(`Average Story views: ${k(w.stories.reduce((x,s)=>x+(s.views||0),0)/w.stories.length)}`);
- if(a){if(a.women)L.push(`Audience: ${a.women}% women`);const top=(a.ages||[]).slice().sort((x,y)=>(+y[1]||0)-(+x[1]||0))[0];if(top)L.push(`Largest age group: ${top[0]} (${top[1]}%)`);if((a.cities||[]).length)L.push(`Top cities: ${a.cities.slice(0,3).map(c=>c[0]).join(", ")}`);if((a.countries||[]).length)L.push(`Top country: ${a.countries[0][0]} (${a.countries[0][1]}%)`)}
+ if(a){if(a.women)L.push(`Audience: ${a.women}% women`);const top=(a.ages||[]).slice().sort((x,y)=>(+y[1]||0)-(+x[1]||0))[0];if(top)L.push(`Largest age group: ${top[0]} (${top[1]}%)`);if((a.cities||[]).length)L.push(`Top cities: ${a.cities.slice(0,3).map(c=>String(c[0]).split(",")[0]).join(", ")}`);if((a.countries||[]).length)L.push(`Top country: ${a.countries[0][0]} (${a.countries[0][1]}%)`)}
  return L.join("\n")}
 let LOOKUP=null;
 function vInsights(){const I=D.insights;if(!I||!I.headline)return"";const P=plan();
  const li=(xs,c)=>(xs||[]).slice(0,3).map(x=>`<div class="chg ${c}" style="margin:6px 0">${esc(x)}</div>`).join("");
  return `<h2>What I see</h2><div class="card"><div style="font-weight:700;font-size:16.5px;line-height:1.35">${esc(I.headline)}</div>
- ${(I.working||[]).length?`<h3 style="margin-top:14px;color:var(--sage)">Working</h3>${li(I.working,"")}`:""}
- ${(I.notWorking||[]).length?`<h3 style="margin-top:12px;color:#b50909">Not working</h3>${li(I.notWorking,"")}`:""}
+ ${(I.working||[]).length||(I.notWorking||[]).length?`<details class="why"><summary>What's working and what isn't</summary>${(I.working||[]).length?`<h3 style="margin-top:10px;color:var(--sage)">Working</h3>${li(I.working,"")}`:""}${(I.notWorking||[]).length?`<h3 style="margin-top:12px;color:#b50909">Not working</h3>${li(I.notWorking,"")}`:""}</details>`:""}
  ${(I.tryNext||[]).length?`<h3 style="margin-top:12px">Try next</h3>${I.tryNext.slice(0,3).map((t,i)=>{const on=P.some(p=>p.title===t.title);return `<div class="row" style="padding:8px 0;border-top:1px solid var(--line);gap:10px"><div style="font-size:15px">${esc(t.text||t.title)}</div>${on?`<span class="pill g">Planned</span>`:`<button class="btn" data-trynext="${i}">Plan it</button>`}</div>`}).join("")}`:""}
- ${I.asOf?`<p class="muted" style="margin:10px 0 0;font-size:12.5px">From your Instagram numbers, ${agoTxt(I.asOf)}. I update this 3 times a day.</p>`:""}</div>`}
+ ${I.asOf?`<p class="muted" style="margin:10px 0 0;font-size:12.5px">Updated ${agoTxt(I.asOf)}.</p>`:""}</div>`}
 function myNums(){const g=D.igstats||{},ps=(g.posts||[]);const av=f=>ps.length?Math.round(ps.reduce((a,p)=>a+(p[f]||0),0)/ps.length):0;const L=av("likes"),C=av("comments"),F=g.followers||latestFollowers().f||0;return{handle:"You",followers:F,likes:L,comments:C,er:F?Math.round((L+C)/F*1000)/10:0}}
 function sizeNote(x){const me=myNums();if(!x.followers)return"";if(x.followers>=250000)return"Big brand. Quote your media kit rate, not the sheet.";if(x.followers>=me.followers)return"Bigger than you. Media kit rate fits.";return"Smaller than you. Your sheet rate is fine, or trade for a bigger deliverable."}
 function vLookup(){if(!igOn())return"";const x=LOOKUP,saved=(notes().peers||[]).map(h=>String(h).toLowerCase());
@@ -728,6 +733,7 @@ function render(){if(!D)return;
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeAsk(b.dataset.close));
  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const r=answers()[b.dataset.copy]||{};try{await navigator.clipboard.writeText(r.draft||"");toast("Copied. Paste it into your reply.")}catch(e){toast("Press and hold the text to copy it.")}});
  const af=$("#askForm");if(af)af.onsubmit=e=>{e.preventDefault();const v=$("#askIn").value.trim();if(!v)return;ask("note","","",v)};
+ document.querySelectorAll("[data-iv]").forEach(b=>b.onclick=()=>{inboxV=b.dataset.iv;localStorage.setItem("kcc_iv",inboxV);render()});
  document.querySelectorAll("[data-if]").forEach(b=>b.onclick=()=>{inboxF=b.dataset.if;render()});
  document.querySelectorAll("[data-idf]").forEach(b=>b.onclick=()=>{ideaF=b.dataset.idf;render()});
  document.querySelectorAll("[data-purpose]").forEach(sel=>sel.onchange=()=>{const st={...(D.stats||{})};st.purpose={...(st.purpose||{}),[sel.dataset.purpose]:sel.value};put("stats",st);render()});
