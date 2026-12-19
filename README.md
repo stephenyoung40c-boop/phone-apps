@@ -10,6 +10,7 @@ Source of truth for Stephen's Home Screen web apps. One folder per app; each Ver
 | dads-bedtime-library | https://dads-bedtime-library.vercel.app | dads-bedtime-library |
 | bride-workout-plan | https://bride-workout-plan.vercel.app | bride-workout-plan |
 | mission-control | https://mission-control-jet-gamma.vercel.app | mission-control |
+| katie-command-center | https://katie-command-center.vercel.app (Katie's creator hub; data in Supabase katie_kv behind a passcode) | katie-command-center |
 
 Rules: edit files here, commit, push to main; never upload a deploy that isn't in this repo. Never create a new Vercel project or app copy. Verify on the stable domain after every deploy.
 How updates work (Dec 5 2026):
