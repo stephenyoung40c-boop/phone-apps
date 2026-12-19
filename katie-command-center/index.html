@@ -171,9 +171,9 @@ async function flush(){if(FLUSHING||!PASS)return;FLUSHING=true;try{for(const p o
 async function load(silent){
  await flush();
  try{// Fast sync: after a full load, ask only for rows changed since then (full reload every 10 minutes as a safety net).
-  const cur=Object.values(UPD||{}).map(t=>Date.parse(t)||0).reduce((a,b)=>Math.max(a,b),0);
+  const ts=Object.values(UPD||{}).filter(Boolean),cur=ts.reduce((m,t)=>Date.parse(t)>Date.parse(m||0)?t:m,"");
   const delta=D&&cur&&Date.now()-(load.full||0)<10*6e4;
-  const res=delta?await rpc("katie_get_since",{k:PASS,since:new Date(cur-1e3).toISOString()}):await rpc("katie_get",{k:PASS});
+  const res=delta?await rpc("katie_get_since",{k:PASS,since:cur}):await rpc("katie_get",{k:PASS});
   if(!res.ok){if(res.error==="bad"){PASS="";localStorage.removeItem(LK);localStorage.removeItem(LD);D=null;renderGate("That passcode didn't work.")}else if(res.error==="locked")renderGate("Too many tries. Wait 15 minutes, then try again.");return false}
   if(!delta)load.full=Date.now();
   const nd=delta?{...D,...(res.data||{})}:(res.data||{});if(delta)res.updated={...UPD,...(res.updated||{})};for(const p in Q)nd[p]=Q[p];const j=JSON.stringify(nd);LASTSYNC=Date.now();
