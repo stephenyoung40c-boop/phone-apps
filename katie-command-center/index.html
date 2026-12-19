@@ -92,7 +92,8 @@ nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--rust)
 .soon{color:var(--rust);font-weight:600}
 .empty{text-align:center;padding:26px 10px;color:var(--soft)}
 .empty .sc{font-size:30px;display:block}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr,input.sr{position:absolute!important;left:0;top:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;overflow:hidden;clip:rect(0 0 0 0);opacity:0}
+html{overflow-x:hidden}
 </style></head>
 <body>
 <div id="app"></div>
