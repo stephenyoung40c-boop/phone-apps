@@ -183,6 +183,8 @@ function SAMPLE(){const t=(id,r,title,brand,ask,offer,value)=>({id,rank:r,title,
  verify:{a:{state:"open",note:"No upload confirmation in your email yet."}},rates:{rows:[["Instagram Reel","$2,000","$1,500"]],addons:[["Usage, 30 days","30%"]],note:"Pick one set."},
  goals:{followers:{target:55000,by:"2027-06-30"},income:{target:4000,label:"brand income a month"},reels:{target:4}},stats:{entries:[{at:"2026-12-19",account:{date:"2026-12-19",followers:46100,reach7:52000,reach30:210000},posts:[{date:"2026-12-16",type:"Reel",caption:"Bedtime solo",views:18000,comments:120,saves:300,shares:90,follows:40}],stories:[{date:"2026-12-18",views:2100,taps:35,replies:6},{date:"2026-12-17",views:1900,taps:0,replies:3}],growth:{gained:320,lost:85,days:"Sunday and Tuesday",hours:"7 to 9 PM"}}],audience:{date:"2026-12-19",women:88,men:12,ages:[["18-24",14],["25-34",52],["35-44",24],["45+",10]],cities:[["Houston",5],["Dallas",4],["Austin",3]],countries:[["United States",91],["Canada",3]]}},notes:{plan:[{id:"p1",title:"Bedtime solo during a deployment",pillar:"Mom + army wife life",date:"2026-12-21",status:"filmed"},{id:"p2",title:"Nap-time workout",pillar:"Fitness journey",date:"2026-12-23",status:"planned"}]},strategy:{pillars:[{name:"Mom + army wife life",why:"w"}],moves:["Ask a real question"]},
  ideas:[{id:"i1",pillar:"Mom + army wife life",idea:"Bedtime solo during a deployment",hook:"Army moms, how do you do bedtime alone?",tag:"Ask the community",format:"Talking head"}],
+ ig:/[?&]ig0\b/.test(location.search)?{connected:false}:{connected:true,username:"thekatieyoung",lastSync:new Date(Date.now()-2*36e5).toISOString(),lastError:""},
+ igstats:/[?&]ig0\b/.test(location.search)?null:{at:new Date(Date.now()-2*36e5).toISOString(),username:"thekatieyoung",followers:46240,reach7:55100,reach30:221000,posts:[{id:"p9",date:"2026-12-18",type:"Reel",caption:"Solo bedtime round two",link:"",views:21400,reach:16800,likes:1820,comments:96,saves:240,shares:310,follows:44,visits:380,watch:7.9,nonf:null,clicks:null}],stories:[{id:"s1",at:"2026-12-18T15:00:00Z",date:"2026-12-18",views:3900,reach:3600,replies:14,shares:3,visits:40,follows:2,taps:null}],growth:{gained:410,lost:120,days:"Tuesday and Thursday",hours:"7 PM to 9 PM Central"},audience:null},
  pitch:[{brand:"Dove",cat:"Beauty",why:"Paid partner in 2026",pay:"Pitch for cash",next:"Ask about a 2027 repeat"}],checklist:[{id:"ck1",t:"One set of rates everywhere",n:"Media kit vs sheet"}]}}
 async function put(path,data){D[path]=data;Q[path]=data;LASTJ="";saveCache();refreshBand();await flush();
  if(Q[path]){toast("Saved on your phone. It syncs when you're back online.");return true}return true}
@@ -430,8 +432,21 @@ function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  ${typeof D.inboxNote==="string"?`<p class="muted">${esc(D.inboxNote)}</p>`:""}
  `}
 
-function statsData(){const s=D.stats&&Array.isArray(D.stats.entries)?D.stats.entries:[];return s}
+const IGFN=SB+"/functions/v1/katie-ig";
+function museEntries(){return D.stats&&Array.isArray(D.stats.entries)?D.stats.entries:[]}
+function igOn(){const i=D.ig||{};return !!(i.connected&&!i.lastError)}
+function igEntry(){const g=D.igstats;if(!g||!g.at)return null;const d=String(g.at).slice(0,10),wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+ const gr=g.growth||{};return{at:g.at,src:"ig",account:{date:d,followers:g.followers||0,reach7:g.reach7||0,reach30:g.reach30||0},posts:g.posts||[],stories:(g.stories||[]).filter(x=>(x.date||"")>=wk),growth:(gr.gained!=null||gr.days||gr.hours)?gr:null}}
+function statsData(){const m=museEntries(),ig=igEntry();if(!ig)return m;
+ const ps=(ig.posts||[]).map(p=>p.date).filter(Boolean).sort(),from=ps.length?ps[0]:ig.account.date;
+ const ss=(D.igstats.stories||[]).map(x=>x.date).filter(Boolean).sort(),sfrom=ss.length?ss[0]:"9999";
+ return m.map(e=>({...e,posts:(e.posts||[]).filter(p=>(p.date||"")<from),stories:(e.stories||[]).filter(x=>(x.date||"")<sfrom)})).concat([ig])}
 function latestFollowers(){let f=(D.meta||{}).followers||0,at=(D.meta||{}).followersAsOf||"";for(const e of statsData()){if(e.account&&e.account.followers&&(e.account.date||"")>=at){f=e.account.followers;at=e.account.date}}return{f,at}}
+function vIg(){const i=D.ig||{};
+ if(igOn())return `<div class="card row" style="gap:10px"><div><b>Instagram connected</b><div class="muted" style="font-size:13.5px;margin-top:2px">Numbers fill in on their own every 4 hours${i.lastSync?`. Last pulled ${agoTxt(i.lastSync)}`:""}.</div></div><button class="btn" id="igPull">Pull now</button></div>`;
+ if(i.connected&&i.lastError)return `<div class="card"><b>Instagram stopped sending numbers</b><div class="muted" style="font-size:13.5px;margin:4px 0 10px">Connect again to start the automatic numbers back up. The Muse boxes below still work.</div><a class="btn p" href="${IGFN}/start">Connect Instagram</a></div>`;
+ return `<div class="card"><b>Get your numbers on their own</b><div class="muted" style="font-size:13.5px;margin:4px 0 10px">${i.lastError==="setup"?"Stephen is finishing the setup. Once it's done, connect here once and your posts, Stories, growth and audience fill in every 4 hours.":"Connect once and your posts, Stories, growth and audience fill in every 4 hours. No more pasting."}</div><a class="btn p" href="${IGFN}/start">Connect Instagram</a></div>`}
+function agoTxt(t){const m=Math.round((Date.now()-Date.parse(t))/6e4);if(!(m>=0))return"";if(m<2)return"just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");const d=Math.round(h/24);return d+(d===1?" day ago":" days ago")}
 function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const ft=(g.followers||{}).target||0;const pct=ft?Math.min(100,Math.round(F.f/ft*100)):0;
  const ents=statsData();const posts=[];ents.forEach(e=>(e.posts||[]).forEach(p=>posts.push(p)));
  const seen={},uniq=posts.filter(p=>{const key=p.date+"|"+p.caption;if(seen[key])return false;seen[key]=1;return true});
@@ -442,6 +457,7 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  const ck=D.checklist||[],ckDone=ck.filter(c=>doneMap()[c.id]).length;
  return `<h1 style="margin:6px 0 4px">Grow</h1><div class="muted">Your numbers, your pillars, your goals.</div>
  <div class="hero" style="margin-top:14px"><div class="row"><div><div class="big">${k(F.f)}</div><p>followers${F.at?` · ${fmtD(F.at)}`:""}</p></div>${ft?`<div style="text-align:right"><div class="sc" style="font-size:14px">goal</div><b style="font-weight:800;font-size:24px;color:var(--navy)">${k(ft)}</b><div class="muted" style="font-size:12px">by ${fmtD((g.followers||{}).by)}</div></div>`:""}</div>${ft?`<div class="bar"><i style="width:${pct}%"></i></div>`:""}</div>
+ ${vIg()}
  <div class="tiles">${lastAcc?`<div class="tile"><b>${k(lastAcc.reach30||0)}</b><span>reach, 30 days</span></div><div class="tile"><b>${k(lastAcc.reach7||0)}</b><span>reach, 7 days</span></div>`:`<div class="tile"><b>–</b><span>reach, 30 days</span></div><div class="tile"><b>–</b><span>reach, 7 days</span></div>`}<div class="tile"><b>${g.income?money(g.income.target):"–"}</b><span>${esc((g.income||{}).label||"income goal")}</span></div></div>
  ${g.note&&g.suggested?`<p class="muted" style="margin:0 0 6px">${esc(g.note)}</p>`:""}<button class="btn" id="editGoals">Change goals</button>
  <h2>What's working</h2>
@@ -453,13 +469,13 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  <p class="muted" style="margin:10px 0 0">Saves and shares per 1,000 views shows which posts people value enough to keep or send.</p>`,null,false):""}
  ${s.headline?`<div class="card"><div class="take" style="margin:0;font-size:16px"><em>Honest take</em>${esc(s.headline)}</div>
  <table style="margin-top:12px">${(s.evidence||[]).map(e=>`<tr><td>${esc(e[0])}</td><td class="r">${esc(e[1])}</td></tr>`).join("")}</table><p class="muted" style="margin:8px 0 0">${esc(s.evidenceNote||"")}</p></div>`:""}
- <details class="fold" data-k="g-muse"${("g-muse" in OPEN?OPEN["g-muse"]:!ents.length)?" open":""}><summary>Add this week's numbers from Muse</summary><div class="fb">
+ <details class="fold" data-k="g-muse"${("g-muse" in OPEN?OPEN["g-muse"]:!ents.length&&!igOn())?" open":""}><summary>${igOn()?"Backup: add numbers from Muse":"Add this week's numbers from Muse"}</summary><div class="fb">
  <ol class="muted" style="padding-left:18px;margin:10px 0"><li>Copy the question and send it to Muse in Instagram.</li><li>Copy Muse's whole answer and paste it below.</li></ol>
  <button class="btn" id="copyQ">Copy the Muse question</button>
  <textarea id="museIn" placeholder="Paste Muse's answer here" style="margin-top:10px"></textarea>
  <button class="btn p" id="musePaste" style="margin-top:10px;width:100%">Save numbers</button>
- <div class="muted" style="margin-top:8px">${ents.length?`${ents.length} week${ents.length>1?"s":""} saved. Last: ${esc((ents[ents.length-1].at||"").slice(0,10))}`:"Nothing saved yet. Sunday is a good habit."}</div></div></details>
- ${(()=>{const a=latestAudience(),due=!a||daysFrom(a.date)<=-28;return `<details class="fold" data-k="g-aud-add"${("g-aud-add" in OPEN?OPEN["g-aud-add"]:due)?" open":""}><summary>Add this month's audience from Muse${due?`<span class="cnt">due</span>`:""}</summary><div class="fb">
+ ${(()=>{const me=museEntries();return `<div class="muted" style="margin-top:8px">${me.length?`${me.length} week${me.length>1?"s":""} saved. Last: ${esc((me[me.length-1].at||"").slice(0,10))}`:igOn()?"Only needed if Instagram stops sending numbers.":"Nothing saved yet. Sunday is a good habit."}</div>`})()}</div></details>
+ ${(()=>{const a=latestAudience(),due=!a||daysFrom(a.date)<=-28;return `<details class="fold" data-k="g-aud-add"${("g-aud-add" in OPEN?OPEN["g-aud-add"]:due)?" open":""}><summary>${igOn()?"Backup: add audience from Muse":"Add this month's audience from Muse"}${due?`<span class="cnt">due</span>`:""}</summary><div class="fb">
  <ol class="muted" style="padding-left:18px;margin:10px 0"><li>Once a month, copy this question and send it to Muse.</li><li>Paste Muse's whole answer below.</li></ol>
  <button class="btn" id="copyAQ">Copy the audience question</button>
  <textarea id="audIn" placeholder="Paste Muse's audience answer here" style="margin-top:10px"></textarea>
@@ -563,16 +579,16 @@ async function savePaste(){const txt=$("#museIn").value;const posts=[],stories=[
   else if(tag==="GROWTH"&&c.length>=3)growth={gained:num(c[1]),lost:num(c[2]),days:(c[3]||"").replace(/^0$/,""),hours:(c[4]||"").replace(/^0$/,"")};
   else if(tag==="ACCOUNT"&&c.length>=5)account={date:isoDate(c[1]),followers:num(c[2]),reach7:num(c[3]),reach30:num(c[4])}});
  if(!posts.length&&!account&&!stories.length&&!growth){toast("I couldn't read that. Paste Muse's whole answer.");return}
- const ents=statsData().slice();ents.push({at:new Date().toISOString(),account,posts,stories,growth});
+ const ents=museEntries().slice();ents.push({at:new Date().toISOString(),account,posts,stories,growth});
  await put("stats",{...(D.stats||{}),entries:ents.slice(-60)});render();toast(`Saved ${posts.length} post${posts.length===1?"":"s"}${stories.length?` and ${stories.length} stor${stories.length===1?"y":"ies"}`:""}.`)}
-function latestAudience(){const a=(D.stats||{}).audience;return a&&typeof a==="object"?a:null}
+function latestAudience(){const a=(D.stats||{}).audience,b=(D.igstats||{}).audience;const A=a&&typeof a==="object"?a:null,B=b&&typeof b==="object"?b:null;if(A&&B)return (B.date||"")>=(A.date||"")?B:A;return B||A}
 function latestWeek(){const e=statsData();for(let i=e.length-1;i>=0;i--)if(e[i].growth||(e[i].stories||[]).length)return e[i];return null}
 function pctBars(rows){const mx=Math.max(1,...rows.map(r=>+r[1]||0));return rows.map(r=>`<div style="margin:6px 0"><div class="row" style="font-size:14.5px"><span>${esc(r[0])}</span><b>${(+r[1]||0)}%</b></div><div class="bar" style="height:8px;margin-top:4px"><i style="width:${(+r[1]||0)/mx*100}%;background:var(--navy)"></i></div></div>`).join("")}
 function vAudience(){const a=latestAudience(),w=latestWeek();let h="";
  if(w&&w.growth){const g=w.growth,net=(g.gained||0)-(g.lost||0);h+=`<div class="card"><h3>Growth last week</h3><div class="tiles" style="margin-bottom:0"><div class="tile"><b>+${k(g.gained||0)}</b><span>followers gained</span></div><div class="tile"><b>−${k(g.lost||0)}</b><span>followers lost</span></div><div class="tile"><b style="color:${net>=0?"var(--sage)":"#b50909"}">${net>=0?"+":"−"}${k(Math.abs(net))}</b><span>net</span></div></div>${g.days||g.hours?`<div style="margin-top:10px;font-size:15px"><b>Best time to post:</b> ${esc([g.days,g.hours].filter(Boolean).join(", "))}</div>`:""}</div>`}
  if(w&&(w.stories||[]).length){const st=w.stories,sum=f=>st.reduce((x,s)=>x+(s[f]||0),0);
-  h+=fold("g-stories",`Stories last week`,`<div class="tiles"><div class="tile"><b>${k(sum("views")/st.length)}</b><span>avg views</span></div><div class="tile"><b>${k(sum("taps"))}</b><span>link taps</span></div><div class="tile"><b>${k(sum("replies"))}</b><span>replies</span></div></div>
-  <table><tr><th>Day</th><th class="r">Views</th><th class="r">Taps</th><th class="r">Replies</th></tr>${st.slice().sort((x,y)=>(y.date||"").localeCompare(x.date||"")).slice(0,30).map(s=>`<tr><td>${fmtD(s.date)||esc(s.date)}</td><td class="r">${k(s.views||0)}</td><td class="r">${k(s.taps||0)}</td><td class="r">${k(s.replies||0)}</td></tr>`).join("")}</table>`,st.length,true)}
+  h+=fold("g-stories",`Stories last week`,`<div class="tiles"><div class="tile"><b>${k(sum("views")/st.length)}</b><span>avg views</span></div><div class="tile"><b>${st.some(s=>s.taps!=null)?k(sum("taps")):"–"}</b><span>link taps</span></div><div class="tile"><b>${k(sum("replies"))}</b><span>replies</span></div></div>
+  <table><tr><th>Day</th><th class="r">Views</th><th class="r">Taps</th><th class="r">Replies</th></tr>${st.slice().sort((x,y)=>(y.date||"").localeCompare(x.date||"")).slice(0,30).map(s=>`<tr><td>${fmtD(s.date)||esc(s.date)}</td><td class="r">${k(s.views||0)}</td><td class="r">${s.taps==null?"–":k(s.taps)}</td><td class="r">${k(s.replies||0)}</td></tr>`).join("")}</table>`,st.length,true)}
  if(a){h+=fold("g-aud",`Audience · ${fmtD(a.date)||"latest"}`,`${a.women||a.men?`<div class="row" style="margin:6px 0 10px"><b>Women ${a.women||0}%</b><b>Men ${a.men||0}%</b></div><div class="bar" style="height:10px;margin-bottom:12px"><i style="width:${a.women||0}%;background:var(--navy)"></i></div>`:""}
   ${(a.ages||[]).length?`<h3 style="margin-top:6px">Ages</h3>${pctBars(a.ages)}`:""}${(a.cities||[]).length?`<h3 style="margin-top:12px">Top cities</h3>${pctBars(a.cities)}`:""}${(a.countries||[]).length?`<h3 style="margin-top:12px">Top countries</h3>${pctBars(a.countries)}`:""}`,null,true)}
  return h}
@@ -632,6 +648,7 @@ function render(){if(!D)return;
  document.querySelectorAll("[data-planidea]").forEach(b=>b.onclick=()=>{const x=(D.ideas||[]).find(i=>"idea-"+(i.id||i.idea)===b.dataset.planidea);if(x)addPlan(x.idea,x.pillar,null,b.dataset.planidea)});
  const ad=$("#addDeal");if(ad)ad.onclick=()=>dealSheet(null);
  const eg=$("#editGoals");if(eg)eg.onclick=goalsSheet;
+ const ip=$("#igPull");if(ip)ip.onclick=async()=>{ip.disabled=true;ip.textContent="Pulling…";try{const r=await fetch(IGFN+"/sync",{method:"POST"});const j=await r.json();if(j.skipped)toast("Pulled less than 10 minutes ago.");else if(j.ok)toast("Fresh numbers are in.");else toast("Instagram didn't answer. Try again later.")}catch(e){toast("Offline. Try again later.")}await load(true);render()};
  const cq=$("#copyQ");if(cq)cq.onclick=async()=>{try{await navigator.clipboard.writeText(MUSE_Q);toast("Copied. Paste it to Muse.")}catch(e){$("#museIn").value=MUSE_Q;toast("Copy it from the box below.")}};
  const mp=$("#musePaste");if(mp)mp.onclick=savePaste;
  const caq=$("#copyAQ");if(caq)caq.onclick=async()=>{try{await navigator.clipboard.writeText(AUD_Q);toast("Copied. Paste it to Muse.")}catch(e){$("#audIn").value=AUD_Q;toast("Copy it from the box below.")}};
@@ -639,6 +656,8 @@ function render(){if(!D)return;
  const kc=$("#kitCopy");if(kc)kc.onclick=async()=>{try{await navigator.clipboard.writeText(kitText());toast("Copied.")}catch(e){toast("Press and hold the numbers to copy them.")}};
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+const IGMSG={connected:"Instagram connected. Your numbers are in.",setup:"Instagram setup isn't finished yet.",wrong:"That was a different Instagram account. Sign in as thekatieyoung.",denied:"Instagram wasn't connected.",expired:"That took too long. Tap Connect Instagram again.",failed:"Instagram didn't finish connecting. Try again."};
+{const q=new URLSearchParams(location.search).get("ig");if(q){history.replaceState(null,"",location.pathname);setTimeout(()=>{if(q==="connected"){tab="grow";localStorage.setItem(LT,tab);load(true).then(()=>{if(D)render()})}toast(IGMSG[q]||"Instagram: "+q)},600)}}
 const PREVIEW=/[?&]preview\b/.test(location.search);
 if(PREVIEW){const w=+(new URLSearchParams(location.search).get("w")||0);if(w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}
  PASS="";D=SAMPLE();window.put=put=async(p,d)=>{D[p]=d;render();return true};render();document.title="Katie HQ preview"}
