@@ -84,6 +84,9 @@ nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--rust)
 .gate form{width:100%;max-width:320px}
 .gate .err{color:var(--rust);min-height:24px;margin-top:8px;font-size:14px}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:10}
+.ask{margin-top:6px;font-size:16px;line-height:1.4}.ask .w{color:var(--soft)}.ask .off{display:inline-block;font-size:13px;font-weight:700;color:var(--sage);margin-left:4px}
+.glance{padding:10px 0;border-top:1px solid var(--line)}.glance:first-of-type{border-top:0}.gask{font-size:15.5px;margin-top:2px;line-height:1.4}
+details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--navy);font-weight:600;font-size:14.5px;list-style:none}details.more summary::-webkit-details-marker{display:none}
 .sel{width:100%;min-height:46px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:0 12px;font-size:16px}
 .sheet .pane{background:var(--bg);width:100%;max-width:560px;margin:0 auto;border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 22px);max-height:88vh;overflow:auto}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:14px;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none}
@@ -204,12 +207,15 @@ function actRow(id,title,link,draftable){const u=safeUrl(link),pend=itemAsks(id)
  ${!hasDecide?`<button class="btn" data-ask="decide" data-item="${esc(id)}" data-title="${esc(title)}">Help me decide</button>`:""}
  <button class="btn" data-snz="${esc(id)}" data-days="1">Tomorrow</button><button class="btn" data-snz="${esc(id)}" data-days="7">Next week</button></div>`}
 
+function askLine(x){const b=x.brand||"",a=x.ask||"";if(!a)return "";
+ return `<div class="ask">${b?`<b>${esc(b)}</b> `:""}<span class="w">wants</span> ${esc(a)}${x.offer?` <span class="off">${esc(x.offer)}</span>`:""}</div>`}
+function glanceRow(x,id,tabTo){return `<div class="glance"><div class="row"><b>${esc(x.brand||x.title)}</b>${x.offer?`<span class="pill g">${esc(x.offer)}</span>`:x.value?`<span class="pill g">${money(x.value)}</span>`:""}</div><div class="gask">${esc(x.ask||x.title)}</div></div>`}
 function vTodo(t,first){const on=isDone(t.id),sn=snoozedUntil(t.id);
  return `<div class="card item${on?" done":""}${first?" next":""}"><button class="chkwrap" data-done="${esc(t.id)}" aria-label="${on?"Mark not done":"Mark done"}"><span class="chk${on?" on":""}"></span></button><div class="it">
  ${first?`<div class="sc" style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Do this next</div>`:""}
  <div class="row"><div class="t">${esc(t.title)}${NEW.has(t.id)&&!on?` <span class="pill n">New</span>`:""}</div>${t.value?`<span class="pill g">${money(t.value)}</span>`:""}</div>
  ${on?`<div style="margin-top:6px">${statusPill(t.id)}</div>`:sn?`<div class="muted" style="margin-top:4px">Snoozed until ${fmtD(sn)} · <button class="lnk" data-unsnz="${esc(t.id)}">Bring back</button></div>`
- :`<div class="d">${esc(t.detail)}</div>${statusPill(t.id)}${t.take?`<div class="take"><em>My take</em>${esc(t.take)}</div>`:""}
+ :`${askLine(t)}${statusPill(t.id)}${t.take?`<div class="take"><em>My take</em>${esc(t.take)}</div>`:""}${t.detail?`<details class="more"><summary>Details</summary><div class="d">${esc(t.detail)}</div></details>`:""}
  ${itemAsks(t.id).map(askView).join("")}${actRow(t.id,t.title,t.link,!/upload|invoice|sign/i.test(t.title))}`}
  </div></div>`}
 
@@ -297,16 +303,20 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
 
 function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99)).map(i=>({...i,id:"in-"+slug(i.brand)}));
  const live=all.filter(i=>!isDone(i.id)),n=x=>live.filter(i=>i.kind===x).length;const list=live.filter(i=>i.kind===inboxF),handled=all.filter(i=>isDone(i.id));
- return `<h1 style="margin:6px 0 4px">Inbox</h1><div class="muted">Brand emails that want an answer, best first.</div>
+ const waiting=(D.today||[]).filter(t=>t.brand&&!isDone(t.id)).sort((a,b)=>(a.rank||99)-(b.rank||99));
+ return `<h1 style="margin:6px 0 4px">Inbox</h1><div class="muted">Every brand email, and what each one wants.</div>
+ ${waiting.length?`<div class="card" style="margin-top:14px"><h3 style="margin-bottom:4px">Deals waiting on you</h3>${waiting.map(t=>glanceRow(t)).join("")}<div class="muted" style="font-size:13.5px;margin-top:8px">Tap Today to act on these.</div></div>`:""}
+ <h2 style="margin-top:22px">New offers</h2>
  <div class="chips" style="margin-top:12px">${[["reply","Worth a reply"],["gift","Gifted"],["skip","Skip"]].map(([id,l])=>`<button class="chip${inboxF===id?" on":""}" data-if="${id}">${l} · ${n(id)}</button>`).join("")}</div>
- ${list.map(i=>{const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);return `<div class="card"><div class="row"><h3>${esc(i.brand)}${NEW.has(i.id)?` <span class="pill n">New</span>`:""}</h3><span class="muted" style="white-space:nowrap">${ago===0?"today":ago===1?"1 day":ago+" days"}</span></div>
- <div class="muted" style="margin-top:2px">${esc(i.from)} · ${esc(i.offer)}</div><div style="margin-top:8px">${esc(i.ask)}</div>
+ ${list.map(i=>{const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);return `<div class="card"><div class="row"><h3>${esc(i.brand)}${NEW.has(i.id)?` <span class="pill n">New</span>`:""}</h3><span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span></div>
+ <div class="gask" style="margin-top:6px">${esc(i.ask)}</div>
+ <div class="muted" style="font-size:13.5px;margin-top:4px">${esc(i.from)} · ${ago===0?"today":ago===1?"1 day ago":ago+" days ago"}</div>
  <div class="take"><em>My take</em>${esc(i.take)}</div>${statusPill(i.id)}${pend.map(askView).join("")}
  <div class="links">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}${i.kind!=="skip"&&!pend.some(a=>a.kind==="draft")?`<button class="btn" data-ask="draft" data-item="${esc(i.id)}" data-title="${esc("Reply to "+i.brand)}">Draft my reply</button>`:""}
  ${i.kind!=="skip"?`<button class="btn" data-done="${esc(i.id)}">I replied</button>`:""}<button class="btn" data-ign="${esc(i.id)}">${i.kind==="skip"?"Ignore":"Not for me"}</button></div></div>`}).join("")||`<div class="empty"><span class="sc">Nothing here</span></div>`}
  ${handled.length?`<details class="card"><summary>Handled (${handled.length})</summary>${handled.map(i=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(i.brand)}</b><div style="margin-top:4px">${statusPill(i.id)}</div></div><button class="btn" ${String(doneMap()[i.id]||"")[0]==="x"?"data-ign":"data-done"}="${esc(i.id)}">Undo</button></div>`).join("")}</details>`:""}
  ${typeof D.inboxNote==="string"?`<p class="muted">${esc(D.inboxNote)}</p>`:""}
- <p class="muted">Invoices and Allara, MyFitnessPal, Aviron and HAVN live on Today.</p>`}
+ `}
 
 function statsData(){const s=D.stats&&Array.isArray(D.stats.entries)?D.stats.entries:[];return s}
 function latestFollowers(){let f=(D.meta||{}).followers||0,at=(D.meta||{}).followersAsOf||"";for(const e of statsData()){if(e.account&&e.account.followers&&(e.account.date||"")>=at){f=e.account.followers;at=e.account.date}}return{f,at}}
