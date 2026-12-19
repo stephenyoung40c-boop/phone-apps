@@ -123,6 +123,8 @@ details.acts[open]{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .strip .chg{padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
 .strip .chg.done::before{content:"✓ ";color:var(--sage);font-weight:700}.strip .chg.new::before{content:"New · ";color:var(--rust);font-weight:600}.strip .chg.money::before{content:"$ ";color:var(--sage);font-weight:700}
 .links .btn{min-height:40px;padding:0 13px;font-size:14px}
+.lnk{background:none;border:0;padding:6px 2px;color:var(--rust);font:inherit;font-weight:600;cursor:pointer}
+.syncline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;margin:10px 2px 0}
 button:disabled{opacity:.5}
 html{overflow-x:hidden}
 </style></head>
@@ -368,7 +370,7 @@ function vPlanner(){const P=plan(),goal=+((D.goals||{}).reels||{}).target||4;
 function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  const tone=s=>/^paid$/i.test(s)?"g":/^invoice due/i.test(s)?"":/agreed|invoiced/i.test(s)?"n":"t";
  const order=s=>/^invoice due/i.test(s)?0:/^agreed/i.test(s)?1:/^invoiced/i.test(s)?2:/negotiat|offer|unsigned/i.test(s)?3:/check/i.test(s)?4:/^paid/i.test(s)?5:6;
- return `<h1 style="margin:6px 0 4px">Money</h1><div class="muted">Brand deals, what's owed and what you charge. Tap Edit to change any deal.</div>
+ return `<h1 style="margin:6px 0 4px">Money</h1>
  <div class="tiles"><div class="tile"><b>${money(T.invoice)}</b><span>earned, invoice not sent</span></div><div class="tile"><b>${money(T.agreed)}</b><span>agreed, not made yet</span></div><div class="tile"><b>${money(T.invoiced)}</b><span>invoiced, not paid yet</span></div></div>
  ${vCalendar(ds)}
  <div class="row" style="margin-top:22px"><h2 style="margin:0">Deals</h2><button class="btn" id="addDeal">Add a deal</button></div>
@@ -382,7 +384,7 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  <table><tr><th>Content</th><th class="r">Media kit</th><th class="r">Sheet</th></tr>${r.rows.map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td><td class="r">${esc(x[2])}</td></tr>`).join("")}</table>
  <table style="margin-top:12px"><tr><th>Add-on</th><th class="r">Of Reel fee</th></tr>${(r.addons||[]).map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td></tr>`).join("")}</table>
  ${r.reality?`<p class="muted" style="margin:12px 0 0">${esc(r.reality)}</p>`:""}`,null,false):""}
- <div class="card"><h3>Taxes</h3><p class="muted" style="margin:6px 0 0">Set aside 25% of every brand payment. On ${money(T.invoice+T.agreed+T.invoiced)} coming in, that's ${money((T.invoice+T.agreed+T.invoiced)*.25)}. Check the number with your CPA.</p></div>`}
+ <p class="muted" style="margin:18px 2px 0;font-size:14px"><b>Taxes:</b> set aside ${money((T.invoice+T.agreed+T.invoiced)*.25)} (25% of ${money(T.invoice+T.agreed+T.invoiced)} coming in). Check with your CPA.</p>`}
 
 function weekDone(){const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10),m=doneMap(),v=vmap();const ids=new Set();
  for(const id in m)if(m[id]!=="reopen"&&m[id][0]!=="x"&&m[id]>=wk)ids.add(id);for(const id in v)if(v[id].state==="confirmed"&&String(v[id].at||"").slice(0,10)>=wk&&m[id]!=="reopen")ids.add(id);return ids.size}
@@ -398,7 +400,7 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  return `<div style="margin:6px 0 16px"><div class="sc" style="font-size:20px;line-height:1.2">${greet},</div><h1>Katie</h1></div>
  <div class="hero"><div class="big">${money(waiting)}</div><p>${open.length?`waiting on you, plus ${open.length} thing${open.length>1?"s":""} only you can do`:"waiting on you. Nothing else needs you right now."}</p>
  ${wd?`<p style="margin-top:8px;color:var(--gold);font-weight:700">${wd} knocked out this week</p>`:""}</div>
- ${chFresh?`<div class="card strip"><h3 style="margin-bottom:6px">Since yesterday</h3>${ch.items.slice(0,6).map(x=>`<div class="chg ${esc(x.kind||"")}">${esc(x.text)}</div>`).join("")}</div>`:""}
+ ${chFresh?`<div class="card strip"><h3 style="margin-bottom:6px">Since yesterday</h3>${ch.items.slice(0,3).map(x=>`<div class="chg ${esc(x.kind||"")}">${esc(x.text)}</div>`).join("")}</div>`:""}
  ${dl.length?fold("t-dl","Coming up",`${dl.map(x=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><div style="font-weight:600">${esc(x.what)}</div><div class="muted">${esc(x.note||"")}</div></div><div class="${x.n!==null&&x.n<=2?"soon":"muted"}" style="text-align:right;white-space:nowrap">${fmtD(x.date)}<br><span style="font-size:12px">${x.n===0?"today":x.n===1?"tomorrow":x.n+" days"}</span></div></div>`).join("")}`,dl.length,dl.some(x=>x.n!==null&&x.n<=7)):""}
  <h2>Needs you</h2>
  ${open.length?open.slice(0,3).map((t,i)=>vTodo(t,i===0)).join(""):`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`}
@@ -443,7 +445,7 @@ function statsData(){const m=museEntries(),ig=igEntry();if(!ig)return m;
  return m.map(e=>({...e,posts:(e.posts||[]).filter(p=>(p.date||"")<from),stories:(e.stories||[]).filter(x=>(x.date||"")<sfrom)})).concat([ig])}
 function latestFollowers(){let f=(D.meta||{}).followers||0,at=(D.meta||{}).followersAsOf||"";for(const e of statsData()){if(e.account&&e.account.followers&&(e.account.date||"")>=at){f=e.account.followers;at=e.account.date}}return{f,at}}
 function vIg(){const i=D.ig||{};
- if(igOn())return `<div class="card row" style="gap:10px"><div><b>Instagram connected</b><div class="muted" style="font-size:13.5px;margin-top:2px">Numbers fill in on their own every 4 hours${i.lastSync?`. Last pulled ${agoTxt(i.lastSync)}`:""}.</div></div><button class="btn" id="igPull">Pull now</button></div>`;
+ if(igOn())return `<div class="syncline muted"><span>Instagram synced ${i.lastSync?agoTxt(i.lastSync):""}</span><span><button class="lnk" id="igPull">Pull now</button> · <button class="lnk" id="editGoals">Goals</button></span></div>`;
  if(i.connected&&i.lastError)return `<div class="card"><b>Instagram stopped sending numbers</b><div class="muted" style="font-size:13.5px;margin:4px 0 10px">Connect again to start the automatic numbers back up. The Muse boxes below still work.</div><a class="btn p" href="${IGFN}/start">Connect Instagram</a></div>`;
  return `<div class="card"><b>Get your numbers on their own</b><div class="muted" style="font-size:13.5px;margin:4px 0 10px">${i.lastError==="setup"?"Stephen is finishing the setup. Once it's done, connect here once and your posts, Stories, growth and audience fill in every 4 hours.":"Connect once and your posts, Stories, growth and audience fill in every 4 hours. No more pasting."}</div><a class="btn p" href="${IGFN}/start">Connect Instagram</a></div>`}
 function agoTxt(t){const m=Math.round((Date.now()-Date.parse(t))/6e4);if(!(m>=0))return"";if(m<2)return"just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");const d=Math.round(h/24);return d+(d===1?" day ago":" days ago")}
@@ -455,11 +457,11 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  const byType={};uniq.forEach(p=>{const t=p.type||"Other";(byType[t]=byType[t]||[]).push(p)});
  const lastAcc=ents.length?ents[ents.length-1].account:null;
  const ck=D.checklist||[],ckDone=ck.filter(c=>doneMap()[c.id]).length;
- return `<h1 style="margin:6px 0 4px">Grow</h1><div class="muted">Your numbers, your pillars, your goals.</div>
+ return `<h1 style="margin:6px 0 4px">Grow</h1>
  <div class="hero" style="margin-top:14px"><div class="row"><div><div class="big">${k(F.f)}</div><p>followers${F.at?` · ${fmtD(F.at)}`:""}</p></div>${ft?`<div style="text-align:right"><div class="sc" style="font-size:14px">goal</div><b style="font-weight:800;font-size:24px;color:var(--navy)">${k(ft)}</b><div class="muted" style="font-size:12px">by ${fmtD((g.followers||{}).by)}</div></div>`:""}</div>${ft?`<div class="bar"><i style="width:${pct}%"></i></div>`:""}</div>
  ${vIg()}
- <div class="tiles">${lastAcc?`<div class="tile"><b>${k(lastAcc.reach30||0)}</b><span>reach, 30 days</span></div><div class="tile"><b>${k(lastAcc.reach7||0)}</b><span>reach, 7 days</span></div>`:`<div class="tile"><b>–</b><span>reach, 30 days</span></div><div class="tile"><b>–</b><span>reach, 7 days</span></div>`}<div class="tile"><b>${g.income?money(g.income.target):"–"}</b><span>${esc((g.income||{}).label||"income goal")}</span></div></div>
- ${g.note&&g.suggested?`<p class="muted" style="margin:0 0 6px">${esc(g.note)}</p>`:""}<button class="btn" id="editGoals">Change goals</button>
+ <div class="tiles">${lastAcc?`<div class="tile"><b>${k(lastAcc.reach30||0)}</b><span>30-day reach</span></div><div class="tile"><b>${k(lastAcc.reach7||0)}</b><span>7-day reach</span></div>`:`<div class="tile"><b>–</b><span>30-day reach</span></div><div class="tile"><b>–</b><span>7-day reach</span></div>`}<div class="tile"><b>${g.income?money(g.income.target):"–"}</b><span>${esc((g.income||{}).label||"income goal")}</span></div></div>
+ ${g.note&&g.suggested?`<p class="muted" style="margin:0 0 6px">${esc(g.note)}</p>`:""}${igOn()?"":`<button class="btn" id="editGoals">Change goals</button>`}
  <h2>What's working</h2>
  ${vAudience()}
  ${vComments(uniq)}
@@ -467,20 +469,21 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  ${uniq.length?fold("g-top","Top posts by views",`<table style="margin-top:8px"><tr><th>Post</th><th class="r">Views</th><th class="r">Saves+shares /1K</th></tr>${top.map(p=>`<tr><td>${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${esc(p.type)}</div></td><td class="r">${k(p.views||0)}</td><td class="r">${ss(p).toFixed(1)}</td></tr>`).join("")}</table>
  <table style="margin-top:14px"><tr><th>Format</th><th class="r">Posts</th><th class="r">Avg views</th></tr>${Object.entries(byType).map(([t,a])=>`<tr><td>${esc(t)}</td><td class="r">${a.length}</td><td class="r">${k(a.reduce((x,p)=>x+(p.views||0),0)/a.length)}</td></tr>`).join("")}</table>
  <p class="muted" style="margin:10px 0 0">Saves and shares per 1,000 views shows which posts people value enough to keep or send.</p>`,null,false):""}
- ${s.headline?`<div class="card"><div class="take" style="margin:0;font-size:16px"><em>Honest take</em>${esc(s.headline)}</div>
- <table style="margin-top:12px">${(s.evidence||[]).map(e=>`<tr><td>${esc(e[0])}</td><td class="r">${esc(e[1])}</td></tr>`).join("")}</table><p class="muted" style="margin:8px 0 0">${esc(s.evidenceNote||"")}</p></div>`:""}
- <details class="fold" data-k="g-muse"${("g-muse" in OPEN?OPEN["g-muse"]:!ents.length&&!igOn())?" open":""}><summary>${igOn()?"Backup: add numbers from Muse":"Add this week's numbers from Muse"}</summary><div class="fb">
+ ${s.headline?fold("g-take","Honest take",`<div class="take" style="margin:6px 0 0;font-size:16px">${esc(s.headline)}</div>
+ <table style="margin-top:12px">${(s.evidence||[]).map(e=>`<tr><td>${esc(e[0])}</td><td class="r">${esc(e[1])}</td></tr>`).join("")}</table><p class="muted" style="margin:8px 0 0">${esc(s.evidenceNote||"")}</p>`,null,false):""}
+ ${igOn()?`<details class="fold" data-k="g-backup"${OPEN["g-backup"]?" open":""}><summary>Backup: add numbers from Muse</summary><div class="fb"><p class="muted" style="margin:6px 0">Only needed if Instagram stops sending numbers.</p>`:""}
+ <details class="fold" data-k="g-muse"${("g-muse" in OPEN?OPEN["g-muse"]:!ents.length&&!igOn())?" open":""}><summary>${igOn()?"This week's numbers":"Add this week's numbers from Muse"}</summary><div class="fb">
  <ol class="muted" style="padding-left:18px;margin:10px 0"><li>Copy the question and send it to Muse in Instagram.</li><li>Copy Muse's whole answer and paste it below.</li></ol>
  <button class="btn" id="copyQ">Copy the Muse question</button>
  <textarea id="museIn" placeholder="Paste Muse's answer here" style="margin-top:10px"></textarea>
  <button class="btn p" id="musePaste" style="margin-top:10px;width:100%">Save numbers</button>
  ${(()=>{const me=museEntries();return `<div class="muted" style="margin-top:8px">${me.length?`${me.length} week${me.length>1?"s":""} saved. Last: ${esc((me[me.length-1].at||"").slice(0,10))}`:igOn()?"Only needed if Instagram stops sending numbers.":"Nothing saved yet. Sunday is a good habit."}</div>`})()}</div></details>
- ${(()=>{const a=latestAudience(),due=!a||daysFrom(a.date)<=-28;return `<details class="fold" data-k="g-aud-add"${("g-aud-add" in OPEN?OPEN["g-aud-add"]:due)?" open":""}><summary>${igOn()?"Backup: add audience from Muse":"Add this month's audience from Muse"}${due?`<span class="cnt">due</span>`:""}</summary><div class="fb">
+ ${(()=>{const a=latestAudience(),due=!a||daysFrom(a.date)<=-28;return `<details class="fold" data-k="g-aud-add"${("g-aud-add" in OPEN?OPEN["g-aud-add"]:due&&!igOn())?" open":""}><summary>${igOn()?"This month's audience":"Add this month's audience from Muse"}${due&&!igOn()?`<span class="cnt">due</span>`:""}</summary><div class="fb">
  <ol class="muted" style="padding-left:18px;margin:10px 0"><li>Once a month, copy this question and send it to Muse.</li><li>Paste Muse's whole answer below.</li></ol>
  <button class="btn" id="copyAQ">Copy the audience question</button>
  <textarea id="audIn" placeholder="Paste Muse's audience answer here" style="margin-top:10px"></textarea>
  <button class="btn p" id="audPaste" style="margin-top:10px;width:100%">Save audience</button>
- <div class="muted" style="margin-top:8px">${a?`Last saved ${fmtD(a.date)}.`:"Nothing saved yet."}</div></div></details>`})()}
+ <div class="muted" style="margin-top:8px">${a?`Last saved ${fmtD(a.date)}.`:"Nothing saved yet."}</div></div></details>`})()}${igOn()?"</div></details>":""}
  ${s.pillars?`<h2>Your pillars</h2>${fold("g-pil","The 3 pillars",`${s.pillars.map((p,i)=>`<div class="pillar"><span class="num">${i+1}</span><b>${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,s.pillars.length,false)}
  ${fold("g-not","Not yet",`${(s.notYet||[]).map(p=>`<div class="pillar"><b style="font-size:17px">${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,(s.notYet||[]).length,false)}
  ${fold("g-do","Do this",`<ul style="margin:8px 0 0;padding-left:18px">${(s.moves||[]).map(m=>`<li style="margin:6px 0">${esc(m)}</li>`).join("")}</ul>`,(s.moves||[]).length,true)}`:""}
@@ -493,8 +496,8 @@ function vComments(uniq){const tags=(D.stats&&D.stats.tags)||{};const names=pill
  if(!uniq.length)return `<div class="card"><h3>Comments per post, by pillar</h3><p class="muted" style="margin:6px 0 0">Fills in after your first Muse paste. Comments are your main goal, so this is the number to watch.</p></div>`;
  const rows=names.map(n=>{const ps=uniq.filter(p=>tags[pkey(p)]===n);const avg=f=>ps.length?ps.reduce((a,p)=>a+(p[f]||0),0)/ps.length:0;return{n,c:ps.length,com:avg("comments"),v:avg("views")}});
  const untagged=uniq.filter(p=>!tags[pkey(p)]).slice(0,12);
- return `<div class="card"><h3>Comments per post, by pillar</h3><table style="margin-top:8px"><tr><th>Pillar</th><th class="r">Posts</th><th class="r">Avg comments</th><th class="r">Avg views</th></tr>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td class="r">${r.c}</td><td class="r">${r.c?r.com.toFixed(1):"–"}</td><td class="r">${r.c?k(r.v):"–"}</td></tr>`).join("")}</table>
- ${untagged.length?`<p class="muted" style="margin:12px 0 4px">Tag each post with its pillar:</p>${untagged.map(p=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><div style="font-size:14px">${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${k(p.comments||0)} comments</div></div><select data-tag="${esc(pkey(p))}" style="max-width:46%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 8px"><option value="">Pillar</option>${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select></div>`).join("")}`:""}</div>`}
+ return fold("g-com","Comments by pillar",`<table style="margin-top:8px"><tr><th>Pillar</th><th class="r">Posts</th><th class="r">Avg comments</th><th class="r">Avg views</th></tr>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td class="r">${r.c}</td><td class="r">${r.c?r.com.toFixed(1):"–"}</td><td class="r">${r.c?k(r.v):"–"}</td></tr>`).join("")}</table>
+ ${untagged.length?`<p class="muted" style="margin:12px 0 4px">Tag posts with a pillar so this fills in:</p>${untagged.map(p=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><div style="font-size:14px">${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${k(p.comments||0)} comments</div></div><select data-tag="${esc(pkey(p))}" style="max-width:46%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 8px"><option value="">Pillar</option>${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select></div>`).join("")}`:""}`,untagged.length?untagged.length+" to tag":null,false)}
 const PURPOSES=[["Connect","Let people into your life"],["Reach","Get in front of new people"],["Engage","Start a conversation"],["Educate","Teach something worth saving"],["Sell","Get clicks or sales"]];
 const med=a=>{a=a.filter(x=>x!=null&&!isNaN(x)).sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2};
 const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
@@ -536,13 +539,13 @@ function vIdeas(){const ideas=D.ideas||[],series=D.series||[];
  const names=pillarNames(),groups=[...names,...[...new Set(ideas.map(x=>x.pillar))].filter(n=>!names.includes(n))];
  const chip=(id,l,n)=>`<button class="chip${ideaF===id?" on":""}" data-idf="${id}">${l} · ${n}</button>`;
  const card=x=>{const id="idea-"+(x.id||x.idea),on=!!doneMap()[id];return `<div class="card item${on?" done":""}"><button class="chkwrap" data-done="${esc(id)}" aria-label="Mark posted"><span class="chk${on?" on":""}"></span></button><div class="it"><div class="row"><div class="t">${esc(x.idea)}</div>${x.tag?`<span class="pill${/ask/i.test(x.tag)?" n":/helpful/i.test(x.tag)?" g":""}">${esc(x.tag)}</span>`:""}</div>${on?"":`<div class="take" style="font-style:normal">“${esc(x.hook)}”</div><div class="d">${esc(x.format||"")}</div>${plan().some(p=>p.idea===id)?`<div class="muted" style="font-size:13px;margin-top:6px">On your plan</div>`:`<div class="links"><button class="btn" data-planidea="${esc(id)}">Plan it</button></div>`}`}</div></div>`};
- return `<h1 style="margin:6px 0 4px">Ideas</h1><div class="muted">Plan your Reels, keep ideas, track series.</div>
+ return `<h1 style="margin:6px 0 4px">Ideas</h1>
  <div class="chips" style="margin-top:12px">${chip("plan","Planner",plan().filter(p=>p.status!=="posted").length)}${chip("content","Ideas",ideas.length)}${chip("series","Series",series.length)}</div>
  ${ideaF==="plan"?vPlanner():ideaF==="content"?`${typeof D.ideasNote==="string"?`<p class="muted" style="margin-top:0">${esc(D.ideasNote)}</p>`:""}${groups.map(g=>{const xs=ideas.filter(x=>x.pillar===g);return xs.length?fold("id-"+slug(g),esc(g),xs.map(card).join(""),xs.filter(x=>!doneMap()["idea-"+(x.id||x.idea)]).length,g===groups[0]):""}).join("")}`
  :`<p class="muted" style="margin-top:0">For the 9 months Stephen is deployed.</p>${series.map(x=>`<details class="card offer"><summary><div class="row"><h3>${esc(x.name)}</h3><span class="pill t">${esc(x.cadence)}</span></div><div class="muted" style="margin-top:4px">${esc(x.pillar)}</div><div class="hint">Show more</div></summary><div><div class="muted" style="margin-top:4px">${esc(x.format)}</div><div style="margin-top:8px;font-size:14.5px">${esc(x.why)}</div>${(x.episodes||[]).length?`<ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px">${x.episodes.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:""}</div></details>`).join("")}${typeof D.seriesNote==="string"?`<div class="card"><div class="take" style="margin:0"><em>Safety</em>${esc(D.seriesNote.replace(/^Safety note while he's gone: /,""))}</div></div>`:""}`}`}
 
 function vPitch(){const p=D.pitch||[];
- return `<h1 style="margin:6px 0 4px">Pitch</h1><div class="muted">Brands worth going after. You send every pitch yourself.</div>
+ return `<h1 style="margin:6px 0 4px">Pitch</h1>
  <div style="height:12px"></div>${vKit()}
  ${typeof D.pitchNote==="string"?`<div class="card"><div class="take" style="margin:0"><em>Note</em>${esc(D.pitchNote)}</div></div>`:""}
  ${(()=>{const cats=[...new Set(p.map(x=>x.cat))];const card=x=>{const id="p-"+x.brand,on=!!doneMap()[id];return `<div class="card"><div class="row"><h3>${esc(x.brand)}</h3><span class="pill t">${esc(x.cat)}</span></div>
@@ -587,10 +590,10 @@ function pctBars(rows){const mx=Math.max(1,...rows.map(r=>+r[1]||0));return rows
 function vAudience(){const a=latestAudience(),w=latestWeek();let h="";
  if(w&&w.growth){const g=w.growth,net=(g.gained||0)-(g.lost||0);h+=`<div class="card"><h3>Growth last week</h3><div class="tiles" style="margin-bottom:0"><div class="tile"><b>+${k(g.gained||0)}</b><span>followers gained</span></div><div class="tile"><b>−${k(g.lost||0)}</b><span>followers lost</span></div><div class="tile"><b style="color:${net>=0?"var(--sage)":"#b50909"}">${net>=0?"+":"−"}${k(Math.abs(net))}</b><span>net</span></div></div>${g.days||g.hours?`<div style="margin-top:10px;font-size:15px"><b>Best time to post:</b> ${esc([g.days,g.hours].filter(Boolean).join(", "))}</div>`:""}</div>`}
  if(w&&(w.stories||[]).length){const st=w.stories,sum=f=>st.reduce((x,s)=>x+(s[f]||0),0);
-  h+=fold("g-stories",`Stories last week`,`<div class="tiles"><div class="tile"><b>${k(sum("views")/st.length)}</b><span>avg views</span></div><div class="tile"><b>${st.some(s=>s.taps!=null)?k(sum("taps")):"–"}</b><span>link taps</span></div><div class="tile"><b>${k(sum("replies"))}</b><span>replies</span></div></div>
+  h+=fold("g-stories2",`Stories last week`,`<div class="tiles"><div class="tile"><b>${k(sum("views")/st.length)}</b><span>avg views</span></div><div class="tile"><b>${st.some(s=>s.taps!=null)?k(sum("taps")):"–"}</b><span>link taps</span></div><div class="tile"><b>${k(sum("replies"))}</b><span>replies</span></div></div>
   <table><tr><th>Day</th><th class="r">Views</th><th class="r">Taps</th><th class="r">Replies</th></tr>${st.slice().sort((x,y)=>(y.date||"").localeCompare(x.date||"")).slice(0,30).map(s=>`<tr><td>${fmtD(s.date)||esc(s.date)}</td><td class="r">${k(s.views||0)}</td><td class="r">${s.taps==null?"–":k(s.taps)}</td><td class="r">${k(s.replies||0)}</td></tr>`).join("")}</table>`,st.length,true)}
- if(a){h+=fold("g-aud",`Audience · ${fmtD(a.date)||"latest"}`,`${a.women||a.men?`<div class="row" style="margin:6px 0 10px"><b>Women ${a.women||0}%</b><b>Men ${a.men||0}%</b></div><div class="bar" style="height:10px;margin-bottom:12px"><i style="width:${a.women||0}%;background:var(--navy)"></i></div>`:""}
-  ${(a.ages||[]).length?`<h3 style="margin-top:6px">Ages</h3>${pctBars(a.ages)}`:""}${(a.cities||[]).length?`<h3 style="margin-top:12px">Top cities</h3>${pctBars(a.cities)}`:""}${(a.countries||[]).length?`<h3 style="margin-top:12px">Top countries</h3>${pctBars(a.countries)}`:""}`,null,true)}
+ if(a){h+=fold("g-aud2",`Audience · ${fmtD(a.date)||"latest"}`,`${a.women||a.men?`<div class="row" style="margin:6px 0 10px"><b>Women ${a.women||0}%</b><b>Men ${a.men||0}%</b></div><div class="bar" style="height:10px;margin-bottom:12px"><i style="width:${a.women||0}%;background:var(--navy)"></i></div>`:""}
+  ${(a.ages||[]).length?`<h3 style="margin-top:6px">Ages</h3>${pctBars(a.ages)}`:""}${(a.cities||[]).length?`<h3 style="margin-top:12px">Top cities</h3>${pctBars(a.cities)}`:""}${(a.countries||[]).length?`<h3 style="margin-top:12px">Top countries</h3>${pctBars(a.countries)}`:""}`,null,false)}
  return h}
 function kitText(){const F=latestFollowers(),ents=statsData(),acc=ents.length?ents[ents.length-1].account:null,w=latestWeek(),a=latestAudience();const L=[`@${(D.meta||{}).handle||"thekatieyoung"} · ${k(F.f)} Instagram followers`];
  if(acc&&acc.reach30)L.push(`30-day reach: ${k(acc.reach30)}`);
@@ -659,6 +662,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch
 const IGMSG={connected:"Instagram connected. Your numbers are in.",setup:"Instagram setup isn't finished yet.",wrong:"@thekatieyoung wasn't in what Facebook shared. Tap Connect Instagram again and pick her Page and Instagram account.",denied:"Instagram wasn't connected.",expired:"That took too long. Tap Connect Instagram again.",failed:"Instagram didn't finish connecting. Try again.",nopage:"Facebook didn't share the Page linked to @thekatieyoung. Tap Connect Instagram again and tick that Page and Instagram account."};
 {const q=new URLSearchParams(location.search).get("ig");if(q){history.replaceState(null,"",location.pathname);setTimeout(()=>{if(q==="connected"){tab="grow";localStorage.setItem(LT,tab);load(true).then(()=>{if(D)render()})}toast(IGMSG[q]||"Instagram: "+q)},600)}}
 const PREVIEW=/[?&]preview\b/.test(location.search);
+{const w=+(new URLSearchParams(location.search).get("w")||0);if(!PREVIEW&&w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}}
 if(PREVIEW){const w=+(new URLSearchParams(location.search).get("w")||0);if(w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}
  PASS="";D=SAMPLE();window.put=put=async(p,d)=>{D[p]=d;render();return true};render();document.title="Katie HQ preview"}
 else if(PASS){if(D)render();load(true)}else renderGate("");
