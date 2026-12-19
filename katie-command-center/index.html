@@ -460,13 +460,15 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  return `<h1 style="margin:6px 0 4px">Grow</h1>
  <div class="hero" style="margin-top:14px"><div class="row"><div><div class="big">${k(F.f)}</div><p>followers${F.at?` · ${fmtD(F.at)}`:""}</p></div>${ft?`<div style="text-align:right"><div class="sc" style="font-size:14px">goal</div><b style="font-weight:800;font-size:24px;color:var(--navy)">${k(ft)}</b><div class="muted" style="font-size:12px">by ${fmtD((g.followers||{}).by)}</div></div>`:""}</div>${ft?`<div class="bar"><i style="width:${pct}%"></i></div>`:""}</div>
  ${vIg()}
+
  <div class="tiles">${lastAcc?`<div class="tile"><b>${k(lastAcc.reach30||0)}</b><span>30-day reach</span></div><div class="tile"><b>${k(lastAcc.reach7||0)}</b><span>7-day reach</span></div>`:`<div class="tile"><b>–</b><span>30-day reach</span></div><div class="tile"><b>–</b><span>7-day reach</span></div>`}<div class="tile"><b>${g.income?money(g.income.target):"–"}</b><span>${esc((g.income||{}).label||"income goal")}</span></div></div>
  ${g.note&&g.suggested?`<p class="muted" style="margin:0 0 6px">${esc(g.note)}</p>`:""}${igOn()?"":`<button class="btn" id="editGoals">Change goals</button>`}
- <h2>What's working</h2>
+ ${vInsights()}
+ <h2>Your numbers</h2>
  ${vAudience()}
  ${vComments(uniq)}
- ${vReport(uniq)}
- ${uniq.length?fold("g-top","Top posts by views",`<table style="margin-top:8px"><tr><th>Post</th><th class="r">Views</th><th class="r">Saves+shares /1K</th></tr>${top.map(p=>`<tr><td>${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${esc(p.type)}</div></td><td class="r">${k(p.views||0)}</td><td class="r">${ss(p).toFixed(1)}</td></tr>`).join("")}</table>
+
+ ${uniq.length?fold("g-top","Top posts by views",`<table style="margin-top:8px"><tr><th>Post</th><th class="r">Views</th><th class="r">Saves+shares /1K</th></tr>${top.map(p=>`<tr><td>${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${esc(p.type)}</div>${p.id&&((D.insights||{}).perPost||{})[p.id]?`<div style="font-size:13px;margin-top:4px">${esc(D.insights.perPost[p.id])}</div>`:""}</td><td class="r">${k(p.views||0)}</td><td class="r">${ss(p).toFixed(1)}</td></tr>`).join("")}</table>
  <table style="margin-top:14px"><tr><th>Format</th><th class="r">Posts</th><th class="r">Avg views</th></tr>${Object.entries(byType).map(([t,a])=>`<tr><td>${esc(t)}</td><td class="r">${a.length}</td><td class="r">${k(a.reduce((x,p)=>x+(p.views||0),0)/a.length)}</td></tr>`).join("")}</table>
  <p class="muted" style="margin:10px 0 0">Saves and shares per 1,000 views shows which posts people value enough to keep or send.</p>`,null,false):""}
  ${s.headline?fold("g-take","Honest take",`<div class="take" style="margin:6px 0 0;font-size:16px">${esc(s.headline)}</div>
@@ -604,6 +606,13 @@ function kitText(){const F=latestFollowers(),ents=statsData(),acc=ents.length?en
  if(a){if(a.women)L.push(`Audience: ${a.women}% women`);const top=(a.ages||[]).slice().sort((x,y)=>(+y[1]||0)-(+x[1]||0))[0];if(top)L.push(`Largest age group: ${top[0]} (${top[1]}%)`);if((a.cities||[]).length)L.push(`Top cities: ${a.cities.slice(0,3).map(c=>c[0]).join(", ")}`);if((a.countries||[]).length)L.push(`Top country: ${a.countries[0][0]} (${a.countries[0][1]}%)`)}
  return L.join("\n")}
 let LOOKUP=null;
+function vInsights(){const I=D.insights;if(!I||!I.headline)return"";const P=plan();
+ const li=(xs,c)=>(xs||[]).slice(0,3).map(x=>`<div class="chg ${c}" style="margin:6px 0">${esc(x)}</div>`).join("");
+ return `<h2>What I see</h2><div class="card"><div style="font-weight:700;font-size:16.5px;line-height:1.35">${esc(I.headline)}</div>
+ ${(I.working||[]).length?`<h3 style="margin-top:14px;color:var(--sage)">Working</h3>${li(I.working,"")}`:""}
+ ${(I.notWorking||[]).length?`<h3 style="margin-top:12px;color:#b50909">Not working</h3>${li(I.notWorking,"")}`:""}
+ ${(I.tryNext||[]).length?`<h3 style="margin-top:12px">Try next</h3>${I.tryNext.slice(0,3).map((t,i)=>{const on=P.some(p=>p.title===t.title);return `<div class="row" style="padding:8px 0;border-top:1px solid var(--line);gap:10px"><div style="font-size:15px">${esc(t.text||t.title)}</div>${on?`<span class="pill g">Planned</span>`:`<button class="btn" data-trynext="${i}">Plan it</button>`}</div>`}).join("")}`:""}
+ ${I.asOf?`<p class="muted" style="margin:10px 0 0;font-size:12.5px">From your Instagram numbers, ${agoTxt(I.asOf)}. I update this 3 times a day.</p>`:""}</div>`}
 function myNums(){const g=D.igstats||{},ps=(g.posts||[]);const av=f=>ps.length?Math.round(ps.reduce((a,p)=>a+(p[f]||0),0)/ps.length):0;const L=av("likes"),C=av("comments"),F=g.followers||latestFollowers().f||0;return{handle:"You",followers:F,likes:L,comments:C,er:F?Math.round((L+C)/F*1000)/10:0}}
 function sizeNote(x){const me=myNums();if(!x.followers)return"";if(x.followers>=250000)return"Big brand. Quote your media kit rate, not the sheet.";if(x.followers>=me.followers)return"Bigger than you. Media kit rate fits.";return"Smaller than you. Your sheet rate is fine, or trade for a bigger deliverable."}
 function vLookup(){if(!igOn())return"";const x=LOOKUP,saved=(notes().peers||[]).map(h=>String(h).toLowerCase());
@@ -666,6 +675,7 @@ function render(){if(!D)return;
  document.querySelectorAll("[data-planidea]").forEach(b=>b.onclick=()=>{const x=(D.ideas||[]).find(i=>"idea-"+(i.id||i.idea)===b.dataset.planidea);if(x)addPlan(x.idea,x.pillar,null,b.dataset.planidea)});
  const ad=$("#addDeal");if(ad)ad.onclick=()=>dealSheet(null);
  const eg=$("#editGoals");if(eg)eg.onclick=goalsSheet;
+ document.querySelectorAll("[data-trynext]").forEach(b=>b.onclick=()=>{const t=((D.insights||{}).tryNext||[])[+b.dataset.trynext];if(t)addPlan(t.title||t.text,t.pillar||"",null,t.idea||t.text||"")});
  const lu=$("#luForm");if(lu)lu.onsubmit=async e=>{e.preventDefault();const u=$("#luIn").value.trim();if(!u)return;const b=lu.querySelector("button");b.disabled=true;b.textContent="Looking…";
   try{const r=await fetch(IGFN+"/lookup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:PASS,u})});const j=await r.json();LOOKUP=j.ok?j:{error:j.error||"Couldn't look that up."}}catch(e){LOOKUP={error:"Offline. Try again in a minute."}}render()};
  const ls=$("#luSave");if(ls)ls.onclick=async()=>{const n=notes();const list=(n.peers||[]).filter(h=>String(h).toLowerCase()!==String(LOOKUP.handle).toLowerCase());if(list.length>=6){toast("You can compare up to 6 accounts. Remove one first.");return}n.peers=[...list,LOOKUP.handle];await saveNotes(n);
