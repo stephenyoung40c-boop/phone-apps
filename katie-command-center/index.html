@@ -656,7 +656,7 @@ function render(){if(!D)return;
  const kc=$("#kitCopy");if(kc)kc.onclick=async()=>{try{await navigator.clipboard.writeText(kitText());toast("Copied.")}catch(e){toast("Press and hold the numbers to copy them.")}};
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
-const IGMSG={connected:"Instagram connected. Your numbers are in.",setup:"Instagram setup isn't finished yet.",wrong:"That was a different Instagram account. Sign in as thekatieyoung.",denied:"Instagram wasn't connected.",expired:"That took too long. Tap Connect Instagram again.",failed:"Instagram didn't finish connecting. Try again."};
+const IGMSG={connected:"Instagram connected. Your numbers are in.",setup:"Instagram setup isn't finished yet.",wrong:"@thekatieyoung wasn't in what Facebook shared. Tap Connect Instagram again and pick her Page and Instagram account.",denied:"Instagram wasn't connected.",expired:"That took too long. Tap Connect Instagram again.",failed:"Instagram didn't finish connecting. Try again.",nopage:"Facebook didn't share the Page linked to @thekatieyoung. Tap Connect Instagram again and tick that Page and Instagram account."};
 {const q=new URLSearchParams(location.search).get("ig");if(q){history.replaceState(null,"",location.pathname);setTimeout(()=>{if(q==="connected"){tab="grow";localStorage.setItem(LT,tab);load(true).then(()=>{if(D)render()})}toast(IGMSG[q]||"Instagram: "+q)},600)}}
 const PREVIEW=/[?&]preview\b/.test(location.search);
 if(PREVIEW){const w=+(new URLSearchParams(location.search).get("w")||0);if(w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}
