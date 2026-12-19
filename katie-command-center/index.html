@@ -52,8 +52,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .it .d{color:var(--soft);font-size:16px;margin-top:4px}
 .take{margin-top:8px;font-size:16px;border-left:3px solid var(--rust);padding-left:10px}
 .take em{font-style:normal;font-weight:800;color:var(--rust);margin-right:6px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--blush);color:var(--rust);white-space:nowrap}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.row>:first-child{flex:1 1 auto}.row>:last-child:not(:first-child){flex:none}.row>.pill{margin-top:2px;white-space:normal;max-width:55%;text-align:center}
+.pill{flex:none;display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--blush);color:var(--rust);white-space:nowrap}
 .pill.g{background:rgba(47,107,69,.12);color:var(--sage)}.pill.n{background:rgba(35,57,91,.1);color:var(--navy)}.pill.t{background:var(--sand);color:var(--soft)}
 .links{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14.5px;text-decoration:none;color:var(--navy)}
@@ -171,6 +171,16 @@ async function load(silent){
   if(j!==LASTJ||!document.querySelector(".wrap")){D=nd;UPD=res.updated||{};LASTJ=j;markSeen();saveCache();if(busy())render.pending=true;else render()}else refreshBand();
   return true}
  catch(e){if(!silent)toast("Offline. Showing what you saw last.");if(D)render();else renderGate("Can't reach the internet right now.");return false}}
+function SAMPLE(){const t=(id,r,title,brand,ask,offer,value)=>({id,rank:r,title,brand,ask,offer,value,detail:"Sample detail text for layout checks.",take:"Sample take that wraps onto two lines on a phone screen.",link:"https://mail.google.com/"});
+ return{meta:{lastRefresh:new Date().toISOString(),followers:46100,checks:"at 7am, 1pm and 7pm"},
+ today:[t("a",1,"Upload your HealthyBaby invoice","momfluence (HealthyBaby)","Upload your invoice now that the campaign is done","$760",760),t("b",2,"Send J.L. Childress the no-text video, then the invoice","momfluence (J.L. Childress)","Send a version with no text on screen, then the invoice","$475",475),t("c",3,"Answer Allara's question","Allara Health","Do you need care with Allara before you start the videos?","$2,500 for 2 Reels",2500),t("d",4,"Decide on MyFitnessPal","MyFitnessPal","Would a flat $60 per Reel work for you?","$60 per Reel",0),t("e",5,"Sign or turn down Aviron","Aviron","Sign the creator contract in DocuSign","Gifted rower + commission",0)],
+ inbox:[{brand:"TYMO Beauty",kind:"reply",date:"2026-12-18",from:"Hazel",ask:"Paid collab for their AirBeam hair tool",take:"Ask for their budget.",offer:"Paid, amount not stated"},{brand:"Bear for Baby",kind:"reply",date:"2026-10-29",from:"Olivia",ask:"Paid post plus product",take:"Counter or pass.",offer:"$100 plus product"}],
+ deals:[{brand:"HealthyBaby Q4",stage:"Invoice due",amount:760,what:"Q4 content",next:"Upload invoice"},{brand:"Allara Health",stage:"Agreed",amount:2500,what:"2 IG Reels, 30 days paid usage each",next:"Answer her Dec 16 question, then concept"},{brand:"Sam's Club Enfamil",stage:"Paid? Check",amount:2750,what:"2025 campaign",next:"Confirm it was paid"}],
+ deadlines:[{date:"2027-01-15",what:"Estimated tax payment",note:"Check with your CPA."}],changes:{asOf:new Date().toISOString(),items:[{text:"TYMO Beauty asked about a paid collab.",kind:"new"}]},
+ verify:{a:{state:"open",note:"No upload confirmation in your email yet."}},rates:{rows:[["Instagram Reel","$2,000","$1,500"]],addons:[["Usage, 30 days","30%"]],note:"Pick one set."},
+ goals:{followers:{target:55000,by:"2027-06-30"},income:{target:4000,label:"brand income a month"}},strategy:{pillars:[{name:"Mom + army wife life",why:"w"}],moves:["Ask a real question"]},
+ ideas:[{id:"i1",pillar:"Mom + army wife life",idea:"Bedtime solo during a deployment",hook:"Army moms, how do you do bedtime alone?",tag:"Ask the community",format:"Talking head"}],
+ pitch:[{brand:"Dove",cat:"Beauty",why:"Paid partner in 2026",pay:"Pitch for cash",next:"Ask about a 2027 repeat"}],checklist:[{id:"ck1",t:"One set of rates everywhere",n:"Media kit vs sheet"}]}}
 async function put(path,data){D[path]=data;Q[path]=data;LASTJ="";saveCache();refreshBand();await flush();
  if(Q[path]){toast("Saved on your phone. It syncs when you're back online.");return true}return true}
 
@@ -241,7 +251,7 @@ function actRow(id,title,link,draftable){const u=safeUrl(link),pend=itemAsks(id)
  <button class="btn" data-snz="${esc(id)}" data-days="1">Snooze to tomorrow</button><button class="btn" data-snz="${esc(id)}" data-days="7">Snooze a week</button></details></div>`}
 
 function askLine(x){const b=x.brand||"",a=x.ask||"";if(!a)return "";
- return `<div class="ask">${b?`<b>${esc(b)}</b> `:""}<span class="w">wants</span> ${esc(a)}${x.offer?` <span class="off">${esc(x.offer)}</span>`:""}</div>`}
+ return `<div class="ask">${b?`<b>${esc(b)}</b> `:""}<span class="w">wants</span> ${esc(a)}${x.offer&&!x.value?` <span class="off">${esc(x.offer)}</span>`:""}</div>`}
 function glanceRow(x,id,tabTo){return `<div class="glance"><div class="row"><b>${esc(x.brand||x.title)}</b>${x.offer?`<span class="pill g">${esc(x.offer)}</span>`:x.value?`<span class="pill g">${money(x.value)}</span>`:""}</div><div class="gask">${esc(x.ask||x.title)}</div></div>`}
 function vTodo(t,first){const on=isDone(t.id),sn=snoozedUntil(t.id);
  return `<div class="card item${on?" done":""}${first?" next":""}"><button class="chkwrap" data-done="${esc(t.id)}" aria-label="${on?"Mark not done":"Mark done"}"><span class="chk${on?" on":""}"></span></button><div class="it">
@@ -509,7 +519,9 @@ function render(){if(!D)return;
  const mp=$("#musePaste");if(mp)mp.onclick=savePaste;
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
-if(PASS){if(D)render();load(true)}else renderGate("");
+const PREVIEW=/[?&]preview\b/.test(location.search);
+if(PREVIEW){PASS="";D=SAMPLE();window.put=put=async(p,d)=>{D[p]=d;render();return true};render();document.title="Katie HQ preview"}
+else if(PASS){if(D)render();load(true)}else renderGate("");
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&PASS)load(true)});
 window.addEventListener("online",()=>{if(PASS)load(true)});
 document.addEventListener("focusout",()=>setTimeout(()=>{if(render.pending&&!busy())render()},300));
