@@ -170,9 +170,13 @@ async function flush(){if(FLUSHING||!PASS)return;FLUSHING=true;try{for(const p o
  saveCache()}finally{FLUSHING=false;refreshBand()}}
 async function load(silent){
  await flush();
- try{const res=await rpc("katie_get",{k:PASS});
+ try{// Fast sync: after a full load, ask only for rows changed since then (full reload every 10 minutes as a safety net).
+  const cur=Object.values(UPD||{}).map(t=>Date.parse(t)||0).reduce((a,b)=>Math.max(a,b),0);
+  const delta=D&&cur&&Date.now()-(load.full||0)<10*6e4;
+  const res=delta?await rpc("katie_get_since",{k:PASS,since:new Date(cur-12e4).toISOString()}):await rpc("katie_get",{k:PASS});
   if(!res.ok){if(res.error==="bad"){PASS="";localStorage.removeItem(LK);localStorage.removeItem(LD);D=null;renderGate("That passcode didn't work.")}else if(res.error==="locked")renderGate("Too many tries. Wait 15 minutes, then try again.");return false}
-  const nd=res.data||{};for(const p in Q)nd[p]=Q[p];const j=JSON.stringify(nd);LASTSYNC=Date.now();
+  if(!delta)load.full=Date.now();
+  const nd=delta?{...D,...(res.data||{})}:(res.data||{});if(delta)res.updated={...UPD,...(res.updated||{})};for(const p in Q)nd[p]=Q[p];const j=JSON.stringify(nd);LASTSYNC=Date.now();
   if(j!==LASTJ||!document.querySelector(".wrap")){D=nd;UPD=res.updated||{};LASTJ=j;markSeen();saveCache();if(busy())render.pending=true;else render()}else refreshBand();
   return true}
  catch(e){if(!silent)toast("Offline. Showing what you saw last.");if(D)render();else renderGate("Can't reach the internet right now.");return false}}
