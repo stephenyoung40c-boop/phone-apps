@@ -93,6 +93,16 @@ nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--rust)
 .empty{text-align:center;padding:26px 10px;color:var(--soft)}
 .empty .sc{font-size:30px;display:block}
 .sr,input.sr{position:absolute!important;left:0;top:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;overflow:hidden;clip:rect(0 0 0 0);opacity:0}
+.next{border:2px solid var(--rust)}
+.lnk{border:0;background:none;padding:0;color:var(--navy);font-weight:600;text-decoration:underline;min-height:0}
+.ans{margin-top:10px;padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.ans.wait{padding:10px 12px}
+.draft{white-space:pre-wrap;margin-top:8px;padding:12px;border-radius:12px;background:var(--card);border:1px dashed var(--taupe);font-size:14.5px;user-select:text;-webkit-user-select:text}
+.vnote{margin-top:8px;font-size:13.5px;color:var(--soft)}.vnote::before{content:"Email check: ";font-weight:600}
+.strip .chg{padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.strip .chg.done::before{content:"✓ ";color:var(--sage);font-weight:700}.strip .chg.new::before{content:"New · ";color:var(--rust);font-weight:600}.strip .chg.money::before{content:"$ ";color:var(--sage);font-weight:700}
+.links .btn{min-height:40px;padding:0 13px;font-size:14px}
+button:disabled{opacity:.5}
 html{overflow-x:hidden}
 </style></head>
 <body>
@@ -130,7 +140,7 @@ async function rpc(fn,body){const r=await fetch(SB+"/rest/v1/rpc/"+fn,{method:"P
 async function load(silent){
  try{const res=await rpc("katie_get",{k:PASS});
   if(!res.ok){if(res.error==="bad"){PASS="";localStorage.removeItem(LK);localStorage.removeItem(LD);D=null;renderGate("That passcode didn't work.")}else if(res.error==="locked")renderGate("Too many tries. Wait 15 minutes, then try again.");return false}
-  D=res.data||{};UPD=res.updated||{};localStorage.setItem(LD,JSON.stringify({data:D,updated:UPD}));render();return true}
+  D=res.data||{};UPD=res.updated||{};markSeen();localStorage.setItem(LD,JSON.stringify({data:D,updated:UPD}));render();return true}
  catch(e){if(!silent)toast("Offline. Showing what you saw last.");if(D)render();else renderGate("Can't reach the internet right now.");return false}}
 async function put(path,data){D[path]=data;localStorage.setItem(LD,JSON.stringify({data:D,updated:UPD}));
  try{const r=await rpc("katie_put",{k:PASS,p:path,d:data});if(!r.ok)toast("Didn't save. Try again.");return r.ok}catch(e){toast("Didn't save. Check your connection and try again.");return false}}
@@ -144,36 +154,98 @@ function renderGate(err){
 }
 
 const doneMap=()=>D.done&&typeof D.done==="object"&&!Array.isArray(D.done)?D.done:{};
-function toggleDone(id){const m={...doneMap()};if(m[id])delete m[id];else m[id]=new Date().toISOString().slice(0,10);put("done",m);render()}
+const vmap=()=>D.verify&&typeof D.verify==="object"?D.verify:{};
+const notes=()=>{const n=D.notes&&typeof D.notes==="object"&&!Array.isArray(D.notes)?D.notes:{};return{snooze:n.snooze||{},asks:Array.isArray(n.asks)?n.asks:[]}};
+const answers=()=>D.answers&&typeof D.answers==="object"?D.answers:{};
+const iso=()=>new Date().toISOString().slice(0,10);
+const checks=()=>(D.meta||{}).checks||"every morning";
+// Done = she ticked it, or her email shows it done. "reopen" means she un-ticked something the email had confirmed.
+function isDone(id){const m=doneMap()[id];if(m==="reopen")return false;return !!m||vmap()[id]?.state==="confirmed"}
+function snoozedUntil(id){const s=notes().snooze[id];return s&&daysFrom(s)>0?s:""}
+function toggleDone(id){const m={...doneMap()};
+ if(isDone(id)){if(vmap()[id]?.state==="confirmed")m[id]="reopen";else delete m[id]}
+ else{m[id]=iso();toast(vmap()[id]?.state==="confirmed"?"Done.":"Done. I'll check your email to confirm.")}
+ put("done",m);render()}
+function saveNotes(n){const cut=new Date(Date.now()-30*864e5).toISOString();n.asks=n.asks.filter(a=>!a.closed||a.at>cut).slice(-80);
+ for(const k in n.snooze)if(daysFrom(n.snooze[k])<=0)delete n.snooze[k];return put("notes",n)}
+function snooze(id,days){const n=notes();const d=new Date();d.setDate(d.getDate()+days);n.snooze={...n.snooze,[id]:d.toISOString().slice(0,10)};
+ saveNotes(n);render();toast(days===1?"Snoozed until tomorrow.":"Snoozed for a week.")}
+function unsnooze(id){const n=notes();const s={...n.snooze};delete s[id];n.snooze=s;saveNotes(n);render()}
+async function ask(kind,item,title,text){const n=notes();const a={id:"a"+Date.now().toString(36),kind,item:item||"",title:title||"",text:text||"",at:new Date().toISOString()};
+ n.asks=[...n.asks,a];const ok=await saveNotes(n);render();if(ok)toast("Sent to Claude.")}
+function closeAsk(id){const n=notes();n.asks=n.asks.map(a=>a.id===id?{...a,closed:true}:a);saveNotes(n);render()}
+const ASKS={draft:"Draft my reply",decide:"Help me decide",note:"Note to Claude"};
+function askView(a){const r=answers()[a.id];
+ if(!r)return `<div class="ans wait"><span class="pill t">Claude has it</span> <span class="muted">${esc(ASKS[a.kind]||"Ask")}${a.text?`: “${esc(a.text)}”`:""}. Answers ${esc(checks())}.</span></div>`;
+ return `<div class="ans"><div class="row"><span class="pill n">Claude answered</span><span class="muted" style="font-size:12px">${esc(ASKS[a.kind]||"")}</span></div>
+ ${r.text?`<div style="margin-top:8px;font-size:14.5px">${esc(r.text)}</div>`:""}
+ ${r.draft?`<div class="draft">${esc(r.draft)}</div><div class="muted" style="font-size:12.5px;margin-top:4px">Copy it, edit it, and send it yourself from your email.</div>`:""}
+ <div class="links">${r.draft?`<button class="btn p" data-copy="${esc(a.id)}">Copy reply</button>`:""}<button class="btn" data-close="${esc(a.id)}">Got it</button></div></div>`}
+function itemAsks(id){return notes().asks.filter(a=>a.item===id&&!a.closed)}
+function ignore(id){const m={...doneMap()};if(m[id])delete m[id];else m[id]="x"+iso();put("done",m);render()}
+function statusPill(id){const v=vmap()[id],m=doneMap()[id];
+ if(typeof m==="string"&&m[0]==="x")return `<span class="pill t">Not for you</span>`;
+ if(!isDone(id))return v&&v.state==="open"&&v.note?`<div class="vnote">${esc(v.note)}</div>`:"";
+ if(v&&v.state==="confirmed")return `<span class="pill g" title="${esc(v.note||"")}">${m&&m!=="reopen"?"Confirmed in email":"Done, seen in email"}</span>`;
+ if(v&&v.at&&String(v.at).slice(0,10)>=m)return `<span class="pill">${v.state==="unclear"?"Can't see this in email":"Not in email yet"}</span>`;
+ return `<span class="pill t">Checking email</span>`}
+const slug=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+let NEW=new Set();
+function markSeen(){try{const ids=[...(D.today||[]).map(t=>t.id),...(D.inbox||[]).map(i=>"in-"+slug(i.brand))];const prev=JSON.parse(localStorage.getItem("kcc_seen")||"null");
+ if(Array.isArray(prev)){const p=new Set(prev);NEW=new Set(ids.filter(x=>!p.has(x)))}localStorage.setItem("kcc_seen",JSON.stringify(ids))}catch(e){}}
 
 function header(){return `<div class="top"><span class="brand">The Katie Young</span><button class="icon-btn" id="gear" aria-label="Settings">${ico("gear")}</button></div>`}
-function nav(){const open=(D.today||[]).filter(t=>!doneMap()[t.id]).length;const tabs=[["today","Today"],["money","Money"],["inbox","Inbox"],["ideas","Ideas"],["grow","Grow"],["pitch","Pitch"]];
+function openToday(){return (D.today||[]).filter(t=>!isDone(t.id)&&!snoozedUntil(t.id))}
+function nav(){const open=openToday().length;const tabs=[["today","Today"],["money","Money"],["inbox","Inbox"],["ideas","Ideas"],["grow","Grow"],["pitch","Pitch"]];
  return `<nav><div class="in">${tabs.map(([id,l])=>`<button data-tab="${id}" class="${tab===id?"on":""}" aria-label="${l}">${ico(id)}${l}${id==="today"&&open?`<span class="badge">${open}</span>`:""}</button>`).join("")}</div></nav>`}
 
-function vTodo(t){const on=!!doneMap()[t.id];const u=safeUrl(t.link);
- return `<div class="card item${on?" done":""}"><button class="chkwrap" data-done="${esc(t.id)}" aria-label="Mark done"><span class="chk${on?" on":""}"></span></button><div class="it">
- <div class="row"><div class="t">${esc(t.title)}</div>${t.value?`<span class="pill g">${money(t.value)}</span>`:""}</div>
- ${on?"":`<div class="d">${esc(t.detail)}</div>${t.take?`<div class="take"><em>My take</em>${esc(t.take)}</div>`:""}${u?`<div class="links"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a></div>`:""}`}
+function actRow(id,title,link,draftable){const u=safeUrl(link),pend=itemAsks(id);const hasDraft=pend.some(a=>a.kind==="draft"),hasDecide=pend.some(a=>a.kind==="decide");
+ return `<div class="links">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}
+ ${draftable&&!hasDraft?`<button class="btn" data-ask="draft" data-item="${esc(id)}" data-title="${esc(title)}">Draft my reply</button>`:""}
+ ${!hasDecide?`<button class="btn" data-ask="decide" data-item="${esc(id)}" data-title="${esc(title)}">Help me decide</button>`:""}
+ <button class="btn" data-snz="${esc(id)}" data-days="1">Tomorrow</button><button class="btn" data-snz="${esc(id)}" data-days="7">Next week</button></div>`}
+
+function vTodo(t,first){const on=isDone(t.id),sn=snoozedUntil(t.id);
+ return `<div class="card item${on?" done":""}${first?" next":""}"><button class="chkwrap" data-done="${esc(t.id)}" aria-label="${on?"Mark not done":"Mark done"}"><span class="chk${on?" on":""}"></span></button><div class="it">
+ ${first?`<div class="sc" style="font-size:22px;line-height:1;margin-bottom:4px">Do this next</div>`:""}
+ <div class="row"><div class="t">${esc(t.title)}${NEW.has(t.id)&&!on?` <span class="pill n">New</span>`:""}</div>${t.value?`<span class="pill g">${money(t.value)}</span>`:""}</div>
+ ${on?`<div style="margin-top:6px">${statusPill(t.id)}</div>`:sn?`<div class="muted" style="margin-top:4px">Snoozed until ${fmtD(sn)} · <button class="lnk" data-unsnz="${esc(t.id)}">Bring back</button></div>`
+ :`<div class="d">${esc(t.detail)}</div>${statusPill(t.id)}${t.take?`<div class="take"><em>My take</em>${esc(t.take)}</div>`:""}
+ ${itemAsks(t.id).map(askView).join("")}${actRow(t.id,t.title,t.link,!/upload|invoice|sign/i.test(t.title))}`}
  </div></div>`}
 
 function totals(){const ds=D.deals||[];const sum=f=>ds.filter(f).reduce((a,d)=>a+(+d.amount||0),0);
  return{invoice:sum(d=>/invoice/i.test(d.stage)),agreed:sum(d=>/^agreed/i.test(d.stage)),talks:ds.filter(d=>/negotiat|offer|unsigned/i.test(d.stage)).length}}
 
-function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99));const open=all.filter(t=>!doneMap()[t.id]),dn=all.filter(t=>doneMap()[t.id]);
- const T=totals(),waiting=T.invoice+T.agreed;
+function weekDone(){const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10),m=doneMap(),v=vmap();const ids=new Set();
+ for(const id in m)if(m[id]!=="reopen"&&m[id][0]!=="x"&&m[id]>=wk)ids.add(id);for(const id in v)if(v[id].state==="confirmed"&&String(v[id].at||"").slice(0,10)>=wk&&m[id]!=="reopen")ids.add(id);return ids.size}
+function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99));
+ const open=all.filter(t=>!isDone(t.id)&&!snoozedUntil(t.id)),snz=all.filter(t=>!isDone(t.id)&&snoozedUntil(t.id)),dn=all.filter(t=>isDone(t.id));
+ const T=totals(),waiting=T.invoice+T.agreed,wd=weekDone();
  const dl=(D.deadlines||[]).map(x=>({...x,n:daysFrom(x.date)})).filter(x=>x.n===null||x.n>=0).sort((a,b)=>a.n-b.n);
  const mine=Array.isArray(D.mytasks)?D.mytasks:[];
+ const ch=D.changes&&Array.isArray(D.changes.items)?D.changes:null;const chFresh=ch&&ch.items.length&&(Date.now()-new Date(ch.asOf||0))<40*36e5;
+ const general=notes().asks.filter(a=>!a.item&&!a.closed).slice(-5).reverse();
  const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Hi":"Good evening";
+ const last=(D.meta||{}).lastRefresh;
  return `<div style="margin:6px 0 16px"><div class="sc" style="font-size:34px;line-height:1">${greet},</div><h1>Katie</h1></div>
- <div class="hero"><div class="big">${money(waiting)}</div><p>${open.length?`waiting on you, plus ${open.length} thing${open.length>1?"s":""} only you can do`:"waiting on you. Nothing else needs you right now."}</p></div>
+ <div class="hero"><div class="big">${money(waiting)}</div><p>${open.length?`waiting on you, plus ${open.length} thing${open.length>1?"s":""} only you can do`:"waiting on you. Nothing else needs you right now."}</p>
+ ${wd?`<p style="margin-top:8px;color:var(--sage);font-weight:600">${wd} knocked out this week</p>`:""}</div>
+ ${chFresh?`<div class="card strip"><h3 style="margin-bottom:6px">Since <span class="sc" style="font-size:24px">yesterday</span></h3>${ch.items.slice(0,6).map(x=>`<div class="chg ${esc(x.kind||"")}">${esc(x.text)}</div>`).join("")}</div>`:""}
  ${dl.length?`<div class="card"><h3 style="margin-bottom:6px">Coming up</h3>${dl.map(x=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><div style="font-weight:600">${esc(x.what)}</div><div class="muted">${esc(x.note||"")}</div></div><div class="${x.n!==null&&x.n<=2?"soon":"muted"}" style="text-align:right;white-space:nowrap">${fmtD(x.date)}<br><span style="font-size:12px">${x.n===0?"today":x.n===1?"tomorrow":x.n+" days"}</span></div></div>`).join("")}</div>`:""}
  <h2>Needs <span class="sc">you</span></h2>
- ${open.length?open.map(vTodo).join(""):`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`}
- ${dn.length?`<details class="card"><summary>Done (${dn.length})</summary>${dn.map(vTodo).join("")}</details>`:""}
+ ${open.length?open.map((t,i)=>vTodo(t,i===0)).join(""):`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`}
+ ${snz.length?`<details class="card"><summary>Snoozed (${snz.length})</summary>${snz.map(t=>vTodo(t)).join("")}</details>`:""}
+ ${dn.length?`<details class="card"><summary>Done (${dn.length})</summary>${dn.map(t=>vTodo(t)).join("")}</details>`:""}
+ <h2>Ask <span class="sc">Claude</span></h2>
+ <div class="card"><div class="muted">Tell me what you did, what you want, or what to look into. I answer ${esc(checks())}, and I'll never email anyone for you.</div>
+ <form class="add" id="askForm"><input type="text" id="askIn" placeholder="e.g. I uploaded the HealthyBaby invoice" maxlength="400"><button class="btn p" type="submit">Send</button></form>
+ ${general.map(askView).join("")}</div>
  <h2>My <span class="sc">list</span></h2>
  <div class="card">${mine.length?mine.map((m,i)=>`<div class="item${m.done?" done":""}" style="padding:4px 0"><button class="chkwrap" data-mine="${i}" aria-label="Mark done"><span class="chk${m.done?" on":""}"></span></button><div class="it" style="padding-top:8px"><div class="t" style="font-weight:500">${esc(m.t)}</div></div></div>`).join(""):`<div class="muted">Anything else on your mind goes here.</div>`}
  <form class="add" id="addMine"><input type="text" id="mineIn" placeholder="Add a to-do" maxlength="140"><button class="btn p" type="submit">Add</button></form>
- ${mine.some(m=>m.done)?`<button class="btn" id="clearMine" style="margin-top:10px">Clear finished</button>`:""}</div>`}
+ ${mine.some(m=>m.done)?`<button class="btn" id="clearMine" style="margin-top:10px">Clear finished</button>`:""}</div>
+ ${last?`<p class="muted" style="text-align:center;font-size:12.5px">Claude last checked your email ${new Date(last).toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"})}.</p>`:""}`}
 
 function vMoney(){const T=totals(),r=D.rates||{};const ds=D.deals||[];
  const tone=s=>/paid$/i.test(s)?"g":/invoice/i.test(s)?"":/agreed/i.test(s)?"n":"t";
@@ -190,12 +262,16 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=D.deals||[];
  ${r.reality?`<p class="muted" style="margin:12px 0 0">${esc(r.reality)}</p>`:""}</div>`:""}
  <div class="card"><h3>Taxes</h3><p class="muted" style="margin:6px 0 0">Set aside 25% of every brand payment. On ${money(T.invoice+T.agreed)} coming in, that's ${money((T.invoice+T.agreed)*.25)}. Check the number with your CPA.</p></div>`}
 
-function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99));const n=x=>all.filter(i=>i.kind===x).length;const list=all.filter(i=>i.kind===inboxF);
+function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99)).map(i=>({...i,id:"in-"+slug(i.brand)}));
+ const live=all.filter(i=>!isDone(i.id)),n=x=>live.filter(i=>i.kind===x).length;const list=live.filter(i=>i.kind===inboxF),handled=all.filter(i=>isDone(i.id));
  return `<h1 style="margin:6px 0 4px">Inbox</h1><div class="muted">Brand emails that want an answer, best first.</div>
  <div class="chips" style="margin-top:12px">${[["reply","Worth a reply"],["gift","Gifted"],["skip","Skip"]].map(([id,l])=>`<button class="chip${inboxF===id?" on":""}" data-if="${id}">${l} · ${n(id)}</button>`).join("")}</div>
- ${list.map(i=>{const ago=-daysFrom(i.date);const u=safeUrl(i.link);return `<div class="card"><div class="row"><h3>${esc(i.brand)}</h3><span class="muted" style="white-space:nowrap">${ago===0?"today":ago===1?"1 day":ago+" days"}</span></div>
+ ${list.map(i=>{const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);return `<div class="card"><div class="row"><h3>${esc(i.brand)}${NEW.has(i.id)?` <span class="pill n" style="font-family:Inter,sans-serif;letter-spacing:0;text-transform:none">New</span>`:""}</h3><span class="muted" style="white-space:nowrap">${ago===0?"today":ago===1?"1 day":ago+" days"}</span></div>
  <div class="muted" style="margin-top:2px">${esc(i.from)} · ${esc(i.offer)}</div><div style="margin-top:8px">${esc(i.ask)}</div>
- <div class="take"><em>My take</em>${esc(i.take)}</div>${u?`<div class="links"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a></div>`:""}</div>`}).join("")||`<div class="empty"><span class="sc">Nothing here</span></div>`}
+ <div class="take"><em>My take</em>${esc(i.take)}</div>${statusPill(i.id)}${pend.map(askView).join("")}
+ <div class="links">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}${i.kind!=="skip"&&!pend.some(a=>a.kind==="draft")?`<button class="btn" data-ask="draft" data-item="${esc(i.id)}" data-title="${esc("Reply to "+i.brand)}">Draft my reply</button>`:""}
+ ${i.kind!=="skip"?`<button class="btn" data-done="${esc(i.id)}">I replied</button>`:""}<button class="btn" data-ign="${esc(i.id)}">${i.kind==="skip"?"Ignore":"Not for me"}</button></div></div>`}).join("")||`<div class="empty"><span class="sc">Nothing here</span></div>`}
+ ${handled.length?`<details class="card"><summary>Handled (${handled.length})</summary>${handled.map(i=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(i.brand)}</b><div style="margin-top:4px">${statusPill(i.id)}</div></div><button class="btn" ${String(doneMap()[i.id]||"")[0]==="x"?"data-ign":"data-done"}="${esc(i.id)}">Undo</button></div>`).join("")}</details>`:""}
  ${typeof D.inboxNote==="string"?`<p class="muted">${esc(D.inboxNote)}</p>`:""}
  <p class="muted">Invoices and Allara, MyFitnessPal, Aviron and HAVN live on Today.</p>`}
 
@@ -332,6 +408,13 @@ function render(){if(!D)return;
  window.scrollTo(0,y);
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;localStorage.setItem(LT,tab);render()});
  document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>toggleDone(b.dataset.done));
+ document.querySelectorAll("[data-ign]").forEach(b=>b.onclick=()=>ignore(b.dataset.ign));
+ document.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>{b.disabled=true;ask(b.dataset.ask,b.dataset.item,b.dataset.title,"")});
+ document.querySelectorAll("[data-snz]").forEach(b=>b.onclick=()=>snooze(b.dataset.snz,+b.dataset.days));
+ document.querySelectorAll("[data-unsnz]").forEach(b=>b.onclick=()=>unsnooze(b.dataset.unsnz));
+ document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeAsk(b.dataset.close));
+ document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const r=answers()[b.dataset.copy]||{};try{await navigator.clipboard.writeText(r.draft||"");toast("Copied. Paste it into your reply.")}catch(e){toast("Press and hold the text to copy it.")}});
+ const af=$("#askForm");if(af)af.onsubmit=e=>{e.preventDefault();const v=$("#askIn").value.trim();if(!v)return;ask("note","","",v)};
  document.querySelectorAll("[data-if]").forEach(b=>b.onclick=()=>{inboxF=b.dataset.if;render()});
  document.querySelectorAll("[data-idf]").forEach(b=>b.onclick=()=>{ideaF=b.dataset.idf;render()});
  document.querySelectorAll("[data-purpose]").forEach(sel=>sel.onchange=()=>{const st={...(D.stats||{})};st.purpose={...(st.purpose||{}),[sel.dataset.purpose]:sel.value};put("stats",st);render()});
