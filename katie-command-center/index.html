@@ -174,7 +174,7 @@ async function load(silent){
   const ts=Object.values(UPD||{}).filter(Boolean),cur=ts.reduce((m,t)=>Date.parse(t)>Date.parse(m||0)?t:m,"");
   const delta=D&&cur&&Date.now()-(load.full||0)<10*6e4;
   const res=delta?await rpc("katie_get_since",{k:PASS,since:cur}):await rpc("katie_get",{k:PASS});
-  if(!res.ok){if(res.error==="bad"){PASS="";localStorage.removeItem(LK);localStorage.removeItem(LD);D=null;renderGate("That passcode didn't work.")}else if(res.error==="locked")renderGate("Too many tries. Wait 15 minutes, then try again.");return false}
+  if(!res.ok){if(res.error==="bad"||res.error==="passcode"){PASS="";localStorage.removeItem(LK);localStorage.removeItem(LD);D=null;renderGate("That passcode didn't work.")}else if(res.error==="locked")renderGate("Too many tries. Wait 15 minutes, then try again.");return false}
   if(!delta)load.full=Date.now();
   const nd=delta?{...D,...(res.data||{})}:(res.data||{});if(delta)res.updated={...UPD,...(res.updated||{})};for(const p in Q)nd[p]=Q[p];const j=JSON.stringify(nd);LASTSYNC=Date.now();
   if(j!==LASTJ||!document.querySelector(".wrap")){D=nd;UPD=res.updated||{};LASTJ=j;markSeen();saveCache();if(busy())render.pending=true;else render()}else refreshBand();
