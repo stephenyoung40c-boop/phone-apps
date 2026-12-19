@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -81,7 +82,7 @@ textarea.in{min-height:90px;padding:10px;font:16px/1.4 var(--sans)}
 .timer div{pointer-events:auto;display:flex;align-items:center;gap:10px;background:#14171c;color:#fff;border-radius:99px;padding:8px 8px 8px 18px;box-shadow:0 6px 20px #0004}
 .timer .big{font-size:28px;min-width:64px}
 .timer button{border:0;border-radius:99px;min-height:40px;padding:0 14px;background:#333;color:#fff;font-weight:600}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .tab{border:0;background:none;min-height:60px;font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .tab svg{width:22px;height:22px}
 .tab.on{color:var(--red)}
@@ -96,6 +97,13 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .hist li{display:block}
 .muted{color:var(--mut)}
 .seg{display:flex;gap:6px}.seg button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}.seg button.on{background:var(--ink);color:var(--bg)}
+.blk{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.blk.on{border:2px solid var(--navy);background:var(--tint)}
+.blk.past{opacity:.6}
+.blk .bh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.blk .bd{font-size:13px;color:var(--mut);white-space:nowrap}
+.src{margin:0;padding-left:18px;font-size:14px}.src li{margin:6px 0}.src a{color:var(--navy)}
+.seg.mode{margin:-4px 0 12px}
 @media(prefers-reduced-motion:no-preference){.set.on .ck{transition:background .15s}}
 </style>
 </head>
@@ -105,6 +113,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 <div class="toast" id="toast" role="status"></div>
 <nav id="nav" aria-label="Sections">
 <button class="tab on" type="button" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h3M18 12h3M6 8v8M18 8v8M9 6v12M15 6v12M9 12h6"/></svg>Today</button>
+<button class="tab" type="button" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
 <button class="tab" type="button" data-v="aft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>AFT</button>
 <button class="tab" type="button" data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Progress</button>
 <button class="tab" type="button" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Settings</button>
@@ -112,8 +121,13 @@ td.r,th.r{text-align:right;white-space:nowrap}
 <script>
 {
 /* ---------- default program (Claude can replace it in the db at plan/current) ---------- */
-const DEF_PLAN={v:2,sessions:[
- {id:"A",short:"Squat",name:"Squat day",kind:"lift",ex:[
+const DEF_PLAN={v:3,sessions:[
+ {id:"A",short:"Squat",name:"Squat day",kind:"lift",field:[
+  {n:[["Ruck Front Squat","Sandbag Front Squat"]],t:"w",sets:4,lo:12,hi:20,inc:5,note:"Hug the ruck, 3 s down. Add weight once every set hits 20."},
+  {n:[["Pull-Up","Inverted Row"]],t:"reps",sets:4,lo:5,hi:12,pair:"B",note:"Inverted row under a table, rail or vehicle."},
+  {n:[["Pike Push-Up","Ruck Push Press"]],t:"reps",sets:3,lo:8,hi:15,pair:"B"},
+  {n:[["Single-Leg Ruck RDL","Ruck Good Morning"]],t:"w",sets:3,lo:8,hi:15,inc:5,note:"RDL reps per leg."},
+  {n:"Dead Hang",t:"time",sets:3,lo:30,hi:60,note:"Grip."}],ex:[
   {main:"squat",n:"Back Squat",pair:"A",alts:["Safety Bar Squat","Hack Squat"]},
   {n:[["Dead Hang","Plate Pinch Hold"],["Fat-Grip Dead Hang","Towel Hang"],["Weighted Dead Hang","Thick-Bar Hold"]],t:"time",sets:3,lo:30,hi:60,pair:"A",rest:150,note:"Grip. Do it in your squat rest."},
   {n:[["Seated Cable Row","Chest-Supported DB Row"],["Chest-Supported T-Bar Row","Seal Row"],["Pendlay Row","Meadows Row"]],t:"w",sets:3,lo:8,hi:12,inc:5,pair:"B",alts:["DB Row","Machine Row"]},
@@ -122,7 +136,12 @@ const DEF_PLAN={v:2,sessions:[
   {n:[["DB Curl","Hammer Curl"],["EZ-Bar Curl","Cross-Body Hammer Curl"],["Barbell Curl","Bayesian Cable Curl"]],t:"w",sets:3,lo:8,hi:12,inc:5,pair:"C"},
   {n:[["Sumo Deadlift (light)","45° Back Extension"],["Sumo Deadlift (light)","Kettlebell Swing"],["Sumo Deadlift (light)","Good Morning"]],t:"w",sets:3,lo:6,hi:10,inc:5,note:"Light: positions and adductors, not a max."},
   {n:[["Leg Press Calf Raise","Single-Leg DB Calf Raise"],["Smith Machine Calf Raise","Donkey Calf Raise"],["Leg Press Calf Raise","Deficit Single-Leg Calf Raise"]],t:"w",sets:3,lo:10,hi:15,inc:5,rest:60,note:"Full stretch at the bottom, 1 s pause."}]},
- {id:"B",short:"Bench",name:"Bench day",kind:"lift",ex:[
+ {id:"B",short:"Bench",name:"Bench day",kind:"lift",field:[
+  {n:[["Deficit Push-Up","Ruck-Weighted Push-Up"]],t:"reps",sets:4,lo:10,hi:25,note:"Hands on two rucks, chest below your hands, 2 s down."},
+  {n:[["Ruck Bulgarian Split Squat","Ruck Reverse Lunge"]],t:"w",sets:3,lo:8,hi:15,inc:5,note:"Reps per leg."},
+  {n:"Cossack Squat",t:"reps",sets:3,lo:6,hi:12,note:"Reps per side."},
+  {n:[["Ruck Bent-Over Row","One-Arm Ruck Row"]],t:"w",sets:3,lo:10,hi:15,inc:5,pair:"B"},
+  {n:[["Prone Y-T-W","Band Pull-Apart"]],t:"reps",sets:2,lo:10,hi:20,pair:"B"}],ex:[
   {main:"bench",n:"Bench Press",alts:["DB Bench Press","Machine Chest Press"]},
   {n:[["Walking Lunge","Reverse Lunge"],["Bulgarian Split Squat","Front-Foot-Elevated Reverse Lunge"],["DB Step-Up","Barbell Reverse Lunge"]],t:"w",sets:3,lo:8,hi:12,inc:5,note:"Reps per leg, weight per hand."},
   {n:[["Cossack Squat","Lateral Lunge"],["Cossack Squat","Cable Hip Adduction"],["Cossack Squat","Skater Squat"]],t:"w",sets:3,lo:6,hi:10,inc:5,note:"Reps per side."},
@@ -130,7 +149,12 @@ const DEF_PLAN={v:2,sessions:[
   {n:[["Preacher Curl","Incline DB Curl"],["Spider Curl","Concentration Curl"],["Zottman Curl","Reverse-Grip EZ Curl"]],t:"w",sets:2,lo:10,hi:15,inc:5,pair:"B"},
   {n:[["Face Pull","Band Pull-Apart"],["Rear Delt Fly","DB Y-Raise"],["Cable Rear Delt Fly","Prone W-Raise"]],t:"w",sets:2,lo:12,hi:20,inc:5,pair:"C"},
   {n:[["Barbell Wrist Curl","Reverse Wrist Curl"],["Wrist Roller","Behind-the-Back Wrist Curl"],["Plate Wrist Flexion","Wrist Roller"]],t:"w",sets:2,lo:12,hi:20,inc:5,pair:"C",note:"Grip."}]},
- {id:"C",short:"Dead",name:"Deadlift day",kind:"lift",ex:[
+ {id:"C",short:"Dead",name:"Deadlift day",kind:"lift",field:[
+  {n:[["Nordic Ham Curl","Single-Leg Ruck Hip Thrust"]],t:"reps",sets:3,lo:4,hi:10,note:"Feet under a bumper or a partner. Hip thrust reps per leg."},
+  {n:[["Ruck Step-Up","Ruck Lateral Step-Up"]],t:"w",sets:3,lo:8,hi:15,inc:5,note:"Knee-high box or tailgate. Reps per leg."},
+  {n:[["Bench Dip","Ring Dip"]],t:"reps",sets:3,lo:8,hi:20,pair:"B"},
+  {n:[["Chin-Up","Towel Pull-Up"]],t:"reps",sets:3,lo:5,hi:12,pair:"B"},
+  {n:[["Ruck Suitcase Carry","Water-Can Farmer's Carry"]],t:"w",sets:3,lo:40,hi:40,rl:"m",inc:5,note:"Weight per hand. SDC carry prep."}],ex:[
   {main:"deadlift",n:"Deadlift",pair:"A",peakN:"Trap Bar Deadlift",alts:["Trap Bar Deadlift"]},
   {n:[["Dip","Ring Dip"],["Weighted Dip","Ring Dip"],["Weighted Dip","Straight-Bar Dip"]],t:"w",sets:3,lo:6,hi:12,inc:5,pair:"A",rest:150,note:"Added weight; 0 is fine.",alts:["Close-Grip Bench"]},
   {n:["Front Squat","Front Squat",["Zercher Squat","Front Squat"]],t:"w",sets:3,lo:5,hi:8,inc:5,pair:"B",alts:["Goblet Squat","Leg Press"]},
@@ -139,13 +163,33 @@ const DEF_PLAN={v:2,sessions:[
   {n:[["Cable Chest Fly","DB Fly"],["Pec Deck","Low-to-High Cable Fly"],["Incline DB Fly","Cable Crossover"]],t:"w",sets:3,lo:10,hi:15,inc:5,pair:"C"},
   {n:[["Lying Leg Curl","Seated Leg Curl"],["Single-Leg Lying Leg Curl","Barbell Hip Thrust"],["Nordic Ham Curl","Single-Leg Hip Thrust"]],t:"w",sets:2,lo:8,hi:12,inc:5,pair:"D"},
   {n:[["Standing Calf Raise","Seated Calf Raise"],["Single-Leg Calf Raise","Seated Calf Raise"],["Standing Calf Raise","Tibialis Raise"]],t:"w",sets:2,lo:10,hi:15,inc:5,pair:"D"}]},
- {id:"R",short:"Easy",name:"Easy run + core",kind:"run",run:"easy",ex:[
+ {id:"R",short:"Easy",name:"Easy run + core",kind:"run",run:"easy",field:[
+  {n:[["Dead Bug","V-Up"]],t:"reps",sets:3,lo:10,hi:20},
+  {n:[["Side Plank","Copenhagen Plank"]],t:"time",sets:3,lo:20,hi:45,note:"Seconds per side. Copenhagen on a ruck or bench."}],ex:[
   {n:[["Hanging Leg Raise","Ab Wheel Rollout"],["Toes-to-Bar","Weighted Dead Bug"],["Weighted Hanging Leg Raise","Stir-the-Pot"]],t:"reps",sets:3,lo:8,hi:15},
   {n:[["Copenhagen Plank","Side Plank"],["Copenhagen Plank","Weighted Side Plank"],["Long-Lever Copenhagen","Side Plank Reach-Through"]],t:"time",sets:3,lo:20,hi:45,note:"Seconds per side."}]},
- {id:"I",short:"Speed",name:"Intervals + SDC",kind:"run",run:"int",ex:[
+ {id:"I",short:"Speed",name:"Intervals + SDC",kind:"run",run:"int",field:[
+  {n:"Hand-Release Push-Up",t:"max",sets:2,aft:"hrp",pre:true,note:"Before the run, like the AFT. Set 1: 2 min max at standard. Set 2: 60 s."},
+  {n:"Plank",t:"hold",sets:1,aft:"plk",note:"After the run, like the AFT. One max hold."},
+  {n:[["Bird Dog","Side Plank Reach-Through"]],t:"reps",sets:3,lo:8,hi:12,note:"Reps per side."}],ex:[
   {n:"Hand-Release Push-Up",t:"max",sets:2,aft:"hrp",pre:true,note:"Before the run, like the AFT. Set 1: 2 min max at standard. Set 2: 60 s."},
   {n:"Plank",t:"hold",sets:1,aft:"plk",note:"After the run, like the AFT. One max hold."},
   {n:[["Pallof Press","Cable Woodchopper"],["Landmine Rotation","Half-Kneeling Pallof Press"],["Cable Woodchopper","Pallof Press Walkout"]],t:"reps",sets:3,lo:10,hi:15,note:"Reps per side."}]}
+],
+/* deployment macrocycle: calendar blocks. w = wave week 1-4: [sets, reps, % of est. max, label]. AFT peak (28 days before the test date) overrides. */
+macro:[
+ {id:"home",from:"2026-11-01",to:"2027-01-24",name:"Home block",focus:"Strength base before the move.",run:"aft",w:{1:[3,8,.72,"Volume"],2:[4,5,.80,"Strength"],3:[5,3,.87,"Heavy"],4:[3,5,.60,"Deload"]}},
+ {id:"move",from:"2027-01-25",to:"2027-02-14",name:"Move and travel",focus:"Move-out, flight and arrival. Two heavy sets hold your strength; a short hard run holds your engine. Field days are fine.",run:"hold",mini:true,w:{1:[2,5,.80,"Hold"],2:[2,5,.80,"Hold"],3:[2,5,.80,"Hold"],4:[2,5,.80,"Hold"]}},
+ {id:"reentry",from:"2027-02-15",to:"2027-03-14",name:"Re-entry",focus:"Rebuild work capacity and tendons after the trip. Higher reps, more left in the tank, running base.",run:"base",rir:"2–3",w:{1:[3,10,.65,"Volume"],2:[4,8,.70,"Volume"],3:[4,6,.75,"Build"],4:[3,5,.60,"Deload"]}},
+ {id:"str1",from:"2027-03-15",to:"2027-04-11",name:"Strength 1",focus:"Back to heavy fives and triples. AFT running work returns.",run:"aft",w:{1:[4,6,.75,"Volume"],2:[5,5,.80,"Strength"],3:[5,3,.85,"Heavy"],4:[3,5,.60,"Deload"]}},
+ {id:"str2",from:"2027-04-12",to:"2027-05-09",name:"Strength 2",focus:"Heaviest block before the AFT. Doubles at 90%.",run:"aft",w:{1:[4,5,.80,"Strength"],2:[5,3,.85,"Heavy"],3:[4,2,.90,"Heavy"],4:[3,3,.65,"Deload"]}},
+ {id:"aftbuild",from:"2027-05-10",to:"2027-06-06",name:"AFT build",focus:"Turns into the 4-week AFT peak automatically once your test date is 4 weeks out.",run:"aft",w:{1:[4,4,.82,"Strength"],2:[4,3,.87,"Heavy"],3:[3,3,.90,"Heavy"],4:[3,3,.65,"Deload"]}},
+ {id:"reset",from:"2027-06-07",to:"2027-07-04",name:"Reset",focus:"After the test: lighter, higher-rep work to recover and add muscle.",run:"base",rir:"2–3",w:{1:[3,12,.62,"Volume"],2:[3,10,.67,"Volume"],3:[4,8,.72,"Build"],4:[3,5,.60,"Deload"]}},
+ {id:"build",from:"2027-07-05",to:"2027-08-01",name:"Build",focus:"Volume into strength.",run:"aft",w:{1:[4,8,.70,"Volume"],2:[4,6,.77,"Build"],3:[5,5,.80,"Strength"],4:[3,5,.60,"Deload"]}},
+ {id:"str3",from:"2027-08-02",to:"2027-08-29",name:"Strength 3",focus:"Heavy block. Good window for a second AFT if the unit runs one.",run:"aft",w:{1:[4,5,.80,"Strength"],2:[5,3,.85,"Heavy"],3:[4,2,.90,"Heavy"],4:[3,3,.65,"Deload"]}},
+ {id:"volume",from:"2027-08-30",to:"2027-09-26",name:"Volume",focus:"Higher reps to keep adding muscle; running base.",run:"base",rir:"2–3",w:{1:[4,10,.67,"Volume"],2:[4,8,.72,"Volume"],3:[4,6,.77,"Build"],4:[3,5,.60,"Deload"]}},
+ {id:"str4",from:"2027-09-27",to:"2027-10-24",name:"Strength 4",focus:"Last heavy block. Aim for new estimated maxes.",run:"aft",w:{1:[4,5,.80,"Strength"],2:[5,3,.86,"Heavy"],3:[4,2,.91,"Heavy"],4:[3,3,.65,"Deload"]}},
+ {id:"hold",from:"2027-10-25",to:"2027-11-30",name:"Hold and redeploy",focus:"Pack-out and travel. Keep the weight heavy and the sets few; strength holds for months this way.",run:"hold",w:{1:[3,5,.80,"Hold"],2:[3,3,.85,"Hold"],3:[3,5,.80,"Hold"],4:[2,5,.65,"Deload"]}}
 ]};
 const MAIN={1:{sets:3,reps:8,pct:.72,tag:"Volume"},2:{sets:4,reps:5,pct:.80,tag:"Strength"},3:{sets:5,reps:3,pct:.87,tag:"Heavy"},4:{sets:3,reps:5,pct:.60,tag:"Deload"}};
 const PEAK={4:{sets:4,reps:5,pct:.80,tag:"AFT peak"},3:{sets:4,reps:3,pct:.85,tag:"AFT peak"},2:{sets:3,reps:3,pct:.90,tag:"Mock AFT"},1:{sets:3,reps:3,pct:.70,tag:"AFT taper"}};
@@ -156,7 +200,12 @@ const LS="polandlift_v1";
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const DEP={start:"2027-02-03",end:"2027-11-30"},PL_TZ="Europe/Warsaw";
+const ymd=tz=>{const d=new Date();if(tz){try{return new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(d)}catch(e){}}return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function tzName(){const p=(typeof L!=="undefined"&&L&&L.state&&L.state.tz)||"auto";if(p==="phone")return null;if(p==="pl")return PL_TZ;const d=ymd(PL_TZ);return d>=DEP.start&&d<=DEP.end?PL_TZ:null}
+const today=()=>ymd(tzName());
+const clock=()=>{const tz=tzName();return tz?new Intl.DateTimeFormat("en-US",{timeZone:tz,hour:"numeric",minute:"2-digit"}).format(new Date()):""};
+const fmtD=d=>new Date(d+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
 const days=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
 const epley=(w,r)=>(!w||!r)?0:(r==1?w:w*(1+r/30));
 const mmss=s=>s==null||isNaN(s)?"":Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
@@ -171,8 +220,10 @@ const S=()=>L.state;
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(L))}catch(e){}};
 const SB="https://mazzewarqaggymzjbnll.supabase.co",SBK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1henpld2FycWFnZ3ltempibmxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2MjQ2MjgsImV4cCI6MjA5OTIwMDYyOH0.azsdRl514nmyO5z7i1H7gJ1fvn8rFSVuI7URjn11SJE";
 let KEY="";try{KEY=localStorage.getItem("polandlift_k")||"";const m=location.hash.match(/k=([A-Za-z0-9]+)/);if(m){KEY=m[1];localStorage.setItem("polandlift_k",KEY);history.replaceState(null,"",location.pathname)}}catch(e){}
-const rpc=(fn,body)=>fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error("http "+r.status);return r.json()});
-let DB=null,badKey=false,syncMsg=KEY?"Saved on this phone":"Not synced. Enter your sync key in Settings.";
+const rpc=(fn,body)=>{const ac=typeof AbortController!=="undefined"?new AbortController():null,to=setTimeout(()=>ac&&ac.abort(),10000);
+ return fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",signal:ac?ac.signal:undefined,headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>{clearTimeout(to);if(!r.ok)throw new Error("http "+r.status);return r.json()},e=>{clearTimeout(to);throw e})};
+const waitMsg=()=>{const n=L.pending.length;return n?`Saved on this phone. ${n} change${n>1?"s":""} will sync when you have signal.`:"Saved on this phone."};
+let DB=null,badKey=false,syncMsg=KEY?waitMsg():"Not synced. Enter your sync key in Settings.";
 function put(path,data){
  const[c,id]=path.split("/");
  if(c==="state")L.state=data;else if(c==="log")L.logs[id]=data;else if(c==="aft")L.aft[id]=data;else if(path==="notes/stephen")L.note=data.text;
@@ -180,9 +231,9 @@ function put(path,data){
 }
 let flushing=false;
 async function flush(){
- if(!DB||flushing)return;flushing=true;
+ if(!DB||flushing){if(!DB&&KEY&&!badKey){syncMsg=waitMsg();const el=$("#sync");if(el)el.textContent=syncMsg}return}flushing=true;
  try{while(L.pending.length){const p=L.pending[0];await rpc("lift_put",{k:KEY,p:p.path,d:p.data});L.pending.shift();saveLocal()}syncMsg="Synced"}
- catch(e){syncMsg="Saved on this phone. Will sync when online."}
+ catch(e){DB=null;syncMsg=waitMsg()}
  flushing=false;const el=$("#sync");if(el)el.textContent=syncMsg;
 }
 async function connect(){
@@ -200,13 +251,24 @@ async function connect(){
   for(const id in L.logs)if(!all["log/"+id]&&!has("log/"+id))L.pending.push({path:"log/"+id,data:L.logs[id]});
   for(const id in L.aft)if(!all["aft/"+id]&&!has("aft/"+id))L.pending.push({path:"aft/"+id,data:L.aft[id]});
   syncMsg="Synced";saveLocal();
- }catch(e){DB=null;if(String(e.message).includes("http 4")){badKey=true;syncMsg="Sync key not recognized. Check it in Settings."}else syncMsg="Saved on this phone. Will sync when online."}
- render();flush();
+ }catch(e){DB=null;if(String(e.message).includes("http 4")){badKey=true;syncMsg="Sync key not recognized. Check it in Settings."}else syncMsg=waitMsg()}
+ if(view!=="session")render();else{const el=$("#sync");if(el)el.textContent=syncMsg}flush();
 }
 window.addEventListener("online",()=>{if(DB)flush();else connect()});
+setInterval(()=>{if(L.pending.length&&navigator.onLine!==false){if(DB)flush();else if(KEY&&!badKey)connect()}},60000);
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(DB)flush();if(view!=="session")connect()}});
 function validPlan(p){return p&&Array.isArray(p.sessions)&&p.sessions.length&&p.sessions.every(s=>s&&s.id&&Array.isArray(s.ex))}
 const plan=()=>L.plan||DEF_PLAN;
+const macro=()=>(plan().macro&&plan().macro.length?plan().macro:DEF_PLAN.macro);
+const blockAt=d=>macro().find(m=>d>=m.from&&d<=m.to)||null;
+const fieldOf=sd=>sd.field||((DEF_PLAN.sessions.find(x=>x.id===sd.id)||{}).field)||null;
+/* each calendar block starts its own 4-week wave at week 1 */
+function syncBlock(){
+ const s=S(),m=blockAt(today());if(!m)return;
+ if(!s.blk){s.blk={id:m.id,start:s.week-(wibOf(s.week)-1)};commit();return}
+ if(s.blk.id!==m.id){s.blk={id:m.id,start:s.week};commit()}
+}
 function commit(){S().updatedAt=Date.now();put("state/main",S())}
 
 /* ---------- units ---------- */
@@ -219,24 +281,28 @@ const roundLoad=lb=>kg()?Math.round(lb/2.20462/2.5)*2.5*2.20462:Math.round(lb/5)
 /* ---------- program logic ---------- */
 const blockOf=w=>Math.ceil(w/4), wibOf=w=>(w-1)%4+1;
 function phase(){
- const s=S(),start=s.weekStart||today();
- if(s.aftDate){const d=days(start,s.aftDate);if(d>=0&&d<28){const out=Math.floor(d/7)+1;return{peak:true,out,scheme:PEAK[out]}}}
- const w=wibOf(s.week);return{peak:false,wib:w,scheme:MAIN[w]};
+ const s=S(),start=s.weekStart||today(),m=blockAt(today());
+ if(s.aftDate){const d=days(start,s.aftDate);if(d>=0&&d<28){const out=Math.floor(d/7)+1;return{peak:true,out,scheme:PEAK[out],blk:m,run:"aft"}}}
+ if(m&&m.w){const st=s.blk&&s.blk.id===m.id?s.blk.start:s.week-(wibOf(s.week)-1),w=((s.week-st)%4+4)%4+1,a=m.w[w]||m.w[1];
+  return{peak:false,wib:w,blk:m,run:m.run||"aft",mini:!!m.mini,rir:m.rir||"1–2",scheme:{sets:a[0],reps:a[1],pct:a[2],tag:a[3]||""}}}
+ const w=wibOf(s.week);return{peak:false,wib:w,scheme:MAIN[w],blk:null,run:"aft",rir:"1–2"};
 }
+const isDeload=ph=>!ph.peak&&/deload/i.test(ph.scheme.tag||"");
 const vName=(n,b,w)=>{if(!Array.isArray(n))return n;const v=n[(b-1)%n.length];return Array.isArray(v)?v[((w||1)-1)%v.length]:v};
-function buildSession(sd){
- const s=S(),b=blockOf(s.week),ph=phase(),deload=!ph.peak&&ph.wib===4,taper=ph.peak&&ph.out===1;
- const items=sd.ex.map((e,i)=>{
+function buildSession(sd,mode){
+ const s=S(),b=blockOf(s.week),ph=phase(),deload=isDeload(ph),taper=ph.peak&&ph.out===1;
+ const fl=mode==="field"&&fieldOf(sd);
+ const items=(fl||sd.ex).map((e,i)=>{
   if(e.main){
    const sc=ph.scheme,e1=s.e1[e.main],w=e1?roundLoad(e1*sc.pct):null;
    const name=ph.peak&&e.peakN?e.peakN:e.n;
    const sets=Array.from({length:sc.sets},()=>({w,r:sc.reps}));
    const amrap=!deload&&!taper&&!(ph.peak&&ph.out===2);
    return{i,main:e.main,n:name,t:"w",sets,amrap,pair:e.pair,alts:e.alts||[],rest:180,
-    sub:`${sc.sets} × ${sc.reps} at ${Math.round(sc.pct*100)}%${amrap?" · last set: reps in the tank 1–2":""}${ph.peak&&ph.out===2&&e.main==="deadlift"?" · mock AFT: build to a heavy 3":""}`};
+    sub:`${sc.sets} × ${sc.reps} at ${Math.round(sc.pct*100)}%${amrap?" · last set: reps in the tank "+(ph.rir||"1–2"):""}${ph.peak&&ph.out===2&&e.main==="deadlift"?" · mock AFT: build to a heavy 3":""}`};
   }
   const name=vName(e.n,b,s.week),h=s.acc[name]||null;
-  let n=e.sets||3;if(deload||taper)n=Math.max(1,n-1);
+  let n=e.sets||3;if(deload||taper||ph.mini)n=Math.max(1,n-1);
   let w=null,r=e.lo||null;
   if(e.t==="w"){if(h){const all=h.reps.length&&h.reps.every(x=>x>=e.hi);w=all&&!deload?h.w+(e.inc||5):h.w;r=all?e.lo:Math.min(e.hi,Math.min(...h.reps)+1)}}
   else if(e.t==="reps"||e.t==="time"){if(h){const all=h.reps.every(x=>x>=e.hi);r=all?e.hi:Math.min(e.hi,Math.min(...h.reps)+(e.t==="time"?5:1))}}
@@ -248,12 +314,17 @@ function buildSession(sd){
   return{i,n:name,t:e.t,aft:e.aft,pair:e.pair,pre:!!e.pre,rl,alts:pool,rest:e.rest||(e.t==="w"?90:60),
    sets:Array.from({length:n},()=>({w:e.t==="w"?w:null,r})),sub:`${n} × ${range}${e.note?" · "+e.note:""}`};
  });
- return{sd,items,run:sd.kind==="run"?runPlan(sd.run,ph,b):null,ph};
+ const run=sd.kind==="run"?runPlan(sd.run,ph,b):null;
+ if(run&&fl&&sd.run==="int"&&/SDC/.test(run.text))run.text+=". No sled: drag a ruck or sandbag on a strap and carry two full water cans.";
+ return{sd,items,run,ph,mode:fl?"field":"gym"};
 }
 function pace400(){const g=S().goals.tmr;return g?mmss(g/8.0467):null}
 function runPlan(type,ph,b){
  const p=pace400(),at=p?` (${p} per 400 m)`:" (set a 2-mile goal in AFT)";
- if(type==="easy"){const min=ph.peak?(ph.out===1?20:30):ph.wib===4?25:Math.min(50,30+5*((b-1)%5));return{text:`${min} min easy, conversational pace`,min,fields:["min","mi","hr"]}}
+ const rt=ph.peak?"aft":ph.run||"aft";
+ if(type==="easy"){const min=ph.peak?(ph.out===1?20:30):rt==="hold"?20:ph.wib===4?25:rt==="base"?[0,30,35,40][ph.wib]:[0,35,40,45][ph.wib];return{text:`${min} min easy, conversational pace`,min,fields:["min","mi","hr"]}}
+ if(rt==="hold")return{text:"10 min easy, then 6 × 1 min hard / 1 min easy. Short, but it keeps your engine.",fields:["min"]};
+ if(rt==="base")return[null,{text:"25 min easy + 6 × 20 s strides",fields:["min"]},{text:"Tempo: 3 × 8 min comfortably hard, 2 min jog. Then 1 round of SDC, timed.",fields:["min","sdc"]},{text:"Tempo: 2 × 12 min comfortably hard, 3 min jog. Then 2 rounds of SDC, timed.",fields:["min","sdc"]},{text:"20 min easy + 6 × 20 s strides",fields:["min"]}][ph.wib];
  if(ph.peak){return[null,{text:"15 min easy + 6 × 20 s strides. Test soon: sleep, food, water.",fields:["min"]},{text:"Mock AFT: 2-mile time trial",fields:["tt"]},{text:"SDC × 3 timed (rest 3 min) + 4 × 400 m at goal pace"+at,fields:["sdc"]},{text:"5 × 800 m at goal pace"+at+", 2 min walk",fields:["min","sdc"]}][ph.out];}
  return[null,{text:"6 × 400 m a bit faster than goal pace"+at+", 90 s walk. Then 2 rounds of SDC, timed.",fields:["min","sdc"]},{text:"4 × 800 m at goal pace"+at+", 2 min walk. Then 2 rounds of SDC, timed.",fields:["min","sdc"]},{text:"2-mile time trial (AFT check)",fields:["tt"]},{text:"20 min easy + 6 × 20 s strides",fields:["min"]}][ph.wib];
 }
@@ -283,44 +354,48 @@ const saveDraft=()=>{try{localStorage.setItem(LS+"_draft",JSON.stringify(draft))
 function render(){
  const a=$("#app");
  if(draft&&view==="today")view="session";
- a.innerHTML=view==="session"?vSession():view==="aft"?vAFT():view==="log"?vLog():view==="set"?vSet():vToday();
+ syncBlock();
+ a.innerHTML=view==="session"?vSession():view==="plan"?vPlan():view==="aft"?vAFT():view==="log"?vLog():view==="set"?vSet():vToday();
  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===(view==="session"?"today":view)));
  bind();
 }
 function head(){
  const s=S(),ph=phase(),b=blockOf(s.week);
  const tag=ph.peak?ph.scheme.tag+` · ${ph.out} wk out`:ph.scheme.tag;
- const dl=s.aftDate?days(today(),s.aftDate):null;
- return`<div class="top"><div><h1>Week ${s.week}</h1><div class="sub">Block ${b} · ${esc(tag)}</div></div>${dl!=null&&dl>=0?`<span class="pill${dl<=28?" red":""}">AFT in ${dl} d</span>`:""}</div>`;
+ const dl=s.aftDate?days(today(),s.aftDate):null,ck=clock();
+ return`<div class="top"><div><h1>Week ${s.week}</h1><div class="sub">${ph.peak?"":ph.blk?esc(ph.blk.name)+" · ":"Block "+b+" · "}${esc(tag)}${ck?` · Poland ${esc(ck)}`:""}</div></div>${dl!=null&&dl>=0?`<span class="pill${dl<=28?" red":""}">AFT in ${dl} d</span>`:""}</div>`;
 }
 function syncCard(){
  return`<div class="card"><h2>Sync</h2><label class="l" for="skey">Sync key</label><input class="in" id="skey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(KEY)}"><button class="btn${KEY&&DB?" ghost":""}" type="button" id="saveKey">${KEY&&DB?"Synced · update key":"Save and sync"}</button></div>`;
 }
 function vToday(){
- const s=S(),nx=nextUp(),bs=buildSession(nx);
+ const s=S(),nx=nextUp(),bs=buildSession(nx),ph0=bs.ph;
  const needMax=["squat","bench","deadlift"].some(k=>!s.e1[k]);
  let hero=`<div class="card hero"><div class="sub">Next up</div><h2>${esc(nx.name)}</h2>`;
  const m=bs.items.find(x=>x.main);
  if(m&&m.sets[0].w){const dw=toD(m.sets[0].w),b=barSVG(dw);
   hero+=`<div class="target"><span class="big">${dw}</span><span class="muted">${U()} · ${esc(m.n)} · ${m.sets.length} × ${m.sets[0].r}</span></div><div class="bar">${b.svg}</div><div class="plates">${esc(b.label)}</div>`}
  else if(bs.run)hero+=`<div class="target"><span class="big" style="font-size:30px">${esc(bs.run.text)}</span></div>`;
- hero+=`<ul class="prev">${bs.items.filter(x=>!x.main).map(x=>`<li><span>${esc(x.n)}</span><span>${esc(x.sub.split(" · ")[0])}</span></li>`).join("")}</ul><button class="btn" type="button" data-start="${esc(nx.id)}">Start</button></div>`;
+ hero+=`<ul class="prev">${bs.items.filter(x=>!x.main).map(x=>`<li><span>${esc(x.n)}</span><span>${esc(x.sub.split(" · ")[0])}</span></li>`).join("")}</ul><button class="btn" type="button" data-start="${esc(nx.id)}">Start</button>${fieldOf(nx)&&nx.kind==="lift"?`<button class="btn ghost" type="button" data-start="${esc(nx.id)}" data-mode="field">Field version (no gym)</button>`:""}${ph0.blk&&ph0.blk.mini?`<p class="sub" style="margin-top:10px">${esc(ph0.blk.focus)}</p>`:""}</div>`;
  const chips=plan().sessions.map(x=>`<button class="chip${s.done[x.id]?" done":""}${x.id===nx.id?" next":""}" type="button" data-start="${esc(x.id)}" aria-label="${esc(x.name)}${s.done[x.id]?", done":""}"><b>${esc(x.short||x.id)}</b>${s.done[x.id]?"✓ Done":x.id===nx.id?"Next":"&nbsp;"}</button>`).join("");
  const nDone=Object.keys(s.done).length,stale=s.weekStart&&days(s.weekStart,today())>=8&&nDone;
  const setup=needMax?`<div class="card"><h2>Set your starting maxes</h2><p class="sub">A recent heavy set is enough. The app sets every target from these and keeps updating them as you log.</p>${["squat","bench","deadlift"].map(k=>`<div class="set" style="grid-template-columns:76px minmax(0,1fr) minmax(0,1fr)"><b>${LIFTS[k]}</b><div class="fld"><input inputmode="decimal" id="mx-${k}-w" placeholder="${toD(s.e1[k])||""}" aria-label="${LIFTS[k]} weight"><i>${U()}</i></div><div class="fld"><input inputmode="numeric" id="mx-${k}-r" placeholder="reps" aria-label="${LIFTS[k]} reps"><i>reps</i></div></div>`).join("")}<button class="btn ghost" type="button" id="saveMax">Save maxes</button><p class="sub" style="margin-top:10px">Or import your old planner's export in Settings.</p></div>`:"";
  return head()+(!KEY||badKey?syncCard():"")+setup+hero+
   `<div class="card"><div class="sub" style="margin-bottom:8px">This week · ${nDone} of ${plan().sessions.length} done · tap any to do it instead</div><div class="week">${chips}</div>${stale?`<button class="btn ghost" type="button" id="nextWeek">Move on to week ${s.week+1}</button>`:""}</div><div class="sync" id="sync">${esc(syncMsg)}</div>`;
 }
-function startSession(id){
+function startSession(id,mode){
  const sd=plan().sessions.find(x=>x.id===id);if(!sd)return;
- const bs=buildSession(sd);
- draft={sid:id,date:today(),items:bs.items.map(x=>({...x,sets:x.sets.map(t=>({w:t.w,r:t.r,on:false}))})),run:bs.run,runLog:{},note:""};
+ const bs=buildSession(sd,mode),keep=draft&&draft.sid===id?draft:null;
+ draft={sid:id,mode:bs.mode,date:keep?keep.date:today(),runLog:keep?keep.runLog:{},note:keep?keep.note:"",items:bs.items.map(x=>({...x,sets:x.sets.map(t=>({w:t.w,r:t.r,on:false}))})),run:bs.run};
  saveDraft();view="session";render();window.scrollTo(0,0);
 }
 function fld(id,val,unit,mode){return`<div class="fld"><input inputmode="${mode}" id="${id}" value="${esc(val??"")}" aria-label="${esc(unit)}"><i>${esc(unit)}</i></div>`}
 function vSession(){
  const d=draft,sd=plan().sessions.find(x=>x.id===d.sid)||{name:"Session"};
  let h=`<div class="top"><div><h1>${esc(sd.name)}</h1><div class="sub">Tap ✓ after each set. Edit a number first if it changed.</div></div><button class="pill" type="button" id="cancel">Cancel</button></div>`;
+ const started=d.items.some(x=>x.sets.some(t=>t.on));
+ if(fieldOf(sd)&&!started)h+=`<div class="seg mode" role="group" aria-label="Where"><button type="button" data-mode-sw="gym" class="${d.mode!=="field"?"on":""}">Gym</button><button type="button" data-mode-sw="field" class="${d.mode==="field"?"on":""}">Field (no gym)</button></div>`;
+ if(d.mode==="field")h+=`<div class="note" style="margin-bottom:12px">Field kit: a ruck or sandbag and something to hang from. Pick a ruck weight that leaves 1–2 reps in the tank at the top of the range.</div>`;
 const card=(x,ei)=>{
   const opts=[x.n,...x.alts.filter(a=>a!==x.n)];
   h+=`<div class="card ex"><div class="exh"><div><div class="exn">${x.pair?`<span class="tag">${esc(x.pair)}</span>`:""}${esc(x.n)}</div><div class="exs">${esc(x.sub)}</div></div>${opts.length>1?`<select class="swap" data-swap="${ei}" aria-label="Swap exercise">${opts.map(o=>`<option${o===x.n?" selected":""}>${esc(o)}</option>`).join("")}</select>`:""}</div>`;
@@ -336,6 +411,37 @@ const card=(x,ei)=>{
  d.items.forEach((x,ei)=>{if(!x.pre)card(x,ei)});
  h+=`<div class="card"><label class="l" for="snote">Note for Claude (optional)</label><textarea class="in" id="snote" placeholder="Knee felt off on lunges, gym had no trap bar…">${esc(d.note)}</textarea></div><button class="btn" type="button" id="finish">Finish and save</button>`;
  return h;
+}
+const addD=(d,n)=>{const x=new Date(d+"T12:00");x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const SRC=[
+ ["Periodized lifting builds more max strength than the same work done flat.","Williams et al., Sports Medicine 2017","https://pubmed.ncbi.nlm.nih.gov/28497285/"],
+ ["Last sets stop 1–3 reps short of failure: hard enough to work, with less fatigue.","Helms et al., Strength and Conditioning Journal 2016","https://ro.ecu.edu.au/ecuworkspost2013/2114"],
+ ["More weekly hard sets per muscle (about 10 or more) build more muscle.","Schoenfeld et al., Journal of Sports Sciences 2017","https://pubmed.ncbi.nlm.nih.gov/27433992/"],
+ ["Running alongside lifting doesn't cut strength or size. Power suffers when they're within about 20 minutes, not when 3+ hours apart.","Schumann et al., Sports Medicine 2022","https://pmc.ncbi.nlm.nih.gov/articles/PMC8891239/"],
+ ["Mostly easy running plus one hard day beats piling up medium-hard runs.","Stöggl and Sperlich, Frontiers in Physiology 2014","https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2014.00033/full"],
+ ["Strength holds up to 32 weeks on 1 heavy session a week; endurance holds on 2 runs a week if the pace stays.","Spiering et al., Journal of Strength and Conditioning Research 2021","https://pubmed.ncbi.nlm.nih.gov/33629972/"],
+ ["AFT: 465 or more with at least 80 in every event exempts you from body-fat standards.","Army, Sep 10, 2025","https://www.army.mil/article/288357"],
+ ["Army H2F doctrine (FM 7-22 and ATP 7-22.01/.02): balanced strength, endurance, mobility and recovery.","Army H2F doctrine update, 2026","https://www.army.mil/article/295085/h2f_system_update_doctrine_publications_update"]];
+function vPlan(){
+ const s=S(),t=today(),ms=macro(),cur=blockAt(t);
+ const pk=s.aftDate?{from:addD(s.aftDate,-28),to:s.aftDate}:null;
+ const RUN={aft:"Running: 400s, 800s, 2-mile trial, SDC",base:"Running: easy miles, tempo, strides",hold:"Running: short and hard"};
+ const sch=m=>[1,2,3,4].map(k=>m.w[k]).filter(Boolean).map(a=>/deload/i.test(a[3]||"")?"deload":a[0]+"×"+a[1]+" @"+Math.round(a[2]*100)+"%");
+ const uniq=a=>a.filter((x,i)=>a.indexOf(x)===i);
+ const rows=ms.filter(m=>m.to>=addD(t,-120)).map(m=>{const on=cur&&cur.id===m.id,past=m.to<t;
+  return{from:m.from,html:`<div class="blk${on?" on":""}${past?" past":""}"><div class="bh"><b>${esc(m.name)}${on?" · now":""}</b><span class="bd">${fmtD(m.from)} – ${fmtD(m.to)}</span></div><div class="sub">${esc(m.focus)}</div><div class="sub">Main lifts: ${esc(uniq(sch(m)).join(" → "))}. ${esc(RUN[m.run]||"")}.</div></div>`}});
+ if(pk&&pk.to>=t){const on=t>=pk.from&&t<pk.to;rows.push({from:pk.from+"~",html:`<div class="blk${on?" on":""}" style="border-color:var(--gold)"><div class="bh"><b>AFT peak${on?" · now":""}</b><span class="bd">${fmtD(pk.from)} – ${fmtD(pk.to)}</span></div><div class="sub">Replaces whatever block is on the calendar. Heavy triples on the trap bar, a mock AFT 2 weeks out, a light taper week. Test ${esc(fmtD(s.aftDate))}.</div></div>`})}
+ rows.sort((a,b)=>a.from.localeCompare(b.from));
+ return`<div class="top"><div><h1>Plan</h1><div class="sub">Through redeployment. Each block starts a fresh 4-week wave.</div></div></div>
+ <div class="card"><h2>Deployment blocks</h2>${rows.map(r=>r.html).join("")}</div>
+ <div class="card"><h2>Every week</h2><ul class="prev hist">
+ <li>3 lift days (squat, bench, deadlift), each with its own accessories, so nothing repeats in a week.</li>
+ <li>2 run days: one easy, one quality day with the AFT events built in.</li>
+ <li>Gym closed or in the field: every lift day has a field version that needs a ruck and something to hang from.</li>
+ <li>Run and lift 3+ hours apart when the schedule allows.</li>
+ <li>Short on time: do the heavy lift days first and keep the weight heavy. One heavy session a week holds strength.</li>
+ <li>Dates and logs follow Poland time from ${esc(fmtD(DEP.start))}, signal or not. Everything saves on the phone and syncs when you're back online.</li></ul></div>
+ <div class="card"><h2>Why it's built this way</h2><ol class="src">${SRC.map(r=>`<li>${esc(r[0])} <a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[1])}</a></li>`).join("")}</ol></div>`;
 }
 function vAFT(){
  const s=S(),g=s.goals,ents=Object.values(L.aft);
@@ -358,10 +464,12 @@ function vSet(){
  const s=S();
  return`<div class="top"><div><h1>Settings</h1></div></div>
  ${syncCard()}
+ <div class="card"><h2>Time zone</h2><div class="seg"><button type="button" data-tz="auto" class="${(s.tz||"auto")==="auto"?"on":""}">Auto</button><button type="button" data-tz="pl" class="${s.tz==="pl"?"on":""}">Poland</button><button type="button" data-tz="phone" class="${s.tz==="phone"?"on":""}">Phone</button></div><p class="sub" style="margin-top:8px">Auto uses Poland time from ${esc(fmtD(DEP.start))} to ${esc(fmtD(DEP.end))}, ${esc(DEP.end.slice(0,4))}, even with no signal. Now: ${esc(today())}${clock()?" "+esc(clock()):""}.</p></div>
  <div class="card"><h2>Units</h2><div class="seg"><button type="button" data-unit="lb" class="${!kg()?"on":""}">Pounds</button><button type="button" data-unit="kg" class="${kg()?"on":""}">Kilos</button></div><p class="sub" style="margin-top:8px">Switch to kilos if the gym in Poland has kilo plates. Plate math follows.</p></div>
  <div class="card"><h2>Estimated maxes</h2><div class="grid2">${["squat","bench","deadlift"].map(k=>`<div><label class="l" for="e1-${k}">${LIFTS[k]} (${U()})</label><input class="in" id="e1-${k}" inputmode="decimal" value="${s.e1[k]?esc(toD(roundLoad(s.e1[k]))):""}"></div>`).join("")}</div><button class="btn ghost" type="button" id="saveE1">Save maxes</button></div>
  <div class="card"><h2>Tell Claude</h2><p class="sub">Claude reads this and your log when you ask in chat, for example "adjust my program".</p><textarea class="in" id="toClaude" placeholder="Shoulder is cranky on overhead work. Gym has no sled.">${esc(L.note)}</textarea><button class="btn ghost" type="button" id="saveNote">Save note</button></div>
  <div class="card"><h2>Week</h2><p class="sub">Week ${s.week}. Weeks move on by themselves once all five sessions are done.</p><div class="grid2"><button class="btn ghost" type="button" id="wkDown">Back a week</button><button class="btn ghost" type="button" id="wkUp">Next week</button></div></div>
+ <div class="card"><h2>Backup</h2><p class="sub">Everything lives on this phone and in the database. This saves a copy to Files too.</p><button class="btn ghost" type="button" id="backup">Download backup</button></div>
  <div class="card"><h2>Import old planner</h2><p class="sub">In the old planner tap Export data, then pick that file here. It brings in your best squat, bench and deadlift.</p><input class="in" type="file" id="imp" accept="application/json,.json" style="padding-top:12px"></div>
  <div class="sync" id="sync">${esc(syncMsg)}</div>`;
 }
@@ -376,10 +484,10 @@ function finish(){
   if(x.main){
    const best=Math.max(...done.filter(t=>t.r<=12).map(t=>epley(t.w,t.r)),0),old=s.e1[x.main];
    if(best){let nw=old;if(!old||best>old)nw=old?Math.min(best,old*1.05):best;
-    else if(!(ph.peak||ph.wib===4)&&done.filter(t=>t.r<(x.sets[0].r||0)).length>=2)nw=old*.975;
+    else if(!(ph.peak||isDeload(ph))&&done.filter(t=>t.r<(x.sets[0].r||0)).length>=2)nw=old*.975;
     s.e1[x.main]=Math.round(nw);(s.e1h[x.main]=s.e1h[x.main]||[]).push([d.date,s.e1[x.main]]);if(s.e1h[x.main].length>80)s.e1h[x.main].splice(1,1);
     sum.push(`${LIFTS[x.main]} ${Math.max(...done.map(t=>toD(t.w)||0))}×${done[done.length-1].r}, est max ${toD(roundLoad(s.e1[x.main]))}`)}
-   if(x.main==="deadlift"){const tri=done.filter(t=>t.r>=3&&t.w).map(t=>t.w);if(tri.length&&(ph.peak||ph.wib===3))aftAdd.push(["mdl",Math.max(...tri)])}
+   if(x.main==="deadlift"){const tri=done.filter(t=>t.r>=3&&t.w).map(t=>t.w);if(tri.length&&(ph.peak||ph.scheme.pct>=.85))aftAdd.push(["mdl",Math.max(...tri)])}
   }else{
    s.acc[x.n]={w:done[0].w??null,reps:done.map(t=>+t.r),at:d.date};
    if(x.aft==="hrp")aftAdd.push(["hrp",+done[0].r]);
@@ -390,7 +498,7 @@ function finish(){
  if(d.run){["min","mi","hr"].forEach(k=>{if(rl[k]!=null&&rl[k]!=="")run[k]=parseFloat(rl[k])});
   const tt=parseT(rl.tt),sdc=parseT(rl.sdc);if(tt){run.tt=tt;aftAdd.push(["tmr",tt]);sum.push("2 mile "+mmss(tt))}if(sdc){run.sdc=sdc;aftAdd.push(["sdc",sdc]);sum.push("SDC "+mmss(sdc))}
   if(run.min)sum.unshift(run.min+" min"+(run.mi?", "+run.mi+" mi":""));run.plan=d.run.text}
- const log={id,date:d.date,sid:d.sid,name:sd?sd.name:d.sid,week:s.week,block:blockOf(s.week),phase:ph.peak?"aft-peak-"+ph.out:"wk"+ph.wib,items,run:d.run?run:null,note:d.note||"",summary:sum.join(" · ")||items.map(x=>x.n).slice(0,3).join(", "),createdAt:Date.now()};
+ const log={id,date:d.date,sid:d.sid,name:sd?sd.name:d.sid,week:s.week,block:blockOf(s.week),phase:ph.peak?"aft-peak-"+ph.out:"wk"+ph.wib,macro:ph.blk?ph.blk.id:null,mode:d.mode||"gym",tz:tzName()||"phone",items,run:d.run?run:null,note:d.note||"",summary:(d.mode==="field"?"Field · ":"")+(sum.join(" · ")||items.map(x=>x.n).slice(0,3).join(", ")),createdAt:Date.now()};
  put("log/"+id,log);
  aftAdd.forEach(([ev,val])=>{const aid=d.date+"-"+ev+"-"+rid();put("aft/"+aid,{date:d.date,ev,val,kind:"practice",src:id})});
  if(!s.weekStart)s.weekStart=d.date;s.done[d.sid]=id;
@@ -410,8 +518,11 @@ $("#tskip").onclick=()=>{clearInterval(tInt);$("#timer").classList.remove("on")}
 
 /* ---------- events ---------- */
 function bind(){
- document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startSession(b.dataset.start));
+ document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{if(draft)draft=null;startSession(b.dataset.start,b.dataset.mode||"gym")});
+ document.querySelectorAll("[data-mode-sw]").forEach(b=>b.onclick=()=>{if(draft)startSession(draft.sid,b.dataset.modeSw)});
  const on=(id,f)=>{const el=document.getElementById(id);if(el)el.onclick=f};
+ on("backup",()=>{try{const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),data:L},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="poland-lift-backup-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){toast("Couldn't make the file.")}});
+ document.querySelectorAll("[data-tz]").forEach(b=>b.onclick=()=>{S().tz=b.dataset.tz;commit();render()});
  on("saveKey",async()=>{const v=($("#skey").value||"").trim().replace(/^.*k=/,"").replace(/[^A-Za-z0-9]/g,"");if(!v){toast("Enter your sync key.");return}KEY=v;try{localStorage.setItem("polandlift_k",KEY)}catch(e){}DB=null;syncMsg="Connecting…";render();await connect();toast(DB?"Synced.":badKey?"Key not recognized.":"Saved. Will sync when online.")});
  on("saveMax",()=>{["squat","bench","deadlift"].forEach(k=>{const w=fromD($("#mx-"+k+"-w").value),r=parseInt($("#mx-"+k+"-r").value)||1;if(w){S().e1[k]=Math.round(epley(w,Math.min(r,12)));S().e1h[k]=[[today(),S().e1[k]]]}});commit();toast("Maxes saved.");render()});
  on("nextWeek",()=>{S().week++;S().done={};S().weekStart=null;commit();render()});
