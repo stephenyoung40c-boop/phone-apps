@@ -100,7 +100,7 @@ details.fold>summary::after{content:"";margin-left:auto;width:9px;height:9px;bor
 details.fold[open]>summary::after{transform:rotate(-135deg)}
 details.fold .cnt{background:var(--navy);color:#fff;border-radius:999px;font-size:12px;padding:1px 8px;font-weight:700}
 details.fold>.fb{padding:4px 12px 12px}details.fold>.fb>.card{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;box-shadow:none;padding:14px 4px}details.fold>.fb>.card:last-child{border-bottom:0}
-details.offer>summary{display:block;list-style:none;cursor:pointer}details.offer>summary::-webkit-details-marker{display:none}
+details.offer>summary{display:block;list-style:none;cursor:pointer}details.offer>summary::after{content:none!important}details.offer>summary::-webkit-details-marker{display:none}
 details.offer>summary .hint{font-size:13px;color:var(--navy);font-weight:600;margin-top:6px}details.offer[open]>summary .hint{display:none}
 details.acts{display:inline-block}details.acts>summary{list-style:none;cursor:pointer}details.acts>summary::-webkit-details-marker{display:none}
 details.acts[open]{display:flex;flex-wrap:wrap;gap:8px;width:100%}
