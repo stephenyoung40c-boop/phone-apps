@@ -16,21 +16,30 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
 h1,h2,h3{font-family:inherit;font-weight:800;letter-spacing:-.01em;line-height:1.15;margin:0}
-h1{font-size:34px}h2{font-size:24px;margin:30px 0 12px}h3{font-size:19px;font-weight:700}
+h1{font-size:30px;color:var(--navy)}h2{font-size:21px;margin:26px 0 10px;color:var(--navy);display:flex;align-items:center;gap:8px}h2::before{content:"";width:4px;height:20px;border-radius:2px;background:var(--gold)}h3{font-size:18px;font-weight:700;color:var(--navy)}
+:root{--gold:#e2b65a;--tint:#eef1f6}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 .sc{font-family:inherit;font-weight:800;color:var(--rust)}
 .hl{background:linear-gradient(transparent 58%,var(--blush) 58%);padding:0 .06em}
 a{color:var(--navy)}
-.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 96px)}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bottom) + 92px)}
+.band{position:sticky;top:0;z-index:6;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 6px) 16px 6px}
+.band .in{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.band .brand{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:13px}
+.sync{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;font-size:12.5px;font-weight:600;padding:0 12px;min-height:32px}
+.sync.off{background:#e2b65a;color:#162e51}
+.band .icon-btn{color:#fff}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .top .brand{font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:var(--rust)}
 .icon-btn{width:44px;height:44px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;color:var(--soft)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--shadow);margin-bottom:12px;border:1px solid var(--line)}
-.hero{background:var(--hero);border:0;padding:22px 20px;border-radius:26px;margin-bottom:14px}
-.hero .big{font-weight:800;font-size:46px;letter-spacing:-.02em;line-height:1;color:var(--navy)}
-.hero p{margin:6px 0 0;color:var(--ink);font-size:16px}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px;border:1px solid var(--line)}
+.hero{background:var(--navy);color:#fff;border:0;padding:20px 18px;border-radius:20px;margin-bottom:12px}
+.hero .big{font-weight:800;font-size:42px;letter-spacing:-.02em;line-height:1;color:#fff}
+.hero p{margin:6px 0 0;color:rgba(255,255,255,.88);font-size:16px}
+.hero .muted,.hero .sc,.hero b{color:#fff!important}.hero .bar{background:rgba(255,255,255,.25)}.hero .bar i{background:var(--gold)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 8px;text-align:center}
+.tile{background:var(--tint);border:0;border-radius:18px;padding:12px 8px;text-align:center}
 .tile b{display:block;font-weight:800;font-size:22px;line-height:1.05;color:var(--navy)}
 .tile span{font-size:13px;color:var(--soft);line-height:1.25;display:block;margin-top:4px}
 .item{display:flex;gap:12px;align-items:flex-start}
@@ -74,7 +83,7 @@ label.f{display:block;font-size:13px;color:var(--soft);margin:10px 0 4px}
 nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
 nav button{border:0;background:transparent;min-height:58px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--soft);position:relative}
-nav button.on{color:var(--rust)}
+nav button.on{color:var(--navy)}nav button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
 nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--rust);color:#fff;font-size:10px;border-radius:999px;padding:0 5px;min-width:16px;line-height:16px}
 .gate{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px 24px;background:var(--hero);text-align:center}
 .gate h1{font-size:44px;margin:4px 0 22px}
@@ -84,6 +93,17 @@ nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--rust)
 .ask{margin-top:6px;font-size:16px;line-height:1.4}.ask .w{color:var(--soft)}.ask .off{display:inline-block;font-size:13px;font-weight:700;color:var(--sage);margin-left:4px}
 .glance{padding:10px 0;border-top:1px solid var(--line)}.glance:first-of-type{border-top:0}.gask{font-size:15.5px;margin-top:2px;line-height:1.4}
 details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--navy);font-weight:600;font-size:14.5px;list-style:none}details.more summary::-webkit-details-marker{display:none}
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:12px;overflow:hidden}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;font-weight:700;color:var(--navy);background:var(--tint)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--navy);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+details.fold[open]>summary::after{transform:rotate(-135deg)}
+details.fold .cnt{background:var(--navy);color:#fff;border-radius:999px;font-size:12px;padding:1px 8px;font-weight:700}
+details.fold>.fb{padding:4px 12px 12px}details.fold>.fb>.card{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;box-shadow:none;padding:14px 4px}details.fold>.fb>.card:last-child{border-bottom:0}
+details.offer>summary{display:block;list-style:none;cursor:pointer}details.offer>summary::-webkit-details-marker{display:none}
+details.offer>summary .hint{font-size:13px;color:var(--navy);font-weight:600;margin-top:6px}details.offer[open]>summary .hint{display:none}
+details.acts{display:inline-block}details.acts>summary{list-style:none;cursor:pointer}details.acts>summary::-webkit-details-marker{display:none}
+details.acts[open]{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .sel{width:100%;min-height:46px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:0 12px;font-size:16px}
 .sheet .pane{background:var(--bg);width:100%;max-width:560px;margin:0 auto;border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 22px);max-height:88vh;overflow:auto}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:14px;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none}
@@ -136,13 +156,23 @@ mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/
 const ico=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`;
 
 async function rpc(fn,body){const r=await fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("http "+r.status);return r.json()}
+let Q={},LASTSYNC=0,LASTJ="",FLUSHING=false;try{Q=JSON.parse(localStorage.getItem("kcc_q")||"{}")}catch(e){}
+const saveCache=()=>{try{localStorage.setItem(LD,JSON.stringify({data:D,updated:UPD}));localStorage.setItem("kcc_q",JSON.stringify(Q))}catch(e){}};
+function busy(){const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)||document.querySelector(".sheet")}
+function refreshBand(){const b=$("#syncBtn");if(b){const [l,c]=syncLabel();b.textContent=l;b.className="sync "+c}}
+async function flush(){if(FLUSHING||!PASS)return;FLUSHING=true;try{for(const p of Object.keys(Q)){const d=Q[p];
+  try{const r=await rpc("katie_put",{k:PASS,p,d});if(r.ok){if(Q[p]===d)delete Q[p]}else{delete Q[p];toast("Couldn't save that change.")}}catch(e){break}}
+ saveCache()}finally{FLUSHING=false;refreshBand()}}
 async function load(silent){
+ await flush();
  try{const res=await rpc("katie_get",{k:PASS});
   if(!res.ok){if(res.error==="bad"){PASS="";localStorage.removeItem(LK);localStorage.removeItem(LD);D=null;renderGate("That passcode didn't work.")}else if(res.error==="locked")renderGate("Too many tries. Wait 15 minutes, then try again.");return false}
-  D=res.data||{};UPD=res.updated||{};markSeen();localStorage.setItem(LD,JSON.stringify({data:D,updated:UPD}));render();return true}
+  const nd=res.data||{};for(const p in Q)nd[p]=Q[p];const j=JSON.stringify(nd);LASTSYNC=Date.now();
+  if(j!==LASTJ||!document.querySelector(".wrap")){D=nd;UPD=res.updated||{};LASTJ=j;markSeen();saveCache();if(busy())render.pending=true;else render()}else refreshBand();
+  return true}
  catch(e){if(!silent)toast("Offline. Showing what you saw last.");if(D)render();else renderGate("Can't reach the internet right now.");return false}}
-async function put(path,data){D[path]=data;localStorage.setItem(LD,JSON.stringify({data:D,updated:UPD}));
- try{const r=await rpc("katie_put",{k:PASS,p:path,d:data});if(!r.ok)toast("Didn't save. Try again.");return r.ok}catch(e){toast("Didn't save. Check your connection and try again.");return false}}
+async function put(path,data){D[path]=data;Q[path]=data;LASTJ="";saveCache();refreshBand();await flush();
+ if(Q[path]){toast("Saved on your phone. It syncs when you're back online.");return true}return true}
 
 function renderGate(err){
  document.getElementById("app").innerHTML=`<div class="gate"><div class="sc" style="font-size:22px">Welcome back</div><h1>Katie HQ</h1>
@@ -193,7 +223,13 @@ let NEW=new Set();
 function markSeen(){try{const ids=[...(D.today||[]).map(t=>t.id),...(D.inbox||[]).map(i=>"in-"+slug(i.brand))];const prev=JSON.parse(localStorage.getItem("kcc_seen")||"null");
  if(Array.isArray(prev)){const p=new Set(prev);NEW=new Set(ids.filter(x=>!p.has(x)))}localStorage.setItem("kcc_seen",JSON.stringify(ids))}catch(e){}}
 
-function header(){return `<div class="top"><span class="brand">The Katie Young</span><button class="icon-btn" id="gear" aria-label="Settings">${ico("gear")}</button></div>`}
+let OPEN={};try{OPEN=JSON.parse(localStorage.getItem("kcc_open")||"{}")}catch(e){}
+function fold(key,title,inner,count,defOpen){const o=key in OPEN?OPEN[key]:!!defOpen;
+ return `<details class="fold" data-k="${esc(key)}"${o?" open":""}><summary>${title}${count!=null?`<span class="cnt">${count}</span>`:""}</summary><div class="fb">${inner}</div></details>`}
+function syncLabel(){if(Object.keys(Q).length)return navigator.onLine===false?["Offline · saved on phone","off"]:["Saving…",""];
+ if(!LASTSYNC)return["Sync",""];const m=Math.round((Date.now()-LASTSYNC)/6e4);return[m<1?"Synced just now":m<60?`Synced ${m} min ago`:"Tap to sync",""]}
+function header(){const [l,c]=syncLabel();return `<div class="top" style="display:none"></div>`}
+function band(){const [l,c]=syncLabel();return `<div class="band"><div class="in"><span class="brand">The Katie Young</span><span style="display:flex;align-items:center;gap:4px"><button class="sync ${c}" id="syncBtn">${l}</button><button class="icon-btn" id="gear" aria-label="Settings">${ico("gear")}</button></span></div></div>`}
 function openToday(){return (D.today||[]).filter(t=>!isDone(t.id)&&!snoozedUntil(t.id))}
 function nav(){const open=openToday().length;const tabs=[["today","Today"],["money","Money"],["inbox","Inbox"],["ideas","Ideas"],["grow","Grow"],["pitch","Pitch"]];
  return `<nav><div class="in">${tabs.map(([id,l])=>`<button data-tab="${id}" class="${tab===id?"on":""}" aria-label="${l}">${ico(id)}${l}${id==="today"&&open?`<span class="badge">${open}</span>`:""}</button>`).join("")}</div></nav>`}
@@ -201,8 +237,8 @@ function nav(){const open=openToday().length;const tabs=[["today","Today"],["mon
 function actRow(id,title,link,draftable){const u=safeUrl(link),pend=itemAsks(id);const hasDraft=pend.some(a=>a.kind==="draft"),hasDecide=pend.some(a=>a.kind==="decide");
  return `<div class="links">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}
  ${draftable&&!hasDraft?`<button class="btn" data-ask="draft" data-item="${esc(id)}" data-title="${esc(title)}">Draft my reply</button>`:""}
- ${!hasDecide?`<button class="btn" data-ask="decide" data-item="${esc(id)}" data-title="${esc(title)}">Help me decide</button>`:""}
- <button class="btn" data-snz="${esc(id)}" data-days="1">Tomorrow</button><button class="btn" data-snz="${esc(id)}" data-days="7">Next week</button></div>`}
+ <details class="acts"><summary class="btn">More</summary>${!hasDecide?`<button class="btn" data-ask="decide" data-item="${esc(id)}" data-title="${esc(title)}">Help me decide</button>`:""}
+ <button class="btn" data-snz="${esc(id)}" data-days="1">Snooze to tomorrow</button><button class="btn" data-snz="${esc(id)}" data-days="7">Snooze a week</button></details></div>`}
 
 function askLine(x){const b=x.brand||"",a=x.ask||"";if(!a)return "";
  return `<div class="ask">${b?`<b>${esc(b)}</b> `:""}<span class="w">wants</span> ${esc(a)}${x.offer?` <span class="off">${esc(x.offer)}</span>`:""}</div>`}
@@ -256,15 +292,16 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  return `<h1 style="margin:6px 0 4px">Money</h1><div class="muted">Brand deals, what's owed and what you charge. Tap Edit to change any deal.</div>
  <div class="tiles"><div class="tile"><b>${money(T.invoice)}</b><span>earned, invoice not sent</span></div><div class="tile"><b>${money(T.agreed)}</b><span>agreed, not made yet</span></div><div class="tile"><b>${money(T.invoiced)}</b><span>invoiced, not paid yet</span></div></div>
  <div class="row" style="margin-top:22px"><h2 style="margin:0">Deals</h2><button class="btn" id="addDeal">Add a deal</button></div>
- ${ds.slice().sort((a,b)=>order(a.stage)-order(b.stage)).map(d=>{const u=safeUrl(d.link);return `<div class="card"><div class="row"><h3>${esc(d.brand)}</h3><span class="pill ${tone(d.stage)}">${esc(d.stage)}</span></div>
+ ${(()=>{const card=d=>{const u=safeUrl(d.link);return `<div class="card"><div class="row"><h3>${esc(d.brand)}</h3><span class="pill ${tone(d.stage)}">${esc(d.stage)}</span></div>
  <div class="muted" style="margin-top:4px">${esc(d.what||"")}${d.via?` · ${esc(d.via)}`:""}${d.paidOn?` · paid ${fmtD(d.paidOn)}`:""}</div>
  <div class="row" style="margin-top:10px"><div>${d.next?`<b>Next:</b> ${esc(d.next)}`:""}</div><div class="num" style="margin:0">${d.amount?money(d.amount):esc(d.offer||"")}</div></div>
  ${d.note?`<div class="muted" style="margin-top:6px">${esc(d.note)}</div>`:""}${d.edited?`<div class="muted" style="font-size:13px;margin-top:6px">You edited this ${fmtD(d.at)}.</div>`:""}
- <div class="links"><button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></div>`}).join("")}
- ${r.rows?`<h2>Your rates</h2><div class="card"><div class="take" style="margin:0 0 10px"><em>Heads up</em>${esc(r.note)}</div>
+ <div class="links"><button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></div>`}; const G=[["m-now","Waiting on you",d=>order(d.stage)<=1,true],["m-inv","Invoiced, not paid",d=>order(d.stage)===2,true],["m-talk","In talks",d=>order(d.stage)===3,false],["m-past","Paid and past",d=>order(d.stage)>=4,false]];
+ const srt=ds.slice().sort((a,b)=>order(a.stage)-order(b.stage));return G.map(([k,t,f,o])=>{const xs=srt.filter(f);return xs.length?fold(k,t,xs.map(card).join(""),xs.length,o):""}).join("")})()}
+ ${r.rows?fold("m-rates","Your rates",`<div class="take" style="margin:4px 0 10px"><em>Heads up</em>${esc(r.note)}</div>
  <table><tr><th>Content</th><th class="r">Media kit</th><th class="r">Sheet</th></tr>${r.rows.map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td><td class="r">${esc(x[2])}</td></tr>`).join("")}</table>
  <table style="margin-top:12px"><tr><th>Add-on</th><th class="r">Of Reel fee</th></tr>${(r.addons||[]).map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td></tr>`).join("")}</table>
- ${r.reality?`<p class="muted" style="margin:12px 0 0">${esc(r.reality)}</p>`:""}</div>`:""}
+ ${r.reality?`<p class="muted" style="margin:12px 0 0">${esc(r.reality)}</p>`:""}`,null,false):""}
  <div class="card"><h3>Taxes</h3><p class="muted" style="margin:6px 0 0">Set aside 25% of every brand payment. On ${money(T.invoice+T.agreed+T.invoiced)} coming in, that's ${money((T.invoice+T.agreed+T.invoiced)*.25)}. Check the number with your CPA.</p></div>`}
 
 function weekDone(){const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10),m=doneMap(),v=vmap();const ids=new Set();
@@ -280,21 +317,21 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  const last=(D.meta||{}).lastRefresh;
  return `<div style="margin:6px 0 16px"><div class="sc" style="font-size:20px;line-height:1.2">${greet},</div><h1>Katie</h1></div>
  <div class="hero"><div class="big">${money(waiting)}</div><p>${open.length?`waiting on you, plus ${open.length} thing${open.length>1?"s":""} only you can do`:"waiting on you. Nothing else needs you right now."}</p>
- ${wd?`<p style="margin-top:8px;color:var(--sage);font-weight:600">${wd} knocked out this week</p>`:""}</div>
- ${chFresh?`<div class="card strip"><h3 style="margin-bottom:6px">Since <span class="sc">yesterday</span></h3>${ch.items.slice(0,6).map(x=>`<div class="chg ${esc(x.kind||"")}">${esc(x.text)}</div>`).join("")}</div>`:""}
- ${dl.length?`<div class="card"><h3 style="margin-bottom:6px">Coming up</h3>${dl.map(x=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><div style="font-weight:600">${esc(x.what)}</div><div class="muted">${esc(x.note||"")}</div></div><div class="${x.n!==null&&x.n<=2?"soon":"muted"}" style="text-align:right;white-space:nowrap">${fmtD(x.date)}<br><span style="font-size:12px">${x.n===0?"today":x.n===1?"tomorrow":x.n+" days"}</span></div></div>`).join("")}</div>`:""}
- <h2>Needs <span class="sc">you</span></h2>
- ${open.length?open.map((t,i)=>vTodo(t,i===0)).join(""):`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`}
- ${snz.length?`<details class="card"><summary>Snoozed (${snz.length})</summary>${snz.map(t=>vTodo(t)).join("")}</details>`:""}
- ${dn.length?`<details class="card"><summary>Done (${dn.length})</summary>${dn.map(t=>vTodo(t)).join("")}</details>`:""}
- <h2>Ask <span class="sc">Claude</span></h2>
+ ${wd?`<p style="margin-top:8px;color:var(--gold);font-weight:700">${wd} knocked out this week</p>`:""}</div>
+ ${chFresh?`<div class="card strip"><h3 style="margin-bottom:6px">Since yesterday</h3>${ch.items.slice(0,6).map(x=>`<div class="chg ${esc(x.kind||"")}">${esc(x.text)}</div>`).join("")}</div>`:""}
+ ${dl.length?fold("t-dl","Coming up",`${dl.map(x=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><div style="font-weight:600">${esc(x.what)}</div><div class="muted">${esc(x.note||"")}</div></div><div class="${x.n!==null&&x.n<=2?"soon":"muted"}" style="text-align:right;white-space:nowrap">${fmtD(x.date)}<br><span style="font-size:12px">${x.n===0?"today":x.n===1?"tomorrow":x.n+" days"}</span></div></div>`).join("")}`,dl.length,dl.some(x=>x.n!==null&&x.n<=7)):""}
+ <h2>Needs you</h2>
+ ${open.length?open.slice(0,3).map((t,i)=>vTodo(t,i===0)).join(""):`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`}
+ ${open.length>3?fold("t-more","More to do",open.slice(3).map(t=>vTodo(t)).join(""),open.length-3,false):""}
+ ${snz.length?fold("t-snz","Snoozed",snz.map(t=>vTodo(t)).join(""),snz.length,false):""}
+ ${dn.length?fold("t-done","Done",dn.map(t=>vTodo(t)).join(""),dn.length,false):""}
+ <h2>Ask Claude</h2>
  <div class="card"><div class="muted">Tell me what you did, what you want, or what to look into. I answer ${esc(checks())}, and I'll never email anyone for you.</div>
  <form class="add" id="askForm"><input type="text" id="askIn" placeholder="e.g. I uploaded the HealthyBaby invoice" maxlength="400"><button class="btn p" type="submit">Send</button></form>
- ${general.map(askView).join("")}</div>
- <h2>My <span class="sc">list</span></h2>
- <div class="card">${mine.length?mine.map((m,i)=>`<div class="item${m.done?" done":""}" style="padding:4px 0"><button class="chkwrap" data-mine="${i}" aria-label="Mark done"><span class="chk${m.done?" on":""}"></span></button><div class="it" style="padding-top:8px"><div class="t" style="font-weight:500">${esc(m.t)}</div></div></div>`).join(""):`<div class="muted">Anything else on your mind goes here.</div>`}
+ ${general.slice(0,2).map(askView).join("")}${general.length>2?fold("t-asks","Earlier answers",general.slice(2).map(askView).join(""),general.length-2,false):""}</div>
+ ${fold("t-mine","My list",`${mine.length?mine.map((m,i)=>`<div class="item${m.done?" done":""}" style="padding:4px 0"><button class="chkwrap" data-mine="${i}" aria-label="Mark done"><span class="chk${m.done?" on":""}"></span></button><div class="it" style="padding-top:8px"><div class="t" style="font-weight:500">${esc(m.t)}</div></div></div>`).join(""):`<div class="muted">Anything else on your mind goes here.</div>`}
  <form class="add" id="addMine"><input type="text" id="mineIn" placeholder="Add a to-do" maxlength="140"><button class="btn p" type="submit">Add</button></form>
- ${mine.some(m=>m.done)?`<button class="btn" id="clearMine" style="margin-top:10px">Clear finished</button>`:""}</div>
+ ${mine.some(m=>m.done)?`<button class="btn" id="clearMine" style="margin-top:10px">Clear finished</button>`:""}`,mine.filter(m=>!m.done).length,true)}
  ${last?`<p class="muted" style="text-align:center;font-size:12.5px">Claude last checked your email ${new Date(last).toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"})}.</p>`:""}`}
 
 
@@ -302,16 +339,16 @@ function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  const live=all.filter(i=>!isDone(i.id)),n=x=>live.filter(i=>i.kind===x).length;const list=live.filter(i=>i.kind===inboxF),handled=all.filter(i=>isDone(i.id));
  const waiting=(D.today||[]).filter(t=>t.brand&&!isDone(t.id)).sort((a,b)=>(a.rank||99)-(b.rank||99));
  return `<h1 style="margin:6px 0 4px">Inbox</h1><div class="muted">Every brand email, and what each one wants.</div>
- ${waiting.length?`<div class="card" style="margin-top:14px"><h3 style="margin-bottom:4px">Deals waiting on you</h3>${waiting.map(t=>glanceRow(t)).join("")}<div class="muted" style="font-size:13.5px;margin-top:8px">Tap Today to act on these.</div></div>`:""}
+ <div style="height:12px"></div>${waiting.length?fold("i-wait","Deals waiting on you",`${waiting.map(t=>glanceRow(t)).join("")}<div class="muted" style="font-size:13.5px;margin-top:8px">Act on these from Today.</div>`,waiting.length,true):""}
  <h2 style="margin-top:22px">New offers</h2>
  <div class="chips" style="margin-top:12px">${[["reply","Worth a reply"],["gift","Gifted"],["skip","Skip"]].map(([id,l])=>`<button class="chip${inboxF===id?" on":""}" data-if="${id}">${l} · ${n(id)}</button>`).join("")}</div>
- ${list.map(i=>{const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);return `<div class="card"><div class="row"><h3>${esc(i.brand)}${NEW.has(i.id)?` <span class="pill n">New</span>`:""}</h3><span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span></div>
+ ${list.map(i=>{const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);return `<details class="card offer"${pend.length?" open":""}><summary><div class="row"><h3>${esc(i.brand)}${NEW.has(i.id)?` <span class="pill n">New</span>`:""}</h3><span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span></div>
  <div class="gask" style="margin-top:6px">${esc(i.ask)}</div>
- <div class="muted" style="font-size:13.5px;margin-top:4px">${esc(i.from)} · ${ago===0?"today":ago===1?"1 day ago":ago+" days ago"}</div>
+ <div class="muted" style="font-size:13.5px;margin-top:4px">${esc(i.from)} · ${ago===0?"today":ago===1?"1 day ago":ago+" days ago"}</div><div class="hint">My take and actions</div></summary>
  <div class="take"><em>My take</em>${esc(i.take)}</div>${statusPill(i.id)}${pend.map(askView).join("")}
  <div class="links">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}${i.kind!=="skip"&&!pend.some(a=>a.kind==="draft")?`<button class="btn" data-ask="draft" data-item="${esc(i.id)}" data-title="${esc("Reply to "+i.brand)}">Draft my reply</button>`:""}
- ${i.kind!=="skip"?`<button class="btn" data-done="${esc(i.id)}">I replied</button>`:""}<button class="btn" data-ign="${esc(i.id)}">${i.kind==="skip"?"Ignore":"Not for me"}</button></div></div>`}).join("")||`<div class="empty"><span class="sc">Nothing here</span></div>`}
- ${handled.length?`<details class="card"><summary>Handled (${handled.length})</summary>${handled.map(i=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(i.brand)}</b><div style="margin-top:4px">${statusPill(i.id)}</div></div><button class="btn" ${String(doneMap()[i.id]||"")[0]==="x"?"data-ign":"data-done"}="${esc(i.id)}">Undo</button></div>`).join("")}</details>`:""}
+ ${i.kind!=="skip"?`<button class="btn" data-done="${esc(i.id)}">I replied</button>`:""}<button class="btn" data-ign="${esc(i.id)}">${i.kind==="skip"?"Ignore":"Not for me"}</button></div></details>`}).join("")||`<div class="empty"><span class="sc">Nothing here</span></div>`}
+ ${handled.length?fold("i-done","Handled",`${handled.map(i=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(i.brand)}</b><div style="margin-top:4px">${statusPill(i.id)}</div></div><button class="btn" ${String(doneMap()[i.id]||"")[0]==="x"?"data-ign":"data-done"}="${esc(i.id)}">Undo</button></div>`).join("")}`,handled.length,false):""}
  ${typeof D.inboxNote==="string"?`<p class="muted">${esc(D.inboxNote)}</p>`:""}
  `}
 
@@ -329,25 +366,25 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  <div class="hero" style="margin-top:14px"><div class="row"><div><div class="big">${k(F.f)}</div><p>followers${F.at?` · ${fmtD(F.at)}`:""}</p></div>${ft?`<div style="text-align:right"><div class="sc" style="font-size:14px">goal</div><b style="font-weight:800;font-size:24px;color:var(--navy)">${k(ft)}</b><div class="muted" style="font-size:12px">by ${fmtD((g.followers||{}).by)}</div></div>`:""}</div>${ft?`<div class="bar"><i style="width:${pct}%"></i></div>`:""}</div>
  <div class="tiles">${lastAcc?`<div class="tile"><b>${k(lastAcc.reach30||0)}</b><span>reach, 30 days</span></div><div class="tile"><b>${k(lastAcc.reach7||0)}</b><span>reach, 7 days</span></div>`:`<div class="tile"><b>–</b><span>reach, 30 days</span></div><div class="tile"><b>–</b><span>reach, 7 days</span></div>`}<div class="tile"><b>${g.income?money(g.income.target):"–"}</b><span>${esc((g.income||{}).label||"income goal")}</span></div></div>
  ${g.note&&g.suggested?`<p class="muted" style="margin:0 0 6px">${esc(g.note)}</p>`:""}<button class="btn" id="editGoals">Change goals</button>
- <h2>What's <span class="sc">working</span></h2>
+ <h2>What's working</h2>
  ${vComments(uniq)}
  ${vReport(uniq)}
- ${uniq.length?`<div class="card"><h3>Top posts by views</h3><table style="margin-top:8px"><tr><th>Post</th><th class="r">Views</th><th class="r">Saves+shares /1K</th></tr>${top.map(p=>`<tr><td>${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${esc(p.type)}</div></td><td class="r">${k(p.views||0)}</td><td class="r">${ss(p).toFixed(1)}</td></tr>`).join("")}</table>
+ ${uniq.length?fold("g-top","Top posts by views",`<table style="margin-top:8px"><tr><th>Post</th><th class="r">Views</th><th class="r">Saves+shares /1K</th></tr>${top.map(p=>`<tr><td>${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${esc(p.type)}</div></td><td class="r">${k(p.views||0)}</td><td class="r">${ss(p).toFixed(1)}</td></tr>`).join("")}</table>
  <table style="margin-top:14px"><tr><th>Format</th><th class="r">Posts</th><th class="r">Avg views</th></tr>${Object.entries(byType).map(([t,a])=>`<tr><td>${esc(t)}</td><td class="r">${a.length}</td><td class="r">${k(a.reduce((x,p)=>x+(p.views||0),0)/a.length)}</td></tr>`).join("")}</table>
- <p class="muted" style="margin:10px 0 0">Saves and shares per 1,000 views shows which posts people value enough to keep or send.</p></div>`:""}
+ <p class="muted" style="margin:10px 0 0">Saves and shares per 1,000 views shows which posts people value enough to keep or send.</p>`,null,false):""}
  ${s.headline?`<div class="card"><div class="take" style="margin:0;font-size:16px"><em>Honest take</em>${esc(s.headline)}</div>
  <table style="margin-top:12px">${(s.evidence||[]).map(e=>`<tr><td>${esc(e[0])}</td><td class="r">${esc(e[1])}</td></tr>`).join("")}</table><p class="muted" style="margin:8px 0 0">${esc(s.evidenceNote||"")}</p></div>`:""}
- <details class="card" open><summary>Add this week's numbers from Muse</summary>
+ <details class="fold" data-k="g-muse"${("g-muse" in OPEN?OPEN["g-muse"]:!ents.length)?" open":""}><summary>Add this week's numbers from Muse</summary><div class="fb">
  <ol class="muted" style="padding-left:18px;margin:10px 0"><li>Copy the question and send it to Muse in Instagram.</li><li>Copy Muse's whole answer and paste it below.</li></ol>
  <button class="btn" id="copyQ">Copy the Muse question</button>
  <textarea id="museIn" placeholder="Paste Muse's answer here" style="margin-top:10px"></textarea>
  <button class="btn p" id="musePaste" style="margin-top:10px;width:100%">Save numbers</button>
- <div class="muted" style="margin-top:8px">${ents.length?`${ents.length} week${ents.length>1?"s":""} saved. Last: ${esc((ents[ents.length-1].at||"").slice(0,10))}`:"Nothing saved yet. Sunday is a good habit."}</div></details>
- ${s.pillars?`<h2>Your <span class="sc">pillars</span></h2><div class="card">${s.pillars.map((p,i)=>`<div class="pillar"><span class="num">${i+1}</span><b>${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}</div>
- <div class="card"><h3>Not yet</h3>${(s.notYet||[]).map(p=>`<div class="pillar"><b style="font-size:17px">${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}</div>
- <div class="card"><h3>Do this</h3><ul style="margin:8px 0 0;padding-left:18px">${(s.moves||[]).map(m=>`<li style="margin:6px 0">${esc(m)}</li>`).join("")}</ul></div>`:""}
- ${ck.length?`<h2>Ready for <span class="sc">management</span></h2><div class="card"><div class="row"><div class="muted">${ckDone} of ${ck.length} done</div><div class="muted">${Math.round(ckDone/ck.length*100)}%</div></div><div class="bar" style="margin-bottom:8px"><i style="width:${ckDone/ck.length*100}%;background:var(--sage)"></i></div>
- ${ck.map(c=>{const on=!!doneMap()[c.id];return `<div class="item${on?" done":""}" style="padding:6px 0;border-top:1px solid var(--line)"><button class="chkwrap" data-done="${esc(c.id)}" aria-label="Mark done"><span class="chk${on?" on":""}"></span></button><div class="it" style="padding-top:6px"><div class="t" style="font-weight:500">${esc(c.t)}</div>${c.n&&!on?`<div class="d" style="margin-top:2px">${esc(c.n)}</div>`:""}</div></div>`}).join("")}</div>`:""}`}
+ <div class="muted" style="margin-top:8px">${ents.length?`${ents.length} week${ents.length>1?"s":""} saved. Last: ${esc((ents[ents.length-1].at||"").slice(0,10))}`:"Nothing saved yet. Sunday is a good habit."}</div></div></details>
+ ${s.pillars?`<h2>Your pillars</h2>${fold("g-pil","The 3 pillars",`${s.pillars.map((p,i)=>`<div class="pillar"><span class="num">${i+1}</span><b>${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,s.pillars.length,false)}
+ ${fold("g-not","Not yet",`${(s.notYet||[]).map(p=>`<div class="pillar"><b style="font-size:17px">${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,(s.notYet||[]).length,false)}
+ ${fold("g-do","Do this",`<ul style="margin:8px 0 0;padding-left:18px">${(s.moves||[]).map(m=>`<li style="margin:6px 0">${esc(m)}</li>`).join("")}</ul>`,(s.moves||[]).length,true)}`:""}
+ ${ck.length?`<h2>Ready for management</h2>${fold("g-ck",`${ckDone} of ${ck.length} done`,`<div class="row"><div class="muted">${ckDone} of ${ck.length} done</div><div class="muted">${Math.round(ckDone/ck.length*100)}%</div></div><div class="bar" style="margin-bottom:8px"><i style="width:${ckDone/ck.length*100}%;background:var(--sage)"></i></div>
+ ${ck.map(c=>{const on=!!doneMap()[c.id];return `<div class="item${on?" done":""}" style="padding:6px 0;border-top:1px solid var(--line)"><button class="chkwrap" data-done="${esc(c.id)}" aria-label="Mark done"><span class="chk${on?" on":""}"></span></button><div class="it" style="padding-top:6px"><div class="t" style="font-weight:500">${esc(c.t)}</div>${c.n&&!on?`<div class="d" style="margin-top:2px">${esc(c.n)}</div>`:""}</div></div>`}).join("")}`,null,false)}`:""}`}
 
 const pkey=p=>p.date+"|"+p.caption;
 function pillarNames(){const ps=((D.strategy||{}).pillars||[]).map(p=>p.name);return ps.length?ps:["Mom + army wife life","Fitness journey","Social media growth"]}
@@ -382,33 +419,33 @@ function judge(p,purpose,all){
   else{score="n";line=`Partly. Strong ${andList(checks.filter(key=>hi(key)).map(key=>label[key]))}, weak ${andList(checks.filter(key=>hi(key)===false).map(key=>label[key]))}.`}}
  return{score,line,pattern,verdict:score==="g"?"Did its job":score==="n"?"Partly":score==="t"?"Not enough data":"Missed"}}
 function vReport(uniq){const st=D.stats||{},pur=st.purpose||{},cl=(D.reports&&typeof D.reports==="object")?D.reports:{};
- const guide=`<details class="card"><summary>How each purpose is judged</summary><table style="margin-top:8px">
+ const guide=`<details class="fold" data-k="g-guide"${OPEN["g-guide"]?" open":""}><summary>How each purpose is judged</summary><div class="fb"><table style="margin-top:8px">
  <tr><td><b>Connect</b></td><td>watch time and comments</td></tr><tr><td><b>Reach</b></td><td>views, non-follower views, profile visits, follows</td></tr>
  <tr><td><b>Engage</b></td><td>comments and shares per 1,000 views</td></tr><tr><td><b>Educate</b></td><td>saves and shares per 1,000 views</td></tr><tr><td><b>Sell</b></td><td>link clicks</td></tr></table>
- <p class="muted" style="margin:10px 0 0">Each post is compared with your own usual post, not with other creators.</p></details>`;
- if(!uniq.length)return `<h2>Post <span class="sc">report</span></h2><div class="card"><p class="muted" style="margin:0">After your first Muse paste, every post shows up here. Pick what it was for, and you'll see whether it did its job and what to change.</p></div>${guide}`;
+ <p class="muted" style="margin:10px 0 0">Each post is compared with your own usual post, not with other creators.</p></div></details>`;
+ if(!uniq.length)return `<h2>Post report</h2><div class="card"><p class="muted" style="margin:0">After your first Muse paste, every post shows up here. Pick what it was for, and you'll see whether it did its job and what to change.</p></div>${guide}`;
  const posts=uniq.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,15);
- return `<h2>Post <span class="sc">report</span></h2>${posts.map(p=>{const key=pkey(p),pu=pur[key]||"";const J=pu?judge(p,pu,uniq):null;const c=cl[key];
+ return `<h2>Post report</h2>${fold("g-rep","Your last "+posts.length+" posts",posts.map(p=>{const key=pkey(p),pu=pur[key]||"";const J=pu?judge(p,pu,uniq):null;const c=cl[key];
   const nums=[["views",k(p.views||0)],p.watch!=null?["watch",p.watch+"s"]:null,["comments",k(p.comments||0)],["shares",k(p.shares||0)],["saves",k(p.saves||0)],["follows",k(p.follows||0)],p.visits!=null?["visits",k(p.visits)]:null,p.clicks!=null?["clicks",k(p.clicks)]:null].filter(Boolean);
   return `<div class="card"><div class="row"><div><div class="t" style="font-weight:600">${esc(p.caption)}</div><div class="muted" style="font-size:12px">${esc(p.date)} · ${esc(p.type)}</div></div>
   <select data-purpose="${esc(key)}" aria-label="What this post was for" style="max-width:44%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 8px"><option value="">What was it for?</option>${PURPOSES.map(([n,d])=>`<option value="${n}"${pu===n?" selected":""}>${n}</option>`).join("")}</select></div>
   <div class="muted" style="font-size:13px;margin-top:8px">${nums.map(([a,b])=>`${b} ${a}`).join(" · ")}</div>
-  ${J?`<div style="margin-top:10px"><span class="pill ${J.score}">${esc(J.verdict)}</span></div><div class="take"><em>Plain English</em>${esc(c&&c.verdict?c.verdict:J.line+(J.pattern?" "+J.pattern:""))}${c&&c.next?`<br><b>Next:</b> ${esc(c.next)}`:""}</div>`:""}</div>`}).join("")}${guide}`}
+  ${J?`<div style="margin-top:10px"><span class="pill ${J.score}">${esc(J.verdict)}</span></div><div class="take"><em>Plain English</em>${esc(c&&c.verdict?c.verdict:J.line+(J.pattern?" "+J.pattern:""))}${c&&c.next?`<br><b>Next:</b> ${esc(c.next)}`:""}</div>`:""}</div>`}).join(""),null,false)}${guide}`}
 function vIdeas(){const ideas=D.ideas||[],series=D.series||[];
  const names=pillarNames(),groups=[...names,...[...new Set(ideas.map(x=>x.pillar))].filter(n=>!names.includes(n))];
  const chip=(id,l,n)=>`<button class="chip${ideaF===id?" on":""}" data-idf="${id}">${l} · ${n}</button>`;
  const card=x=>{const id="idea-"+(x.id||x.idea),on=!!doneMap()[id];return `<div class="card item${on?" done":""}"><button class="chkwrap" data-done="${esc(id)}" aria-label="Mark posted"><span class="chk${on?" on":""}"></span></button><div class="it"><div class="row"><div class="t">${esc(x.idea)}</div>${x.tag?`<span class="pill${/ask/i.test(x.tag)?" n":/helpful/i.test(x.tag)?" g":""}">${esc(x.tag)}</span>`:""}</div>${on?"":`<div class="take" style="font-style:normal">“${esc(x.hook)}”</div><div class="d">${esc(x.format||"")}</div>`}</div></div>`};
  return `<h1 style="margin:6px 0 4px">Ideas</h1><div class="muted">Everything we come up with lands here. Tick an idea once it's posted.</div>
  <div class="chips" style="margin-top:12px">${chip("content","Content ideas",ideas.length)}${chip("series","Series",series.length)}</div>
- ${ideaF==="content"?`${typeof D.ideasNote==="string"?`<p class="muted" style="margin-top:0">${esc(D.ideasNote)}</p>`:""}${groups.map(g=>{const xs=ideas.filter(x=>x.pillar===g);return xs.length?`<h2>${esc(g)}</h2>${xs.map(card).join("")}`:""}).join("")}`
- :`<p class="muted" style="margin-top:0">For the 9 months Stephen is deployed.</p>${series.map(x=>`<div class="card"><div class="row"><h3>${esc(x.name)}</h3><span class="pill t">${esc(x.cadence)}</span></div><div class="muted" style="margin-top:4px">${esc(x.pillar)} · ${esc(x.format)}</div><div style="margin-top:8px;font-size:14.5px">${esc(x.why)}</div>${(x.episodes||[]).length?`<ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px">${x.episodes.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:""}</div>`).join("")}${typeof D.seriesNote==="string"?`<div class="card"><div class="take" style="margin:0"><em>Safety</em>${esc(D.seriesNote.replace(/^Safety note while he's gone: /,""))}</div></div>`:""}`}`}
+ ${ideaF==="content"?`${typeof D.ideasNote==="string"?`<p class="muted" style="margin-top:0">${esc(D.ideasNote)}</p>`:""}${groups.map(g=>{const xs=ideas.filter(x=>x.pillar===g);return xs.length?fold("id-"+slug(g),esc(g),xs.map(card).join(""),xs.filter(x=>!doneMap()["idea-"+(x.id||x.idea)]).length,g===groups[0]):""}).join("")}`
+ :`<p class="muted" style="margin-top:0">For the 9 months Stephen is deployed.</p>${series.map(x=>`<details class="card offer"><summary><div class="row"><h3>${esc(x.name)}</h3><span class="pill t">${esc(x.cadence)}</span></div><div class="muted" style="margin-top:4px">${esc(x.pillar)}</div><div class="hint">Show more</div></summary><div><div class="muted" style="margin-top:4px">${esc(x.format)}</div><div style="margin-top:8px;font-size:14.5px">${esc(x.why)}</div>${(x.episodes||[]).length?`<ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px">${x.episodes.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:""}</div></details>`).join("")}${typeof D.seriesNote==="string"?`<div class="card"><div class="take" style="margin:0"><em>Safety</em>${esc(D.seriesNote.replace(/^Safety note while he's gone: /,""))}</div></div>`:""}`}`}
 
 function vPitch(){const p=D.pitch||[];
  return `<h1 style="margin:6px 0 4px">Pitch</h1><div class="muted">Brands worth going after. You send every pitch yourself.</div>
  ${typeof D.pitchNote==="string"?`<div class="card" style="margin-top:14px"><div class="take" style="margin:0"><em>Note</em>${esc(D.pitchNote)}</div></div>`:""}
- ${p.map(x=>{const id="p-"+x.brand,on=!!doneMap()[id];return `<div class="card"><div class="row"><h3>${esc(x.brand)}</h3><span class="pill t">${esc(x.cat)}</span></div>
+ ${(()=>{const cats=[...new Set(p.map(x=>x.cat))];const card=x=>{const id="p-"+x.brand,on=!!doneMap()[id];return `<div class="card"><div class="row"><h3>${esc(x.brand)}</h3><span class="pill t">${esc(x.cat)}</span></div>
  <div class="muted" style="margin-top:4px">${esc(x.why)} · ${esc(x.pay)}</div><div style="margin-top:8px;font-size:14.5px"><b>Next:</b> ${esc(x.next)}</div>
- <div class="links"><button class="btn${on?" p":""}" data-done="${esc(id)}">${on?"Pitched":"Mark pitched"}</button></div></div>`}).join("")}`}
+ <div class="links"><button class="btn${on?" p":""}" data-done="${esc(id)}">${on?"Pitched":"Mark pitched"}</button></div></div>`};return cats.map((c,i)=>{const xs=p.filter(x=>x.cat===c);return fold("p-"+slug(c),esc(c),xs.map(card).join(""),xs.filter(x=>!doneMap()["p-"+x.brand]).length,i===0)}).join("")})()}`}
 
 function settings(){const last=Object.values(UPD).sort().pop()||"";
  const el=document.createElement("div");el.className="sheet";el.innerHTML=`<div class="pane"><h3>Settings</h3>
@@ -444,7 +481,7 @@ async function savePaste(){const txt=$("#museIn").value;const posts=[];let accou
 function render(){if(!D)return;
  const views={today:vToday,money:vMoney,inbox:vInbox,ideas:vIdeas,grow:vGrow,pitch:vPitch};if(!views[tab])tab="today";
  const y=tab===render.last?window.scrollY:0;render.last=tab;
- document.getElementById("app").innerHTML=`<div class="wrap">${header()}${views[tab]()}</div>${nav()}`;
+ render.pending=false;document.getElementById("app").innerHTML=`${band()}<div class="wrap">${views[tab]()}</div>${nav()}`;
  window.scrollTo(0,y);
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;localStorage.setItem(LT,tab);render()});
  document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>toggleDone(b.dataset.done));
@@ -463,6 +500,8 @@ function render(){if(!D)return;
  const am=$("#addMine");if(am)am.onsubmit=e=>{e.preventDefault();const v=$("#mineIn").value.trim();if(!v)return;const m=Array.isArray(D.mytasks)?D.mytasks.slice():[];m.push({t:v,done:false,at:new Date().toISOString().slice(0,10)});put("mytasks",m);render()};
  const cm=$("#clearMine");if(cm)cm.onclick=()=>{put("mytasks",(D.mytasks||[]).filter(m=>!m.done));render()};
  $("#gear").onclick=settings;
+ $("#syncBtn").onclick=async()=>{$("#syncBtn").textContent="Syncing…";LASTJ="";await load();toast(Object.keys(Q).length?"Still offline.":"Up to date.")};
+ document.querySelectorAll("details[data-k]").forEach(d=>d.addEventListener("toggle",()=>{OPEN[d.dataset.k]=d.open;try{localStorage.setItem("kcc_open",JSON.stringify(OPEN))}catch(e){}}));
  document.querySelectorAll("[data-deal]").forEach(b=>b.onclick=()=>dealSheet(b.dataset.deal));
  const ad=$("#addDeal");if(ad)ad.onclick=()=>dealSheet(null);
  const eg=$("#editGoals");if(eg)eg.onclick=goalsSheet;
@@ -472,5 +511,8 @@ function render(){if(!D)return;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 if(PASS){if(D)render();load(true)}else renderGate("");
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&PASS)load(true)});
+window.addEventListener("online",()=>{if(PASS)load(true)});
+document.addEventListener("focusout",()=>setTimeout(()=>{if(render.pending&&!busy())render()},300));
+setInterval(()=>{if(PASS&&document.visibilityState==="visible")load(true);else refreshBand()},45000);
 </script>
 </body></html>
