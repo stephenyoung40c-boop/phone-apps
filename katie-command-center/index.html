@@ -461,7 +461,7 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  <div class="hero" style="margin-top:14px"><div class="row"><div><div class="big">${k(F.f)}</div><p>followers${F.at?` · ${fmtD(F.at)}`:""}</p></div>${ft?`<div style="text-align:right"><div class="sc" style="font-size:14px">goal</div><b style="font-weight:800;font-size:24px;color:var(--navy)">${k(ft)}</b><div class="muted" style="font-size:12px">by ${fmtD((g.followers||{}).by)}</div></div>`:""}</div>${ft?`<div class="bar"><i style="width:${pct}%"></i></div>`:""}</div>
  ${vIg()}
 
- <div class="tiles">${lastAcc?`<div class="tile"><b>${k(lastAcc.reach30||0)}</b><span>30-day reach</span></div><div class="tile"><b>${k(lastAcc.reach7||0)}</b><span>7-day reach</span></div>`:`<div class="tile"><b>–</b><span>30-day reach</span></div><div class="tile"><b>–</b><span>7-day reach</span></div>`}<div class="tile"><b>${g.income?money(g.income.target):"–"}</b><span>${esc((g.income||{}).label||"income goal")}</span></div></div>
+ <div class="tiles">${lastAcc?`<div class="tile"><b>${k(lastAcc.reach30||0)}</b><span>30-day reach</span></div><div class="tile"><b>${k(lastAcc.reach7||0)}</b><span>7-day reach</span></div>`:`<div class="tile"><b>–</b><span>30-day reach</span></div><div class="tile"><b>–</b><span>7-day reach</span></div>`}${(D.igstats||{}).profileViews7?`<div class="tile"><b>${k(D.igstats.profileViews7)}</b><span>profile visits, 7 days</span></div>`:""}</div>
  ${g.note&&g.suggested?`<p class="muted" style="margin:0 0 6px">${esc(g.note)}</p>`:""}${igOn()?"":`<button class="btn" id="editGoals">Change goals</button>`}
  ${vInsights()}
  <h2>Your numbers</h2>
