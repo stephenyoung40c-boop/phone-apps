@@ -520,7 +520,8 @@ function render(){if(!D)return;
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 const PREVIEW=/[?&]preview\b/.test(location.search);
-if(PREVIEW){PASS="";D=SAMPLE();window.put=put=async(p,d)=>{D[p]=d;render();return true};render();document.title="Katie HQ preview"}
+if(PREVIEW){const w=+(new URLSearchParams(location.search).get("w")||0);if(w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}
+ PASS="";D=SAMPLE();window.put=put=async(p,d)=>{D[p]=d;render();return true};render();document.title="Katie HQ preview"}
 else if(PASS){if(D)render();load(true)}else renderGate("");
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&PASS)load(true)});
 window.addEventListener("online",()=>{if(PASS)load(true)});
