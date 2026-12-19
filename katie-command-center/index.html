@@ -506,6 +506,9 @@ function vDMs(){const M=D.igdms;if(!M||!(D.ig||{}).connected)return"";const H=ig
   return `<div class="card"><div class="row"><b>@${esc(c.user)}</b><span class="pill ${open?"g":"t"}">${open?"Can reply here":"Over 24 hours"}</span></div>
   <div style="margin-top:6px">${esc(c.text)}</div><textarea id="dt-${esc(c.id)}" style="min-height:70px;margin-top:10px">${esc(r.text||"")}</textarea>
   <div class="links"><button class="btn p" data-dsend="${esc(c.id)}">${open?"Send reply":"Copy and open chat"}</button><button class="btn" data-dskip="${esc(c.id)}">Done</button></div></div>`}).join("")}
+// Two taps to send or hide: the first tap asks, the second does it (Stephen, Dec 19).
+function armed(b,ask){if(b.dataset.armed)return true;const was=b.textContent;b.dataset.armed="1";b.textContent=ask;b.style.background="var(--rust)";b.style.borderColor="var(--rust)";b.style.color="#fff";
+ clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.armed;b.textContent=was;b.style.background=b.style.borderColor=b.style.color=""},5000);return false}
 async function igAct(route,body){try{const r=await fetch(IGFN+"/"+route,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:PASS,...body})});return await r.json()}catch(e){return{ok:false,error:"offline"}}}
 async function copyOpen(text,url){try{await navigator.clipboard.writeText(text)}catch(e){}if(url)window.open(url,"_blank","noopener")}
 
@@ -758,18 +761,18 @@ function render(){if(!D)return;
  const ls=$("#luSave");if(ls)ls.onclick=async()=>{const n=notes();const list=(n.peers||[]).filter(h=>String(h).toLowerCase()!==String(LOOKUP.handle).toLowerCase());if(list.length>=6){toast("You can compare up to 6 accounts. Remove one first.");return}n.peers=[...list,LOOKUP.handle];await saveNotes(n);
   const g=D.igstats||{};D.igstats={...g,peers:[...((g.peers||[]).filter(p=>String(p.handle).toLowerCase()!==String(LOOKUP.handle).toLowerCase())),LOOKUP]};render();toast("Added. It refreshes every 4 hours.")};
  document.querySelectorAll("[data-unpeer]").forEach(b=>b.onclick=async()=>{const h=b.dataset.unpeer.toLowerCase();const n=notes();n.peers=(n.peers||[]).filter(x=>String(x).toLowerCase()!==h);await saveNotes(n);const g=D.igstats||{};D.igstats={...g,peers:(g.peers||[]).filter(p=>String(p.handle).toLowerCase()!==h)};render()});
- document.querySelectorAll("[data-csend]").forEach(b=>b.onclick=async()=>{const id=b.dataset.csend,c=((D.igcomments||{}).items||[]).find(x=>x.id===id);const t=($("#ct-"+id)||{}).value||"";if(!t.trim()){toast("Write a reply first.");return}
+ document.querySelectorAll("[data-csend]").forEach(b=>b.onclick=async()=>{if(!armed(b,"Tap again to send"))return;const id=b.dataset.csend,c=((D.igcomments||{}).items||[]).find(x=>x.id===id);const t=($("#ct-"+id)||{}).value||"";if(!t.trim()){toast("Write a reply first.");return}
   b.disabled=true;b.textContent="Sending…";const j=await igAct("reply",{id,text:t.trim()});
   if(j.ok){await igMark(id,"r");toast("Reply posted.");render();return}
   if(j.error==="locked"){await copyOpen(t.trim(),c&&safeUrl(c.link));toast("Copied. Paste it under the comment. One-tap sending starts once the passcode is locked.");await igMark(id,"r");render();return}
-  b.disabled=false;b.textContent="Send reply";toast(/permission/i.test(j.error||"")?"Tap Connect Instagram once more, then try again.":"Instagram didn't take it. Try again.")});
- document.querySelectorAll("[data-chide]").forEach(b=>b.onclick=async()=>{const id=b.dataset.chide,c=((D.igcomments||{}).items||[]).find(x=>x.id===id);b.disabled=true;const j=await igAct("hide",{id});
+  delete b.dataset.armed;b.style.background=b.style.borderColor=b.style.color="";b.disabled=false;b.textContent="Send reply";toast(/permission/i.test(j.error||"")?"Tap Connect Instagram once more, then try again.":"Instagram didn't take it. Try again.")});
+ document.querySelectorAll("[data-chide]").forEach(b=>b.onclick=async()=>{if(!armed(b,"Tap again to hide"))return;const id=b.dataset.chide,c=((D.igcomments||{}).items||[]).find(x=>x.id===id);b.disabled=true;const j=await igAct("hide",{id});
   if(j.ok){await igMark(id,"h");toast("Hidden. Only they can still see it.");render();return}
   if(j.error==="locked"){if(c)window.open(safeUrl(c.link),"_blank","noopener");toast("Opened the post. Swipe left on the comment to hide it. One-tap hiding starts once the passcode is locked.");await igMark(id,"h");render();return}
   b.disabled=false;toast("Instagram didn't take it. Try again.")});
  document.querySelectorAll("[data-cskip]").forEach(b=>b.onclick=async()=>{await igMark(b.dataset.cskip,"s");render()});
  const csa=$("#cSkipAll");if(csa)csa.onclick=async()=>{const R=igR().c||{},H=igc();const n=notes();n.igc={...(n.igc||{})};for(const c of ((D.igcomments||{}).items||[]))if((R[c.id]||{}).kind==="skip"&&!H[c.id])n.igc[c.id]="s:"+iso();await saveNotes(n);render()};
- document.querySelectorAll("[data-dsend]").forEach(b=>b.onclick=async()=>{const id=b.dataset.dsend,c=((D.igdms||{}).items||[]).find(x=>x.id===id);const t=(($("#dt-"+id)||{}).value||"").trim();if(!c)return;if(!t){toast("Write a reply first.");return}
+ document.querySelectorAll("[data-dsend]").forEach(b=>b.onclick=async()=>{if(!armed(b,"Tap again to send"))return;const id=b.dataset.dsend,c=((D.igdms||{}).items||[]).find(x=>x.id===id);const t=(($("#dt-"+id)||{}).value||"").trim();if(!c)return;if(!t){toast("Write a reply first.");return}
   const open=c.lastIn&&Date.now()-Date.parse(c.lastIn)<24*36e5;const chat="https://ig.me/m/"+encodeURIComponent(c.user);
   if(open){b.disabled=true;b.textContent="Sending…";const j=await igAct("dm",{to:c.igsid,text:t});if(j.ok){await igMark(id,"r");toast("Sent.");render();return}
    if(j.error!=="locked"&&j.error!=="window"){b.disabled=false;b.textContent="Send reply";toast("Instagram didn't take it. Try again.");return}}
