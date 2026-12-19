@@ -77,8 +77,8 @@ textarea{min-height:120px;resize:vertical}
 label.f{display:block;font-size:13px;color:var(--soft);margin:10px 0 4px}
 .add{display:flex;gap:8px;margin-top:10px}.add input{flex:1}
 nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-nav button{border:0;background:transparent;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--soft);position:relative}
+nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav button{border:0;background:transparent;min-height:58px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--soft);position:relative}
 nav button.on{color:var(--rust)}
 nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--rust);color:#fff;font-size:10px;border-radius:999px;padding:0 5px;min-width:16px;line-height:16px}
 .gate{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px 24px;background:var(--blush);text-align:center}
@@ -102,8 +102,8 @@ html{overflow-x:hidden}
 "use strict";
 const SB="https://mazzewarqaggymzjbnll.supabase.co",SBK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1henpld2FycWFnZ3ltempibmxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2MjQ2MjgsImV4cCI6MjA5OTIwMDYyOH0.azsdRl514nmyO5z7i1H7gJ1fvn8rFSVuI7URjn11SJE";
 const LK="kcc_pass",LD="kcc_data",LT="kcc_tab";
-const MUSE_Q="List every Instagram post and Reel I shared in the last 7 days. Put each post on its own line in exactly this format, with no table, no bullets and nothing else:\nPOST | date (MM/DD/YYYY) | Reel, Carousel or Photo | first 5 words of the caption | views | reach | likes | comments | saves | shares | follows\nAfter the posts, add one last line:\nACCOUNT | today's date (MM/DD/YYYY) | followers | reach last 7 days | reach last 30 days\nUse full numbers (12400, not 12.4K) and write 0 for any number you don't have.";
-let PASS="",D=null,UPD={},tab="today",inboxF="reply",pendingSave=false;
+const MUSE_Q="List every Instagram post and Reel I shared in the last 7 days. Put each post on its own line in exactly this format, with no table, no bullets and nothing else:\nPOST | date (MM/DD/YYYY) | Reel, Carousel or Photo | first 5 words of the caption | views | reach | likes | comments | saves | shares | follows | average watch time in seconds | percent of views from non-followers | profile visits | link clicks\nAfter the posts, add one last line:\nACCOUNT | today's date (MM/DD/YYYY) | followers | reach last 7 days | reach last 30 days\nUse full numbers (12400, not 12.4K) and write 0 for any number you don't have.";
+let PASS="",D=null,UPD={},tab="today",inboxF="reply",ideaF="content";
 try{PASS=localStorage.getItem(LK)||"";const c=JSON.parse(localStorage.getItem(LD)||"null");if(c){D=c.data;UPD=c.updated||{}}tab=localStorage.getItem(LT)||"today"}catch(e){}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -121,6 +121,7 @@ money:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="
 inbox:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/>',
 grow:'<path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/>',
 pitch:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+ideas:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
 gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
 mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/>'};
 const ico=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`;
@@ -146,7 +147,7 @@ const doneMap=()=>D.done&&typeof D.done==="object"&&!Array.isArray(D.done)?D.don
 function toggleDone(id){const m={...doneMap()};if(m[id])delete m[id];else m[id]=new Date().toISOString().slice(0,10);put("done",m);render()}
 
 function header(){return `<div class="top"><span class="brand">The Katie Young</span><button class="icon-btn" id="gear" aria-label="Settings">${ico("gear")}</button></div>`}
-function nav(){const open=(D.today||[]).filter(t=>!doneMap()[t.id]).length;const tabs=[["today","Today"],["money","Money"],["inbox","Inbox"],["grow","Grow"],["pitch","Pitch"]];
+function nav(){const open=(D.today||[]).filter(t=>!doneMap()[t.id]).length;const tabs=[["today","Today"],["money","Money"],["inbox","Inbox"],["ideas","Ideas"],["grow","Grow"],["pitch","Pitch"]];
  return `<nav><div class="in">${tabs.map(([id,l])=>`<button data-tab="${id}" class="${tab===id?"on":""}" aria-label="${l}">${ico(id)}${l}${id==="today"&&open?`<span class="badge">${open}</span>`:""}</button>`).join("")}</div></nav>`}
 
 function vTodo(t){const on=!!doneMap()[t.id];const u=safeUrl(t.link);
@@ -208,12 +209,13 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  const byType={};uniq.forEach(p=>{const t=p.type||"Other";(byType[t]=byType[t]||[]).push(p)});
  const lastAcc=ents.length?ents[ents.length-1].account:null;
  const ck=D.checklist||[],ckDone=ck.filter(c=>doneMap()[c.id]).length;
- const ideas=D.ideas||[];
  return `<h1 style="margin:6px 0 4px">Grow</h1><div class="muted">Your numbers, your pillars, your goals.</div>
  <div class="hero" style="margin-top:14px"><div class="row"><div><div class="big">${k(F.f)}</div><p>followers${F.at?` · ${fmtD(F.at)}`:""}</p></div>${ft?`<div style="text-align:right"><div class="sc" style="font-size:24px">goal</div><b style="font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--navy)">${k(ft)}</b><div class="muted" style="font-size:12px">by ${fmtD((g.followers||{}).by)}</div></div>`:""}</div>${ft?`<div class="bar"><i style="width:${pct}%"></i></div>`:""}</div>
  <div class="tiles">${lastAcc?`<div class="tile"><b>${k(lastAcc.reach30||0)}</b><span>reach, 30 days</span></div><div class="tile"><b>${k(lastAcc.reach7||0)}</b><span>reach, 7 days</span></div>`:`<div class="tile"><b>–</b><span>reach, 30 days</span></div><div class="tile"><b>–</b><span>reach, 7 days</span></div>`}<div class="tile"><b>${g.income?money(g.income.target):"–"}</b><span>${esc((g.income||{}).label||"income goal")}</span></div></div>
  ${g.note&&g.suggested?`<p class="muted" style="margin:0 0 6px">${esc(g.note)}</p>`:""}<button class="btn" id="editGoals">Change goals</button>
  <h2>What's <span class="sc">working</span></h2>
+ ${vComments(uniq)}
+ ${vReport(uniq)}
  ${uniq.length?`<div class="card"><h3>Top posts by views</h3><table style="margin-top:8px"><tr><th>Post</th><th class="r">Views</th><th class="r">Saves+shares /1K</th></tr>${top.map(p=>`<tr><td>${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${esc(p.type)}</div></td><td class="r">${k(p.views||0)}</td><td class="r">${ss(p).toFixed(1)}</td></tr>`).join("")}</table>
  <table style="margin-top:14px"><tr><th>Format</th><th class="r">Posts</th><th class="r">Avg views</th></tr>${Object.entries(byType).map(([t,a])=>`<tr><td>${esc(t)}</td><td class="r">${a.length}</td><td class="r">${k(a.reduce((x,p)=>x+(p.views||0),0)/a.length)}</td></tr>`).join("")}</table>
  <p class="muted" style="margin:10px 0 0">Saves and shares per 1,000 views shows which posts people value enough to keep or send.</p></div>`:""}
@@ -228,9 +230,62 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  ${s.pillars?`<h2>Your <span class="sc">pillars</span></h2><div class="card">${s.pillars.map((p,i)=>`<div class="pillar"><span class="num">${i+1}</span><b>${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}</div>
  <div class="card"><h3>Not yet</h3>${(s.notYet||[]).map(p=>`<div class="pillar"><b style="font-size:17px">${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}</div>
  <div class="card"><h3>Do this</h3><ul style="margin:8px 0 0;padding-left:18px">${(s.moves||[]).map(m=>`<li style="margin:6px 0">${esc(m)}</li>`).join("")}</ul></div>`:""}
- ${ideas.length?`<h2>Video <span class="sc">ideas</span></h2>${typeof D.ideasNote==="string"?`<p class="muted" style="margin-top:-4px">${esc(D.ideasNote)}</p>`:""}${ideas.map((x,i)=>{const id="idea-"+i,on=!!doneMap()[id];return `<div class="card item${on?" done":""}"><button class="chkwrap" data-done="${id}" aria-label="Mark filmed"><span class="chk${on?" on":""}"></span></button><div class="it"><div class="t">${esc(x.idea)}</div><div class="d">“${esc(x.hook)}” · ${esc(x.format)}</div></div></div>`}).join("")}`:""}
  ${ck.length?`<h2>Ready for <span class="sc">management</span></h2><div class="card"><div class="row"><div class="muted">${ckDone} of ${ck.length} done</div><div class="muted">${Math.round(ckDone/ck.length*100)}%</div></div><div class="bar" style="margin-bottom:8px"><i style="width:${ckDone/ck.length*100}%;background:var(--sage)"></i></div>
  ${ck.map(c=>{const on=!!doneMap()[c.id];return `<div class="item${on?" done":""}" style="padding:6px 0;border-top:1px solid var(--line)"><button class="chkwrap" data-done="${esc(c.id)}" aria-label="Mark done"><span class="chk${on?" on":""}"></span></button><div class="it" style="padding-top:6px"><div class="t" style="font-weight:500">${esc(c.t)}</div>${c.n&&!on?`<div class="d" style="margin-top:2px">${esc(c.n)}</div>`:""}</div></div>`}).join("")}</div>`:""}`}
+
+const pkey=p=>p.date+"|"+p.caption;
+function pillarNames(){const ps=((D.strategy||{}).pillars||[]).map(p=>p.name);return ps.length?ps:["Mom + army wife life","Fitness journey","Social media growth"]}
+function vComments(uniq){const tags=(D.stats&&D.stats.tags)||{};const names=pillarNames();
+ if(!uniq.length)return `<div class="card"><h3>Comments per post, by pillar</h3><p class="muted" style="margin:6px 0 0">Fills in after your first Muse paste. Comments are your main goal, so this is the number to watch.</p></div>`;
+ const rows=names.map(n=>{const ps=uniq.filter(p=>tags[pkey(p)]===n);const avg=f=>ps.length?ps.reduce((a,p)=>a+(p[f]||0),0)/ps.length:0;return{n,c:ps.length,com:avg("comments"),v:avg("views")}});
+ const untagged=uniq.filter(p=>!tags[pkey(p)]).slice(0,12);
+ return `<div class="card"><h3>Comments per post, by pillar</h3><table style="margin-top:8px"><tr><th>Pillar</th><th class="r">Posts</th><th class="r">Avg comments</th><th class="r">Avg views</th></tr>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td class="r">${r.c}</td><td class="r">${r.c?r.com.toFixed(1):"–"}</td><td class="r">${r.c?k(r.v):"–"}</td></tr>`).join("")}</table>
+ ${untagged.length?`<p class="muted" style="margin:12px 0 4px">Tag each post with its pillar:</p>${untagged.map(p=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><div style="font-size:14px">${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${k(p.comments||0)} comments</div></div><select data-tag="${esc(pkey(p))}" style="max-width:46%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 8px"><option value="">Pillar</option>${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select></div>`).join("")}`:""}</div>`}
+const PURPOSES=[["Connect","Let people into your life"],["Reach","Get in front of new people"],["Engage","Start a conversation"],["Educate","Teach something worth saving"],["Sell","Get clicks or sales"]];
+const med=a=>{a=a.filter(x=>x!=null&&!isNaN(x)).sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const per1k=(p,f)=>p.views?f(p)/p.views*1000:0;
+const M={views:p=>p.views||0,watch:p=>p.watch,com:p=>per1k(p,q=>q.comments||0),eng:p=>per1k(p,q=>(q.comments||0)+(q.shares||0)),edu:p=>per1k(p,q=>(q.saves||0)+(q.shares||0)),follows:p=>p.follows||0,visits:p=>p.visits,clicks:p=>p.clicks,nonf:p=>p.nonf};
+function judge(p,purpose,all){
+ const base={};for(const key in M)base[key]=med(all.map(M[key]));
+ const hi=key=>{const v=M[key](p),b=base[key];if(v==null||b==null)return null;return v>=b};
+ const w=hi("watch"),v=hi("views"),e=hi("eng");
+ let pattern="";
+ if(w===true&&v===false&&e===false)pattern="Good content, weak hook or reach. Keep the idea and rewrite the first 2 seconds and the caption.";
+ else if(w===false&&v===true&&e===false)pattern="The hook worked, but the middle lost them. Get to the point faster and cut the slow part.";
+ else if(v===false&&w===true&&e===true)pattern="Your core fans loved it. A great community post. Make more like it and sharpen the hook so more people see it.";
+ const checks={Connect:["watch","com"],Reach:["views","follows","visits","nonf"],Engage:["eng"],Educate:["edu"],Sell:["clicks"]}[purpose]||[];
+ const res=checks.map(hi).filter(x=>x!==null);
+ const label={watch:"watch time",com:"comments per view",views:"views",follows:"follows",visits:"profile visits",nonf:"non-follower views",eng:"comments and shares per view",edu:"saves and shares per view",clicks:"link clicks"};
+ const missing=checks.filter(key=>hi(key)===null).map(key=>label[key]);
+ let score="",line="";
+ if(!res.length){score="t";line=`Add ${andList(missing)||"more numbers"} to judge this one.`}
+ else{const n=res.filter(Boolean).length;
+  if(n===res.length){score="g";line=`Did its job. Its ${andList(checks.filter(key=>hi(key)).map(key=>label[key]))} beat your usual post.`}
+  else if(n===0){score="";line=`Missed. Its ${andList(checks.filter(key=>hi(key)===false).map(key=>label[key]))} came in under your usual post.`}
+  else{score="n";line=`Partly. Strong ${andList(checks.filter(key=>hi(key)).map(key=>label[key]))}, weak ${andList(checks.filter(key=>hi(key)===false).map(key=>label[key]))}.`}}
+ return{score,line,pattern,verdict:score==="g"?"Did its job":score==="n"?"Partly":score==="t"?"Not enough data":"Missed"}}
+function vReport(uniq){const st=D.stats||{},pur=st.purpose||{},cl=(D.reports&&typeof D.reports==="object")?D.reports:{};
+ const guide=`<details class="card"><summary>How each purpose is judged</summary><table style="margin-top:8px">
+ <tr><td><b>Connect</b></td><td>watch time and comments</td></tr><tr><td><b>Reach</b></td><td>views, non-follower views, profile visits, follows</td></tr>
+ <tr><td><b>Engage</b></td><td>comments and shares per 1,000 views</td></tr><tr><td><b>Educate</b></td><td>saves and shares per 1,000 views</td></tr><tr><td><b>Sell</b></td><td>link clicks</td></tr></table>
+ <p class="muted" style="margin:10px 0 0">Each post is compared with your own usual post, not with other creators.</p></details>`;
+ if(!uniq.length)return `<h2>Post <span class="sc">report</span></h2><div class="card"><p class="muted" style="margin:0">After your first Muse paste, every post shows up here. Pick what it was for, and you'll see whether it did its job and what to change.</p></div>${guide}`;
+ const posts=uniq.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,15);
+ return `<h2>Post <span class="sc">report</span></h2>${posts.map(p=>{const key=pkey(p),pu=pur[key]||"";const J=pu?judge(p,pu,uniq):null;const c=cl[key];
+  const nums=[["views",k(p.views||0)],p.watch!=null?["watch",p.watch+"s"]:null,["comments",k(p.comments||0)],["shares",k(p.shares||0)],["saves",k(p.saves||0)],["follows",k(p.follows||0)],p.visits!=null?["visits",k(p.visits)]:null,p.clicks!=null?["clicks",k(p.clicks)]:null].filter(Boolean);
+  return `<div class="card"><div class="row"><div><div class="t" style="font-weight:600">${esc(p.caption)}</div><div class="muted" style="font-size:12px">${esc(p.date)} · ${esc(p.type)}</div></div>
+  <select data-purpose="${esc(key)}" aria-label="What this post was for" style="max-width:44%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 8px"><option value="">What was it for?</option>${PURPOSES.map(([n,d])=>`<option value="${n}"${pu===n?" selected":""}>${n}</option>`).join("")}</select></div>
+  <div class="muted" style="font-size:13px;margin-top:8px">${nums.map(([a,b])=>`${b} ${a}`).join(" · ")}</div>
+  ${J?`<div style="margin-top:10px"><span class="pill ${J.score}">${esc(J.verdict)}</span></div><div class="take"><em>Plain English</em>${esc(c&&c.verdict?c.verdict:J.line+(J.pattern?" "+J.pattern:""))}${c&&c.next?`<br><b>Next:</b> ${esc(c.next)}`:""}</div>`:""}</div>`}).join("")}${guide}`}
+function vIdeas(){const ideas=D.ideas||[],series=D.series||[];
+ const names=pillarNames(),groups=[...names,...[...new Set(ideas.map(x=>x.pillar))].filter(n=>!names.includes(n))];
+ const chip=(id,l,n)=>`<button class="chip${ideaF===id?" on":""}" data-idf="${id}">${l} · ${n}</button>`;
+ const card=x=>{const id="idea-"+(x.id||x.idea),on=!!doneMap()[id];return `<div class="card item${on?" done":""}"><button class="chkwrap" data-done="${esc(id)}" aria-label="Mark posted"><span class="chk${on?" on":""}"></span></button><div class="it"><div class="row"><div class="t">${esc(x.idea)}</div>${x.tag?`<span class="pill${/ask/i.test(x.tag)?" n":/helpful/i.test(x.tag)?" g":""}">${esc(x.tag)}</span>`:""}</div>${on?"":`<div class="take" style="font-style:normal">“${esc(x.hook)}”</div><div class="d">${esc(x.format||"")}</div>`}</div></div>`};
+ return `<h1 style="margin:6px 0 4px">Ideas</h1><div class="muted">Everything we come up with lands here. Tick an idea once it's posted.</div>
+ <div class="chips" style="margin-top:12px">${chip("content","Content ideas",ideas.length)}${chip("series","Series",series.length)}</div>
+ ${ideaF==="content"?`${typeof D.ideasNote==="string"?`<p class="muted" style="margin-top:0">${esc(D.ideasNote)}</p>`:""}${groups.map(g=>{const xs=ideas.filter(x=>x.pillar===g);return xs.length?`<h2>${esc(g)}</h2>${xs.map(card).join("")}`:""}).join("")}`
+ :`<p class="muted" style="margin-top:0">For the 9 months Stephen is deployed.</p>${series.map(x=>`<div class="card"><div class="row"><h3>${esc(x.name)}</h3><span class="pill t">${esc(x.cadence)}</span></div><div class="muted" style="margin-top:4px">${esc(x.pillar)} · ${esc(x.format)}</div><div style="margin-top:8px;font-size:14.5px">${esc(x.why)}</div>${(x.episodes||[]).length?`<ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px">${x.episodes.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:""}</div>`).join("")}${typeof D.seriesNote==="string"?`<div class="card"><div class="take" style="margin:0"><em>Safety</em>${esc(D.seriesNote.replace(/^Safety note while he's gone: /,""))}</div></div>`:""}`}`}
 
 function vPitch(){const p=D.pitch||[];
  return `<h1 style="margin:6px 0 4px">Pitch</h1><div class="muted">Brands worth going after. You send every pitch yourself.</div>
@@ -264,20 +319,23 @@ function num(x){x=String(x||"").trim().replace(/,/g,"");const m=/^([\d.]+)\s*([k
 function isoDate(x){const m=/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(x||"");if(!m)return String(x||"").trim();const y=m[3].length===2?"20"+m[3]:m[3];return `${y}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`}
 async function savePaste(){const txt=$("#museIn").value;const posts=[];let account=null;
  txt.split(/\n/).forEach(line=>{const c=line.split("|").map(s=>s.replace(/[*`]/g,"").trim());const tag=(c[0]||"").toUpperCase();
-  if(tag==="POST"&&c.length>=11)posts.push({date:isoDate(c[1]),type:c[2],caption:c[3],views:num(c[4]),reach:num(c[5]),likes:num(c[6]),comments:num(c[7]),saves:num(c[8]),shares:num(c[9]),follows:num(c[10])});
+  if(tag==="POST"&&c.length>=11)posts.push({date:isoDate(c[1]),type:c[2],caption:c[3],views:num(c[4]),reach:num(c[5]),likes:num(c[6]),comments:num(c[7]),saves:num(c[8]),shares:num(c[9]),follows:num(c[10]),watch:c.length>11?parseFloat(String(c[11]).replace(/[^\d.]/g,''))||0:null,nonf:c.length>12?parseFloat(String(c[12]).replace(/[^\d.]/g,''))||0:null,visits:c.length>13?num(c[13]):null,clicks:c.length>14?num(c[14]):null});
   else if(tag==="ACCOUNT"&&c.length>=5)account={date:isoDate(c[1]),followers:num(c[2]),reach7:num(c[3]),reach30:num(c[4])}});
  if(!posts.length&&!account){toast("I couldn't read that. Paste Muse's whole answer.");return}
  const ents=statsData().slice();ents.push({at:new Date().toISOString(),account,posts});
- await put("stats",{entries:ents.slice(-60)});render();toast(`Saved ${posts.length} post${posts.length===1?"":"s"}.`)}
+ await put("stats",{...(D.stats||{}),entries:ents.slice(-60)});render();toast(`Saved ${posts.length} post${posts.length===1?"":"s"}.`)}
 
 function render(){if(!D)return;
- const views={today:vToday,money:vMoney,inbox:vInbox,grow:vGrow,pitch:vPitch};if(!views[tab])tab="today";
+ const views={today:vToday,money:vMoney,inbox:vInbox,ideas:vIdeas,grow:vGrow,pitch:vPitch};if(!views[tab])tab="today";
  const y=tab===render.last?window.scrollY:0;render.last=tab;
  document.getElementById("app").innerHTML=`<div class="wrap">${header()}${views[tab]()}</div>${nav()}`;
  window.scrollTo(0,y);
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;localStorage.setItem(LT,tab);render()});
  document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>toggleDone(b.dataset.done));
  document.querySelectorAll("[data-if]").forEach(b=>b.onclick=()=>{inboxF=b.dataset.if;render()});
+ document.querySelectorAll("[data-idf]").forEach(b=>b.onclick=()=>{ideaF=b.dataset.idf;render()});
+ document.querySelectorAll("[data-purpose]").forEach(sel=>sel.onchange=()=>{const st={...(D.stats||{})};st.purpose={...(st.purpose||{}),[sel.dataset.purpose]:sel.value};put("stats",st);render()});
+ document.querySelectorAll("[data-tag]").forEach(sel=>sel.onchange=()=>{if(!sel.value)return;const st={...(D.stats||{})};st.tags={...(st.tags||{}),[sel.dataset.tag]:sel.value};put("stats",st);render()});
  document.querySelectorAll("[data-mine]").forEach(b=>b.onclick=()=>{const m=(D.mytasks||[]).slice();const i=+b.dataset.mine;m[i]={...m[i],done:!m[i].done};put("mytasks",m);render()});
  const am=$("#addMine");if(am)am.onsubmit=e=>{e.preventDefault();const v=$("#mineIn").value.trim();if(!v)return;const m=Array.isArray(D.mytasks)?D.mytasks.slice():[];m.push({t:v,done:false,at:new Date().toISOString().slice(0,10)});put("mytasks",m);render()};
  const cm=$("#clearMine");if(cm)cm.onclick=()=>{put("mytasks",(D.mytasks||[]).filter(m=>!m.done));render()};
