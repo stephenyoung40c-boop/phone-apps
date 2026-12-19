@@ -492,12 +492,14 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
 
 const pkey=p=>p.date+"|"+p.caption;
 function pillarNames(){const ps=((D.strategy||{}).pillars||[]).map(p=>p.name);return ps.length?ps:["Mom + army wife life","Fitness journey","Social media growth"]}
-function vComments(uniq){const tags=(D.stats&&D.stats.tags)||{};const names=pillarNames();
- if(!uniq.length)return `<div class="card"><h3>Comments per post, by pillar</h3><p class="muted" style="margin:6px 0 0">Fills in after your first Muse paste. Comments are your main goal, so this is the number to watch.</p></div>`;
- const rows=names.map(n=>{const ps=uniq.filter(p=>tags[pkey(p)]===n);const avg=f=>ps.length?ps.reduce((a,p)=>a+(p[f]||0),0)/ps.length:0;return{n,c:ps.length,com:avg("comments"),v:avg("views")}});
- const untagged=uniq.filter(p=>!tags[pkey(p)]).slice(0,12);
- return fold("g-com","Comments by pillar",`<table style="margin-top:8px"><tr><th>Pillar</th><th class="r">Posts</th><th class="r">Avg comments</th><th class="r">Avg views</th></tr>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td class="r">${r.c}</td><td class="r">${r.c?r.com.toFixed(1):"–"}</td><td class="r">${r.c?k(r.v):"–"}</td></tr>`).join("")}</table>
- ${untagged.length?`<p class="muted" style="margin:12px 0 4px">Tag posts with a pillar so this fills in:</p>${untagged.map(p=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><div style="font-size:14px">${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${k(p.comments||0)} comments</div></div><select data-tag="${esc(pkey(p))}" style="max-width:46%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 8px"><option value="">Pillar</option>${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select></div>`).join("")}`:""}`,untagged.length?untagged.length+" to tag":null,false)}
+function pillarFor(p){const t=(D.stats&&D.stats.tags)||{};return t[pkey(p)]||(p.id&&(D.igtags||{})[p.id])||p.pillar||""}
+function vComments(uniq){const names=pillarNames();const tagged=uniq.filter(p=>pillarFor(p));if(!tagged.length)return "";
+ const all=[...names,...[...new Set(tagged.map(pillarFor))].filter(n=>!names.includes(n))];
+ const rows=all.map(n=>{const ps=tagged.filter(p=>pillarFor(p)===n);const avg=f=>ps.length?ps.reduce((a,p)=>a+(p[f]||0),0)/ps.length:0;return{n,c:ps.length,com:avg("comments"),v:avg("views")}}).filter(r=>r.c).sort((a,b)=>b.com-a.com);
+ const unsure=uniq.filter(p=>!pillarFor(p)).slice(0,8);
+ return fold("g-com2","Which topics get comments",`<p class="muted" style="margin:6px 0 8px">Average comments on each post, by topic, from your last ${uniq.length} posts. I sort posts into topics from their captions.</p>
+ <table><tr><th>Topic</th><th class="r">Posts</th><th class="r">Comments each</th><th class="r">Views each</th></tr>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td class="r">${r.c}</td><td class="r">${r.com.toFixed(1)}</td><td class="r">${k(r.v)}</td></tr>`).join("")}</table>
+ ${unsure.length?`<p class="muted" style="margin:12px 0 4px">I couldn't tell the topic of these from the caption. Pick one if you like:</p>${unsure.map(p=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><div style="font-size:14px">${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${k(p.comments||0)} comments</div></div><select data-tag="${esc(pkey(p))}" style="max-width:46%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 8px"><option value="">Topic</option>${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select></div>`).join("")}`:""}`,null,false)}
 const PURPOSES=[["Connect","Let people into your life"],["Reach","Get in front of new people"],["Engage","Start a conversation"],["Educate","Teach something worth saving"],["Sell","Get clicks or sales"]];
 const med=a=>{a=a.filter(x=>x!=null&&!isNaN(x)).sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2};
 const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
@@ -546,7 +548,7 @@ function vIdeas(){const ideas=D.ideas||[],series=D.series||[];
 
 function vPitch(){const p=D.pitch||[];
  return `<h1 style="margin:6px 0 4px">Pitch</h1>
- <div style="height:12px"></div>${vKit()}
+ <div style="height:12px"></div>${vLookup()}${vPeers()}${vKit()}
  ${typeof D.pitchNote==="string"?`<div class="card"><div class="take" style="margin:0"><em>Note</em>${esc(D.pitchNote)}</div></div>`:""}
  ${(()=>{const cats=[...new Set(p.map(x=>x.cat))];const card=x=>{const id="p-"+x.brand,on=!!doneMap()[id];return `<div class="card"><div class="row"><h3>${esc(x.brand)}</h3><span class="pill t">${esc(x.cat)}</span></div>
  <div class="muted" style="margin-top:4px">${esc(x.why)} · ${esc(x.pay)}</div><div style="margin-top:8px;font-size:14.5px"><b>Next:</b> ${esc(x.next)}</div>
@@ -601,6 +603,19 @@ function kitText(){const F=latestFollowers(),ents=statsData(),acc=ents.length?en
  if(w&&(w.stories||[]).length)L.push(`Average Story views: ${k(w.stories.reduce((x,s)=>x+(s.views||0),0)/w.stories.length)}`);
  if(a){if(a.women)L.push(`Audience: ${a.women}% women`);const top=(a.ages||[]).slice().sort((x,y)=>(+y[1]||0)-(+x[1]||0))[0];if(top)L.push(`Largest age group: ${top[0]} (${top[1]}%)`);if((a.cities||[]).length)L.push(`Top cities: ${a.cities.slice(0,3).map(c=>c[0]).join(", ")}`);if((a.countries||[]).length)L.push(`Top country: ${a.countries[0][0]} (${a.countries[0][1]}%)`)}
  return L.join("\n")}
+let LOOKUP=null;
+function myNums(){const g=D.igstats||{},ps=(g.posts||[]);const av=f=>ps.length?Math.round(ps.reduce((a,p)=>a+(p[f]||0),0)/ps.length):0;const L=av("likes"),C=av("comments"),F=g.followers||latestFollowers().f||0;return{handle:"You",followers:F,likes:L,comments:C,er:F?Math.round((L+C)/F*1000)/10:0}}
+function sizeNote(x){const me=myNums();if(!x.followers)return"";if(x.followers>=250000)return"Big brand. Quote your media kit rate, not the sheet.";if(x.followers>=me.followers)return"Bigger than you. Media kit rate fits.";return"Smaller than you. Your sheet rate is fine, or trade for a bigger deliverable."}
+function vLookup(){if(!igOn())return"";const x=LOOKUP,saved=(notes().peers||[]).map(h=>String(h).toLowerCase());
+ return `<div class="card"><h3>Look up an account</h3><form class="add" id="luForm" style="margin-top:8px"><input type="text" id="luIn" placeholder="@brand or @creator" maxlength="31" autocapitalize="off" autocorrect="off"><button class="btn p" type="submit">Look up</button></form>
+ ${x?(x.error?`<p class="muted" style="margin:10px 0 0">${esc(x.error)}</p>`:`<div style="margin-top:12px"><div class="row"><b>@${esc(x.handle)}</b><span class="muted" style="font-size:13px">${esc(x.name||"")}</span></div>
+ <div class="tiles" style="margin:8px 0 0"><div class="tile"><b>${k(x.followers)}</b><span>followers</span></div><div class="tile"><b>${k(x.likes)}</b><span>likes a post</span></div><div class="tile"><b>${x.er}%</b><span>engagement</span></div></div>
+ <p class="muted" style="margin:8px 0 0;font-size:14px">${esc(sizeNote(x))} Based on their last ${x.sample} posts${x.last?`, newest ${fmtD(x.last)}`:""}.</p>
+ <div class="links">${saved.includes(String(x.handle).toLowerCase())?`<span class="pill g">In your comparison</span>`:`<button class="btn" id="luSave">Compare me to them</button>`}</div></div>`):`<p class="muted" style="margin:8px 0 0;font-size:14px">See any business or creator account's followers and engagement before you quote or pitch.</p>`}</div>`}
+function vPeers(){const ps=((D.igstats||{}).peers||[]).filter(p=>!p.error),me=myNums();if(!ps.length)return"";
+ const rows=[me,...ps].sort((a,b)=>b.er-a.er);
+ return fold("p-peers","How you compare",`<table style="margin-top:8px"><tr><th>Account</th><th class="r">Followers</th><th class="r">Likes</th><th class="r">Engagement</th></tr>${rows.map(r=>`<tr${r.handle==="You"?' style="font-weight:700"':""}><td>${r.handle==="You"?"You":"@"+esc(r.handle)}</td><td class="r">${k(r.followers)}</td><td class="r">${k(r.likes)}</td><td class="r">${r.er}%</td></tr>`).join("")}</table>
+ <p class="muted" style="margin:8px 0 0;font-size:13.5px">Engagement is likes plus comments per post, divided by followers. Updated every 4 hours.</p>${ps.map(p=>`<button class="lnk" data-unpeer="${esc(p.handle)}" style="font-size:13px;margin-right:10px">Remove @${esc(p.handle)}</button>`).join("")}`,ps.length,false)}
 function vKit(){const t=kitText();return fold("p-kit","Media kit numbers",`<div class="muted" style="margin:6px 0 8px">Your latest numbers from ${igOn()?"Instagram":"Muse"}, ready to paste into a pitch or your media kit.</div><div class="draft">${esc(t)}</div><div class="links"><button class="btn p" id="kitCopy">Copy numbers</button></div>${latestAudience()?"":`<div class="muted" style="font-size:13px;margin-top:6px">Add the monthly audience numbers on Grow to fill in ages, women vs men and cities.</div>`}`,null,true)}
 async function saveAudience(){const txt=$("#audIn").value;const a={date:iso(),ages:[],cities:[],countries:[],women:0,men:0};let n=0;
  txt.split(/\n/).forEach(line=>{const c=line.split("|").map(s=>s.replace(/[*`]/g,"").trim());const tag=(c[0]||"").toUpperCase();const pc=x=>parseFloat(String(x||"").replace(/[^\d.]/g,""))||0;
@@ -651,6 +666,11 @@ function render(){if(!D)return;
  document.querySelectorAll("[data-planidea]").forEach(b=>b.onclick=()=>{const x=(D.ideas||[]).find(i=>"idea-"+(i.id||i.idea)===b.dataset.planidea);if(x)addPlan(x.idea,x.pillar,null,b.dataset.planidea)});
  const ad=$("#addDeal");if(ad)ad.onclick=()=>dealSheet(null);
  const eg=$("#editGoals");if(eg)eg.onclick=goalsSheet;
+ const lu=$("#luForm");if(lu)lu.onsubmit=async e=>{e.preventDefault();const u=$("#luIn").value.trim();if(!u)return;const b=lu.querySelector("button");b.disabled=true;b.textContent="Looking…";
+  try{const r=await fetch(IGFN+"/lookup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:PASS,u})});const j=await r.json();LOOKUP=j.ok?j:{error:j.error||"Couldn't look that up."}}catch(e){LOOKUP={error:"Offline. Try again in a minute."}}render()};
+ const ls=$("#luSave");if(ls)ls.onclick=async()=>{const n=notes();const list=(n.peers||[]).filter(h=>String(h).toLowerCase()!==String(LOOKUP.handle).toLowerCase());if(list.length>=6){toast("You can compare up to 6 accounts. Remove one first.");return}n.peers=[...list,LOOKUP.handle];await saveNotes(n);
+  const g=D.igstats||{};D.igstats={...g,peers:[...((g.peers||[]).filter(p=>String(p.handle).toLowerCase()!==String(LOOKUP.handle).toLowerCase())),LOOKUP]};render();toast("Added. It refreshes every 4 hours.")};
+ document.querySelectorAll("[data-unpeer]").forEach(b=>b.onclick=async()=>{const h=b.dataset.unpeer.toLowerCase();const n=notes();n.peers=(n.peers||[]).filter(x=>String(x).toLowerCase()!==h);await saveNotes(n);const g=D.igstats||{};D.igstats={...g,peers:(g.peers||[]).filter(p=>String(p.handle).toLowerCase()!==h)};render()});
  const ip=$("#igPull");if(ip)ip.onclick=async()=>{ip.disabled=true;ip.textContent="Pulling…";try{const r=await fetch(IGFN+"/sync",{method:"POST"});const j=await r.json();if(j.skipped)toast("Pulled less than 10 minutes ago.");else if(j.ok)toast("Fresh numbers are in.");else toast("Instagram didn't answer. Try again later.")}catch(e){toast("Offline. Try again later.")}await load(true);render()};
  const cq=$("#copyQ");if(cq)cq.onclick=async()=>{try{await navigator.clipboard.writeText(MUSE_Q);toast("Copied. Paste it to Muse.")}catch(e){$("#museIn").value=MUSE_Q;toast("Copy it from the box below.")}};
  const mp=$("#musePaste");if(mp)mp.onclick=savePaste;
