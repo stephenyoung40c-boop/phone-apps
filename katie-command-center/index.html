@@ -104,6 +104,8 @@ details.offer>summary{display:block;list-style:none;cursor:pointer}details.offer
 details.offer>summary .hint{font-size:13px;color:var(--navy);font-weight:600;margin-top:6px}details.offer[open]>summary .hint{display:none}
 details.acts{display:inline-block}details.acts>summary{list-style:none;cursor:pointer}details.acts>summary::-webkit-details-marker{display:none}
 details.acts[open]{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.stepper{display:flex;align-items:center;gap:6px}.stepper .btn{min-height:40px;width:44px;padding:0;font-size:20px}.stepper span{min-width:22px;text-align:center;font-weight:700}
+.ck{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15.5px}.ck input{width:22px;height:22px}
 .sel{width:100%;min-height:46px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:0 12px;font-size:16px}
 .sheet .pane{background:var(--bg);width:100%;max-width:560px;margin:0 auto;border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 22px);max-height:88vh;overflow:auto}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:14px;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none}
@@ -175,10 +177,10 @@ function SAMPLE(){const t=(id,r,title,brand,ask,offer,value)=>({id,rank:r,title,
  return{meta:{lastRefresh:new Date().toISOString(),followers:46100,checks:"at 7am, 1pm and 7pm"},
  today:[t("a",1,"Upload your HealthyBaby invoice","momfluence (HealthyBaby)","Upload your invoice now that the campaign is done","$760",760),t("b",2,"Send J.L. Childress the no-text video, then the invoice","momfluence (J.L. Childress)","Send a version with no text on screen, then the invoice","$475",475),t("c",3,"Answer Allara's question","Allara Health","Do you need care with Allara before you start the videos?","$2,500 for 2 Reels",2500),t("d",4,"Decide on MyFitnessPal","MyFitnessPal","Would a flat $60 per Reel work for you?","$60 per Reel",0),t("e",5,"Sign or turn down Aviron","Aviron","Sign the creator contract in DocuSign","Gifted rower + commission",0)],
  inbox:[{brand:"TYMO Beauty",kind:"reply",date:"2026-12-18",from:"Hazel",ask:"Paid collab for their AirBeam hair tool",take:"Ask for their budget.",offer:"Paid, amount not stated"},{brand:"Bear for Baby",kind:"reply",date:"2026-10-29",from:"Olivia",ask:"Paid post plus product",take:"Counter or pass.",offer:"$100 plus product"}],
- deals:[{brand:"HealthyBaby Q4",stage:"Invoice due",amount:760,what:"Q4 content",next:"Upload invoice"},{brand:"Allara Health",stage:"Agreed",amount:2500,what:"2 IG Reels, 30 days paid usage each",next:"Answer her Dec 16 question, then concept"},{brand:"Sam's Club Enfamil",stage:"Paid? Check",amount:2750,what:"2025 campaign",next:"Confirm it was paid"}],
+ deals:[{brand:"HealthyBaby Q4",stage:"Invoice due",amount:760,what:"Q4 content",next:"Upload invoice",expect:"2027-02-15",expectNote:"estimate"},{brand:"Allara Health",stage:"Agreed",amount:2500,what:"2 IG Reels, 30 days paid usage each",next:"Answer her Dec 16 question, then concept"},{brand:"Sam's Club Enfamil",stage:"Paid? Check",amount:2750,what:"2025 campaign",next:"Confirm it was paid"}],
  deadlines:[{date:"2027-01-15",what:"Estimated tax payment",note:"Check with your CPA."}],changes:{asOf:new Date().toISOString(),items:[{text:"TYMO Beauty asked about a paid collab.",kind:"new"}]},
  verify:{a:{state:"open",note:"No upload confirmation in your email yet."}},rates:{rows:[["Instagram Reel","$2,000","$1,500"]],addons:[["Usage, 30 days","30%"]],note:"Pick one set."},
- goals:{followers:{target:55000,by:"2027-06-30"},income:{target:4000,label:"brand income a month"}},strategy:{pillars:[{name:"Mom + army wife life",why:"w"}],moves:["Ask a real question"]},
+ goals:{followers:{target:55000,by:"2027-06-30"},income:{target:4000,label:"brand income a month"},reels:{target:4}},notes:{plan:[{id:"p1",title:"Bedtime solo during a deployment",pillar:"Mom + army wife life",date:"2026-12-21",status:"filmed"},{id:"p2",title:"Nap-time workout",pillar:"Fitness journey",date:"2026-12-23",status:"planned"}]},strategy:{pillars:[{name:"Mom + army wife life",why:"w"}],moves:["Ask a real question"]},
  ideas:[{id:"i1",pillar:"Mom + army wife life",idea:"Bedtime solo during a deployment",hook:"Army moms, how do you do bedtime alone?",tag:"Ask the community",format:"Talking head"}],
  pitch:[{brand:"Dove",cat:"Beauty",why:"Paid partner in 2026",pay:"Pitch for cash",next:"Ask about a 2027 repeat"}],checklist:[{id:"ck1",t:"One set of rates everywhere",n:"Media kit vs sheet"}]}}
 async function put(path,data){D[path]=data;Q[path]=data;LASTJ="";saveCache();refreshBand();await flush();
@@ -194,7 +196,7 @@ function renderGate(err){
 
 const doneMap=()=>D.done&&typeof D.done==="object"&&!Array.isArray(D.done)?D.done:{};
 const vmap=()=>D.verify&&typeof D.verify==="object"?D.verify:{};
-const notes=()=>{const n=D.notes&&typeof D.notes==="object"&&!Array.isArray(D.notes)?D.notes:{};return{snooze:n.snooze||{},asks:Array.isArray(n.asks)?n.asks:[]}};
+const notes=()=>{const n=D.notes&&typeof D.notes==="object"&&!Array.isArray(D.notes)?D.notes:{};return{...n,snooze:n.snooze||{},asks:Array.isArray(n.asks)?n.asks:[]}};
 const answers=()=>D.answers&&typeof D.answers==="object"?D.answers:{};
 const iso=()=>new Date().toISOString().slice(0,10);
 const checks=()=>(D.meta||{}).checks||"every morning";
@@ -278,6 +280,7 @@ function dealSheet(key){const d=key?dealsAll().find(x=>x.key===key):null;const i
  <label class="f" for="dWhat">What it is</label><input id="dWhat" type="text" maxlength="120" placeholder="e.g. 2 Reels">`:""}
  <label class="f" for="dStage">Stage</label><select id="dStage" class="sel">${[...new Set([...STAGES,v.stage])].map(s=>`<option${s===v.stage?" selected":""}>${esc(s)}</option>`).join("")}</select>
  <label class="f" for="dAmt">Amount ($)</label><input id="dAmt" type="number" inputmode="decimal" value="${esc(v.amount||"")}">
+ <label class="f" for="dExp">Expected pay date</label><input id="dExp" type="date" value="${esc(v.expect||"")}">
  <label class="f" for="dPaid">Paid on</label><input id="dPaid" type="date" value="${esc(v.paidOn||"")}">
  <label class="f" for="dNext">Next step</label><input id="dNext" type="text" maxlength="140" value="${esc(v.next||"")}">
  <label class="f" for="dNote">Note</label><input id="dNote" type="text" maxlength="200" value="${esc(v.note||"")}">
@@ -286,7 +289,7 @@ function dealSheet(key){const d=key?dealsAll().find(x=>x.key===key):null;const i
  document.body.appendChild(el);el.onclick=e=>{if(e.target===el||e.target.id==="dCancel")el.remove()};
  const g=id=>el.querySelector(id);
  const done=async(M,msg)=>{el.remove();const ok=await saveMine(M);render();if(ok)toast(msg)};
- g("#dSave").onclick=()=>{const M=mineDeals();const f={stage:g("#dStage").value,amount:+g("#dAmt").value||0,paidOn:g("#dPaid").value,next:g("#dNext").value.trim(),note:g("#dNote").value.trim(),at:iso()};
+ g("#dSave").onclick=()=>{const M=mineDeals();const f={stage:g("#dStage").value,amount:+g("#dAmt").value||0,paidOn:g("#dPaid").value,expect:g("#dExp").value,expectNote:g("#dExp").value===(v.expect||"")?(v.expectNote||""):"you set this",next:g("#dNext").value.trim(),note:g("#dNote").value.trim(),at:iso()};
   if(f.stage==="Paid"&&!f.paidOn)f.paidOn=iso();
   if(isNew){const b=g("#dBrand").value.trim();if(!b){toast("Add the brand name.");return}const k="my-"+slug(b)+"-"+Date.now().toString(36);M.added=[...M.added,{key:k,brand:b,what:g("#dWhat").value.trim(),...f}];done(M,"Deal added.")}
   else if(d.mine){M.added=M.added.map(x=>x.key===key?{...x,...f}:x);done(M,"Saved.")}
@@ -296,11 +299,75 @@ function dealSheet(key){const d=key?dealsAll().find(x=>x.key===key):null;const i
   const r=g("#dReset");if(r)r.onclick=()=>{const M=mineDeals();const e={...M.edits};delete e[key];M.edits=e;done(M,"Back to Claude's version.")};
   g("#dHide").onclick=()=>{const M=mineDeals();if(d.mine)M.added=M.added.filter(x=>x.key!==key);else M.hidden={...M.hidden,[key]:iso()};done(M,"Removed.")};}
 }
+/* ---------- Money calendar ---------- */
+const ym=s=>String(s||"").slice(0,7);
+const monthName=k=>{const [y,m]=k.split("-");return new Date(+y,m-1,1).toLocaleDateString("en-US",{month:"long",year:"numeric"})};
+function vCalendar(ds){const goal=+((D.goals||{}).income||{}).target||0,now=ym(iso());
+ const paid=ds.filter(d=>/^paid$/i.test(d.stage)&&d.paidOn&&ym(d.paidOn)===now).reduce((a,d)=>a+(+d.amount||0),0);
+ const coming=ds.filter(d=>!/^paid$|passed|check/i.test(d.stage)&&+d.amount>0);
+ const dated=coming.filter(d=>d.expect),undated=coming.filter(d=>!d.expect);
+ const months={};dated.forEach(d=>{const k=ym(d.expect);(months[k]=months[k]||[]).push(d)});
+ const keys=Object.keys(months).sort();const thisExp=(months[now]||[]).reduce((a,d)=>a+(+d.amount||0),0);
+ const pct=goal?Math.min(100,Math.round((paid+thisExp)/goal*100)):0;
+ const row=d=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(d.brand)}</b><div class="muted" style="font-size:13.5px">${d.expect?fmtD(d.expect):""}${d.expectNote?` · ${esc(d.expectNote)}`:""}${/^invoice due/i.test(d.stage)?" · send the invoice to start the clock":""}</div></div><div class="num" style="margin:0;font-size:18px">${money(d.amount)}</div></div>`;
+ return `<h2>Money calendar</h2><div class="card">
+ ${goal?`<div class="row"><div><b>${monthName(now)}</b><div class="muted" style="font-size:13.5px">${money(paid)} paid${thisExp?` + ${money(thisExp)} expected`:""} of your ${money(goal)} goal</div></div><div class="num" style="margin:0">${pct}%</div></div><div class="bar"><i style="width:${pct}%;background:var(--sage)"></i></div>`:`<div class="muted">Set a monthly income goal on Grow to track it here.</div>`}
+ ${keys.map(k=>`<div style="margin-top:14px"><div class="row"><b style="color:var(--navy)">${monthName(k)}</b><b>${money(months[k].reduce((a,d)=>a+(+d.amount||0),0))}</b></div>${months[k].map(row).join("")}</div>`).join("")}
+ ${undated.length?`<div style="margin-top:14px"><div class="row"><b style="color:var(--navy)">No pay date yet</b><b>${money(undated.reduce((a,d)=>a+(+d.amount||0),0))}</b></div>${undated.map(row).join("")}<div class="muted" style="font-size:13px;margin-top:6px">Tap Edit on a deal to add the date they said they'd pay.</div></div>`:""}
+ ${!coming.length?`<div class="muted" style="margin-top:8px">No payments on the way yet.</div>`:""}</div>`}
+
+/* ---------- Quick quote ---------- */
+let QS={src:"kit",qty:{},add:{},m:1};try{QS={...QS,...JSON.parse(localStorage.getItem("kcc_quote")||"{}")}}catch(e){}
+const saveQS=()=>{try{localStorage.setItem("kcc_quote",JSON.stringify(QS))}catch(e){}};
+const dollars=x=>{const m=/\$\s*([\d,]+)/.exec(x||"");return m?+m[1].replace(/,/g,""):0};
+function quoteCalc(){const r=D.rates||{},rows=r.rows||[];const items=[];let base=0;
+ rows.forEach((x,i)=>{const q=+QS.qty[i]||0;if(!q)return;const p=QS.src==="sheet"?(dollars(x[2])||dollars(x[1])):dollars(x[1]);base+=p*q;items.push({n:x[0],q,p})});
+ const adds=[];(r.addons||[]).forEach((x,i)=>{if(!QS.add[i])return;const pc=parseFloat(x[1])||0;const per=/per 30 days/i.test(x[0]);const mult=per?(+QS.m||1):1;const amt=Math.round(base*pc/100*mult);adds.push({n:x[0].replace(/,?\s*per 30 days/i,"")+(per?`, ${mult*30} days`:""),amt})});
+ const total=base+adds.reduce((a,x)=>a+x.amt,0);
+ const text=items.length?`Here's my rate for this:\n${items.map(x=>`- ${x.q} ${x.n}${x.q>1?"s":""}: ${money(x.p*x.q)}`).join("\n")}${adds.map(x=>`\n- ${x.n}: ${money(x.amt)}`).join("")}\nTotal: ${money(total)}`:"";
+ return{items,adds,total,text}}
+function vQuote(){const r=D.rates||{},rows=r.rows||[];if(!rows.length)return "";const Qc=quoteCalc();
+ return fold("m-quote","Quick quote",`<div class="muted" style="margin:6px 0 10px">Pick what the brand wants. Copy the quote into your reply.</div>
+ <div class="chips">${[["kit","Media kit rates"],["sheet","Sheet rates"]].map(([id,l])=>`<button class="chip${QS.src===id?" on":""}" data-qsrc="${id}">${l}</button>`).join("")}</div>
+ ${rows.map((x,i)=>{const q=+QS.qty[i]||0;const p=QS.src==="sheet"?(dollars(x[2])||dollars(x[1])):dollars(x[1]);return `<div class="row" style="padding:8px 0;border-top:1px solid var(--line);align-items:center"><div><b>${esc(x[0])}</b><div class="muted" style="font-size:13px">${p?money(p)+" each":"no rate set"}</div></div><div class="stepper"><button class="btn" data-qty="${i}" data-d="-1" aria-label="Fewer">−</button><span>${q}</span><button class="btn" data-qty="${i}" data-d="1" aria-label="More">+</button></div></div>`}).join("")}
+ <div style="margin-top:10px">${(r.addons||[]).map((x,i)=>`<label class="ck"><input type="checkbox" data-qadd="${i}"${QS.add[i]?" checked":""}> ${esc(x[0])} <span class="muted">(${esc(x[1])})</span></label>`).join("")}</div>
+ ${(r.addons||[]).some((x,i)=>QS.add[i]&&/per 30 days/i.test(x[0]))?`<div class="row" style="align-items:center;margin-top:6px"><span class="muted">How many 30-day blocks?</span><div class="stepper"><button class="btn" data-qm="-1">−</button><span>${QS.m}</span><button class="btn" data-qm="1">+</button></div></div>`:""}
+ ${Qc.items.length?`<div class="draft" style="margin-top:12px">${esc(Qc.text)}</div><div class="links"><button class="btn p" id="qCopy">Copy quote</button><button class="btn" id="qClear">Start over</button></div>`:""}`,Qc.items.length?money(Qc.total):null,false)}
+
+/* ---------- Content planner ---------- */
+const DEPLOY="2027-02-03";
+const plan=()=>Array.isArray(notes().plan)?notes().plan:[];
+function savePlan(p){const n=notes();n.plan=p.slice(-150);saveNotes(n);render()}
+const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function nextOpenDay(){const used=new Set(plan().filter(p=>p.status!=="posted").map(p=>p.date));const d=today0();for(let i=0;i<60;i++){const s=isoD(d);if(!used.has(s))return s;d.setDate(d.getDate()+1)}return isoD(today0())}
+function addPlan(title,pillar,date,idea){const p=plan().slice();p.push({id:"p"+Date.now().toString(36),title,pillar:pillar||"",date:date||nextOpenDay(),status:"planned",idea:idea||""});savePlan(p);toast("Added to your plan.")}
+function vPlanner(){const P=plan(),goal=+((D.goals||{}).reels||{}).target||4;
+ const wk=monday(new Date()),wkS=isoD(wk),nx=new Date(wk);nx.setDate(nx.getDate()+7);const nxS=isoD(nx),af=new Date(nx);af.setDate(af.getDate()+7);const afS=isoD(af);
+ const postedThisWeek=P.filter(p=>p.status==="posted"&&(p.postedOn||p.date)>=wkS&&(p.postedOn||p.date)<nxS).length;
+ const banked=P.filter(p=>p.status==="filmed").length,left=daysFrom(DEPLOY);
+ const open=P.filter(p=>p.status!=="posted").sort((a,b)=>a.date.localeCompare(b.date));
+ const grp=(a,b)=>open.filter(p=>p.date>=a&&(!b||p.date<b));
+ const thisW=open.filter(p=>p.date<nxS),nextW=grp(nxS,afS),later=grp(afS,null),posted=P.filter(p=>p.status==="posted").sort((a,b)=>(b.postedOn||b.date).localeCompare(a.postedOn||a.date));
+ const names=pillarNames();
+ const item=p=>{const late=p.status==="planned"&&daysFrom(p.date)<0;return `<div class="card"><div class="row"><div><b>${esc(p.title)}</b><div class="muted" style="font-size:13.5px">${new Date(pd(p.date)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}${p.pillar?` · ${esc(p.pillar)}`:""}${late?` · <span class="soon">past its day</span>`:""}</div></div><span class="pill ${p.status==="posted"?"g":p.status==="filmed"?"n":"t"}">${p.status==="posted"?"Posted":p.status==="filmed"?"Filmed":"Planned"}</span></div>
+ <div class="links">${p.status==="planned"?`<button class="btn" data-pst="${esc(p.id)}" data-s="filmed">Filmed it</button>`:""}${p.status!=="posted"?`<button class="btn p" data-pst="${esc(p.id)}" data-s="posted">Posted it</button>`:`<button class="btn" data-pst="${esc(p.id)}" data-s="filmed">Undo posted</button>`}<details class="acts"><summary class="btn">More</summary><button class="btn" data-pmove="${esc(p.id)}" data-d="1">Move a day later</button><button class="btn" data-pdel="${esc(p.id)}">Remove</button></details></div></div>`};
+ return `<div class="tiles"><div class="tile"><b>${postedThisWeek}/${goal}</b><span>Reels posted this week</span></div><div class="tile"><b>${banked}</b><span>filmed, ready to post</span></div><div class="tile"><b>${left>0?left:0}</b><span>days until Feb 3</span></div></div>
+ ${left>0?`<div class="card"><div class="row"><b>Bank 10 to 15 Reels before Feb 3</b><span class="num" style="margin:0">${banked}/15</span></div><div class="bar"><i style="width:${Math.min(100,banked/15*100)}%;background:var(--gold)"></i></div><div class="muted" style="font-size:13.5px;margin-top:6px">${banked>=10?"You're in the range. Keep a few extra for slow weeks.":`About ${Math.ceil((10-banked)/Math.max(1,Math.ceil(left/7)))} extra a week gets you to 10.`}</div></div>`:""}
+ <form class="card" id="planForm"><b>Add a Reel</b><input type="text" id="plT" placeholder="What's the Reel?" maxlength="120" style="margin-top:8px">
+ <div style="display:flex;gap:8px;margin-top:8px"><input type="date" id="plD" value="${nextOpenDay()}" style="flex:1"><select id="plP" class="sel" style="flex:1;width:auto">${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select></div>
+ <button class="btn p" type="submit" style="width:100%;margin-top:10px">Add to plan</button></form>
+ <h2>This week</h2>${thisW.length?thisW.map(item).join(""):`<div class="empty">Nothing planned. Add a Reel above or tap Plan it on an idea.</div>`}
+ ${nextW.length?fold("pl-next","Next week",nextW.map(item).join(""),nextW.length,true):""}
+ ${later.length?fold("pl-later","Later",later.map(item).join(""),later.length,false):""}
+ ${posted.length?fold("pl-done","Posted",posted.slice(0,40).map(item).join(""),posted.length,false):""}`}
+
 function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  const tone=s=>/^paid$/i.test(s)?"g":/^invoice due/i.test(s)?"":/agreed|invoiced/i.test(s)?"n":"t";
  const order=s=>/^invoice due/i.test(s)?0:/^agreed/i.test(s)?1:/^invoiced/i.test(s)?2:/negotiat|offer|unsigned/i.test(s)?3:/check/i.test(s)?4:/^paid/i.test(s)?5:6;
  return `<h1 style="margin:6px 0 4px">Money</h1><div class="muted">Brand deals, what's owed and what you charge. Tap Edit to change any deal.</div>
  <div class="tiles"><div class="tile"><b>${money(T.invoice)}</b><span>earned, invoice not sent</span></div><div class="tile"><b>${money(T.agreed)}</b><span>agreed, not made yet</span></div><div class="tile"><b>${money(T.invoiced)}</b><span>invoiced, not paid yet</span></div></div>
+ ${vCalendar(ds)}
  <div class="row" style="margin-top:22px"><h2 style="margin:0">Deals</h2><button class="btn" id="addDeal">Add a deal</button></div>
  ${(()=>{const card=d=>{const u=safeUrl(d.link);return `<div class="card"><div class="row"><h3>${esc(d.brand)}</h3><span class="pill ${tone(d.stage)}">${esc(d.stage)}</span></div>
  <div class="muted" style="margin-top:4px">${esc(d.what||"")}${d.via?` · ${esc(d.via)}`:""}${d.paidOn?` · paid ${fmtD(d.paidOn)}`:""}</div>
@@ -308,7 +375,7 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  ${d.note?`<div class="muted" style="margin-top:6px">${esc(d.note)}</div>`:""}${d.edited?`<div class="muted" style="font-size:13px;margin-top:6px">You edited this ${fmtD(d.at)}.</div>`:""}
  <div class="links"><button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></div>`}; const G=[["m-now","Waiting on you",d=>order(d.stage)<=1,true],["m-inv","Invoiced, not paid",d=>order(d.stage)===2,true],["m-talk","In talks",d=>order(d.stage)===3,false],["m-past","Paid and past",d=>order(d.stage)>=4,false]];
  const srt=ds.slice().sort((a,b)=>order(a.stage)-order(b.stage));return G.map(([k,t,f,o])=>{const xs=srt.filter(f);return xs.length?fold(k,t,xs.map(card).join(""),xs.length,o):""}).join("")})()}
- ${r.rows?fold("m-rates","Your rates",`<div class="take" style="margin:4px 0 10px"><em>Heads up</em>${esc(r.note)}</div>
+ ${vQuote()}${r.rows?fold("m-rates","Your rates",`<div class="take" style="margin:4px 0 10px"><em>Heads up</em>${esc(r.note)}</div>
  <table><tr><th>Content</th><th class="r">Media kit</th><th class="r">Sheet</th></tr>${r.rows.map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td><td class="r">${esc(x[2])}</td></tr>`).join("")}</table>
  <table style="margin-top:12px"><tr><th>Add-on</th><th class="r">Of Reel fee</th></tr>${(r.addons||[]).map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td></tr>`).join("")}</table>
  ${r.reality?`<p class="muted" style="margin:12px 0 0">${esc(r.reality)}</p>`:""}`,null,false):""}
@@ -444,10 +511,10 @@ function vReport(uniq){const st=D.stats||{},pur=st.purpose||{},cl=(D.reports&&ty
 function vIdeas(){const ideas=D.ideas||[],series=D.series||[];
  const names=pillarNames(),groups=[...names,...[...new Set(ideas.map(x=>x.pillar))].filter(n=>!names.includes(n))];
  const chip=(id,l,n)=>`<button class="chip${ideaF===id?" on":""}" data-idf="${id}">${l} · ${n}</button>`;
- const card=x=>{const id="idea-"+(x.id||x.idea),on=!!doneMap()[id];return `<div class="card item${on?" done":""}"><button class="chkwrap" data-done="${esc(id)}" aria-label="Mark posted"><span class="chk${on?" on":""}"></span></button><div class="it"><div class="row"><div class="t">${esc(x.idea)}</div>${x.tag?`<span class="pill${/ask/i.test(x.tag)?" n":/helpful/i.test(x.tag)?" g":""}">${esc(x.tag)}</span>`:""}</div>${on?"":`<div class="take" style="font-style:normal">“${esc(x.hook)}”</div><div class="d">${esc(x.format||"")}</div>`}</div></div>`};
+ const card=x=>{const id="idea-"+(x.id||x.idea),on=!!doneMap()[id];return `<div class="card item${on?" done":""}"><button class="chkwrap" data-done="${esc(id)}" aria-label="Mark posted"><span class="chk${on?" on":""}"></span></button><div class="it"><div class="row"><div class="t">${esc(x.idea)}</div>${x.tag?`<span class="pill${/ask/i.test(x.tag)?" n":/helpful/i.test(x.tag)?" g":""}">${esc(x.tag)}</span>`:""}</div>${on?"":`<div class="take" style="font-style:normal">“${esc(x.hook)}”</div><div class="d">${esc(x.format||"")}</div>${plan().some(p=>p.idea===id)?`<div class="muted" style="font-size:13px;margin-top:6px">On your plan</div>`:`<div class="links"><button class="btn" data-planidea="${esc(id)}">Plan it</button></div>`}`}</div></div>`};
  return `<h1 style="margin:6px 0 4px">Ideas</h1><div class="muted">Everything we come up with lands here. Tick an idea once it's posted.</div>
- <div class="chips" style="margin-top:12px">${chip("content","Content ideas",ideas.length)}${chip("series","Series",series.length)}</div>
- ${ideaF==="content"?`${typeof D.ideasNote==="string"?`<p class="muted" style="margin-top:0">${esc(D.ideasNote)}</p>`:""}${groups.map(g=>{const xs=ideas.filter(x=>x.pillar===g);return xs.length?fold("id-"+slug(g),esc(g),xs.map(card).join(""),xs.filter(x=>!doneMap()["idea-"+(x.id||x.idea)]).length,g===groups[0]):""}).join("")}`
+ <div class="chips" style="margin-top:12px">${chip("content","Content ideas",ideas.length)}${chip("series","Series",series.length)}${chip("plan","Planner",plan().filter(p=>p.status!=="posted").length)}</div>
+ ${ideaF==="plan"?vPlanner():ideaF==="content"?`${typeof D.ideasNote==="string"?`<p class="muted" style="margin-top:0">${esc(D.ideasNote)}</p>`:""}${groups.map(g=>{const xs=ideas.filter(x=>x.pillar===g);return xs.length?fold("id-"+slug(g),esc(g),xs.map(card).join(""),xs.filter(x=>!doneMap()["idea-"+(x.id||x.idea)]).length,g===groups[0]):""}).join("")}`
  :`<p class="muted" style="margin-top:0">For the 9 months Stephen is deployed.</p>${series.map(x=>`<details class="card offer"><summary><div class="row"><h3>${esc(x.name)}</h3><span class="pill t">${esc(x.cadence)}</span></div><div class="muted" style="margin-top:4px">${esc(x.pillar)}</div><div class="hint">Show more</div></summary><div><div class="muted" style="margin-top:4px">${esc(x.format)}</div><div style="margin-top:8px;font-size:14.5px">${esc(x.why)}</div>${(x.episodes||[]).length?`<ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px">${x.episodes.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:""}</div></details>`).join("")}${typeof D.seriesNote==="string"?`<div class="card"><div class="take" style="margin:0"><em>Safety</em>${esc(D.seriesNote.replace(/^Safety note while he's gone: /,""))}</div></div>`:""}`}`}
 
 function vPitch(){const p=D.pitch||[];
@@ -513,6 +580,17 @@ function render(){if(!D)return;
  $("#syncBtn").onclick=async()=>{$("#syncBtn").textContent="Syncing…";LASTJ="";await load();toast(Object.keys(Q).length?"Still offline.":"Up to date.")};
  document.querySelectorAll("details[data-k]").forEach(d=>d.addEventListener("toggle",()=>{OPEN[d.dataset.k]=d.open;try{localStorage.setItem("kcc_open",JSON.stringify(OPEN))}catch(e){}}));
  document.querySelectorAll("[data-deal]").forEach(b=>b.onclick=()=>dealSheet(b.dataset.deal));
+ document.querySelectorAll("[data-qsrc]").forEach(b=>b.onclick=()=>{QS.src=b.dataset.qsrc;saveQS();render()});
+ document.querySelectorAll("[data-qty]").forEach(b=>b.onclick=()=>{const i=b.dataset.qty;QS.qty[i]=Math.max(0,(+QS.qty[i]||0)+ +b.dataset.d);saveQS();render()});
+ document.querySelectorAll("[data-qadd]").forEach(c=>c.onchange=()=>{QS.add[c.dataset.qadd]=c.checked;saveQS();render()});
+ document.querySelectorAll("[data-qm]").forEach(b=>b.onclick=()=>{QS.m=Math.max(1,(+QS.m||1)+ +b.dataset.qm);saveQS();render()});
+ const qc=$("#qCopy");if(qc)qc.onclick=async()=>{try{await navigator.clipboard.writeText(quoteCalc().text);toast("Copied. Paste it into your reply.")}catch(e){toast("Press and hold the quote to copy it.")}};
+ const qx=$("#qClear");if(qx)qx.onclick=()=>{QS={src:QS.src,qty:{},add:{},m:1};saveQS();render()};
+ const pf=$("#planForm");if(pf)pf.onsubmit=e=>{e.preventDefault();const t=$("#plT").value.trim();if(!t){toast("Add what the Reel is.");return}addPlan(t,$("#plP").value,$("#plD").value)};
+ document.querySelectorAll("[data-pst]").forEach(b=>b.onclick=()=>{const s2=b.dataset.s;savePlan(plan().map(p=>p.id===b.dataset.pst?{...p,status:s2,postedOn:s2==="posted"?iso():undefined}:p));if(s2==="posted")toast("Nice. Logged as posted.")});
+ document.querySelectorAll("[data-pmove]").forEach(b=>b.onclick=()=>savePlan(plan().map(p=>{if(p.id!==b.dataset.pmove)return p;const d=pd(p.date);d.setDate(d.getDate()+1);return{...p,date:isoD(d)}})));
+ document.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>savePlan(plan().filter(p=>p.id!==b.dataset.pdel)));
+ document.querySelectorAll("[data-planidea]").forEach(b=>b.onclick=()=>{const x=(D.ideas||[]).find(i=>"idea-"+(i.id||i.idea)===b.dataset.planidea);if(x)addPlan(x.idea,x.pillar,null,b.dataset.planidea)});
  const ad=$("#addDeal");if(ad)ad.onclick=()=>dealSheet(null);
  const eg=$("#editGoals");if(eg)eg.onclick=goalsSheet;
  const cq=$("#copyQ");if(cq)cq.onclick=async()=>{try{await navigator.clipboard.writeText(MUSE_Q);toast("Copied. Paste it to Muse.")}catch(e){$("#museIn").value=MUSE_Q;toast("Copy it from the box below.")}};
