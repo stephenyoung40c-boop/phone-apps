@@ -133,7 +133,8 @@ html{overflow-x:hidden}
 "use strict";
 const SB="https://mazzewarqaggymzjbnll.supabase.co",SBK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1henpld2FycWFnZ3ltempibmxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2MjQ2MjgsImV4cCI6MjA5OTIwMDYyOH0.azsdRl514nmyO5z7i1H7gJ1fvn8rFSVuI7URjn11SJE";
 const LK="kcc_pass",LD="kcc_data",LT="kcc_tab";
-const MUSE_Q="List every Instagram post and Reel I shared in the last 7 days. Put each post on its own line in exactly this format, with no table, no bullets and nothing else:\nPOST | date (MM/DD/YYYY) | Reel, Carousel or Photo | first 5 words of the caption | views | reach | likes | comments | saves | shares | follows | average watch time in seconds | percent of views from non-followers | profile visits | link clicks\nAfter the posts, add one last line:\nACCOUNT | today's date (MM/DD/YYYY) | followers | reach last 7 days | reach last 30 days\nUse full numbers (12400, not 12.4K) and write 0 for any number you don't have.";
+const MUSE_Q="List every Instagram post and Reel I shared in the last 7 days. Put each post on its own line in exactly this format, with no table, no bullets and nothing else:\nPOST | date (MM/DD/YYYY) | Reel, Carousel or Photo | first 5 words of the caption | views | reach | likes | comments | saves | shares | follows | average watch time in seconds | percent of views from non-followers | profile visits | link clicks\nThen put each Story I shared in the last 7 days on its own line in exactly this format:\nSTORY | date (MM/DD/YYYY) | views | link taps | replies\nThen add one line about my growth:\nGROWTH | followers gained in the last 7 days | followers lost in the last 7 days | my best days to post | my best hours to post\nThen add one last line:\nACCOUNT | today's date (MM/DD/YYYY) | followers | reach last 7 days | reach last 30 days\nUse full numbers (12400, not 12.4K) and write 0 for any number you don't have.";
+const AUD_Q="Describe my Instagram audience for the last 30 days. Put each fact on its own line in exactly this format, with no table, no bullets and nothing else:\nAGE | age range | percent of my audience\n(one AGE line for each age range)\nGENDER | percent women | percent men\nCITY | city | percent of my audience\n(one CITY line for each of my top 5 cities)\nCOUNTRY | country | percent of my audience\n(one COUNTRY line for each of my top 5 countries)\nWrite percents as plain numbers (34, not 34%) and write 0 for anything you don't have.";
 let PASS="",D=null,UPD={},tab="today",inboxF="reply",ideaF="content";
 try{PASS=localStorage.getItem(LK)||"";const c=JSON.parse(localStorage.getItem(LD)||"null");if(c){D=c.data;UPD=c.updated||{}}tab=localStorage.getItem(LT)||"today"}catch(e){}
 const $=s=>document.querySelector(s);
@@ -180,7 +181,7 @@ function SAMPLE(){const t=(id,r,title,brand,ask,offer,value)=>({id,rank:r,title,
  deals:[{brand:"HealthyBaby Q4",stage:"Invoice due",amount:760,what:"Q4 content",next:"Upload invoice",expect:"2027-02-15",expectNote:"estimate"},{brand:"Allara Health",stage:"Agreed",amount:2500,what:"2 IG Reels, 30 days paid usage each",next:"Answer her Dec 16 question, then concept"},{brand:"Sam's Club Enfamil",stage:"Paid? Check",amount:2750,what:"2025 campaign",next:"Confirm it was paid"}],
  deadlines:[{date:"2027-01-15",what:"Estimated tax payment",note:"Check with your CPA."}],changes:{asOf:new Date().toISOString(),items:[{text:"TYMO Beauty asked about a paid collab.",kind:"new"}]},
  verify:{a:{state:"open",note:"No upload confirmation in your email yet."}},rates:{rows:[["Instagram Reel","$2,000","$1,500"]],addons:[["Usage, 30 days","30%"]],note:"Pick one set."},
- goals:{followers:{target:55000,by:"2027-06-30"},income:{target:4000,label:"brand income a month"},reels:{target:4}},notes:{plan:[{id:"p1",title:"Bedtime solo during a deployment",pillar:"Mom + army wife life",date:"2026-12-21",status:"filmed"},{id:"p2",title:"Nap-time workout",pillar:"Fitness journey",date:"2026-12-23",status:"planned"}]},strategy:{pillars:[{name:"Mom + army wife life",why:"w"}],moves:["Ask a real question"]},
+ goals:{followers:{target:55000,by:"2027-06-30"},income:{target:4000,label:"brand income a month"},reels:{target:4}},stats:{entries:[{at:"2026-12-19",account:{date:"2026-12-19",followers:46100,reach7:52000,reach30:210000},posts:[{date:"2026-12-16",type:"Reel",caption:"Bedtime solo",views:18000,comments:120,saves:300,shares:90,follows:40}],stories:[{date:"2026-12-18",views:2100,taps:35,replies:6},{date:"2026-12-17",views:1900,taps:0,replies:3}],growth:{gained:320,lost:85,days:"Sunday and Tuesday",hours:"7 to 9 PM"}}],audience:{date:"2026-12-19",women:88,men:12,ages:[["18-24",14],["25-34",52],["35-44",24],["45+",10]],cities:[["Houston",5],["Dallas",4],["Austin",3]],countries:[["United States",91],["Canada",3]]}},notes:{plan:[{id:"p1",title:"Bedtime solo during a deployment",pillar:"Mom + army wife life",date:"2026-12-21",status:"filmed"},{id:"p2",title:"Nap-time workout",pillar:"Fitness journey",date:"2026-12-23",status:"planned"}]},strategy:{pillars:[{name:"Mom + army wife life",why:"w"}],moves:["Ask a real question"]},
  ideas:[{id:"i1",pillar:"Mom + army wife life",idea:"Bedtime solo during a deployment",hook:"Army moms, how do you do bedtime alone?",tag:"Ask the community",format:"Talking head"}],
  pitch:[{brand:"Dove",cat:"Beauty",why:"Paid partner in 2026",pay:"Pitch for cash",next:"Ask about a 2027 repeat"}],checklist:[{id:"ck1",t:"One set of rates everywhere",n:"Media kit vs sheet"}]}}
 async function put(path,data){D[path]=data;Q[path]=data;LASTJ="";saveCache();refreshBand();await flush();
@@ -444,6 +445,7 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  <div class="tiles">${lastAcc?`<div class="tile"><b>${k(lastAcc.reach30||0)}</b><span>reach, 30 days</span></div><div class="tile"><b>${k(lastAcc.reach7||0)}</b><span>reach, 7 days</span></div>`:`<div class="tile"><b>–</b><span>reach, 30 days</span></div><div class="tile"><b>–</b><span>reach, 7 days</span></div>`}<div class="tile"><b>${g.income?money(g.income.target):"–"}</b><span>${esc((g.income||{}).label||"income goal")}</span></div></div>
  ${g.note&&g.suggested?`<p class="muted" style="margin:0 0 6px">${esc(g.note)}</p>`:""}<button class="btn" id="editGoals">Change goals</button>
  <h2>What's working</h2>
+ ${vAudience()}
  ${vComments(uniq)}
  ${vReport(uniq)}
  ${uniq.length?fold("g-top","Top posts by views",`<table style="margin-top:8px"><tr><th>Post</th><th class="r">Views</th><th class="r">Saves+shares /1K</th></tr>${top.map(p=>`<tr><td>${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${esc(p.type)}</div></td><td class="r">${k(p.views||0)}</td><td class="r">${ss(p).toFixed(1)}</td></tr>`).join("")}</table>
@@ -457,6 +459,12 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  <textarea id="museIn" placeholder="Paste Muse's answer here" style="margin-top:10px"></textarea>
  <button class="btn p" id="musePaste" style="margin-top:10px;width:100%">Save numbers</button>
  <div class="muted" style="margin-top:8px">${ents.length?`${ents.length} week${ents.length>1?"s":""} saved. Last: ${esc((ents[ents.length-1].at||"").slice(0,10))}`:"Nothing saved yet. Sunday is a good habit."}</div></div></details>
+ ${(()=>{const a=latestAudience(),due=!a||daysFrom(a.date)<=-28;return `<details class="fold" data-k="g-aud-add"${("g-aud-add" in OPEN?OPEN["g-aud-add"]:due)?" open":""}><summary>Add this month's audience from Muse${due?`<span class="cnt">due</span>`:""}</summary><div class="fb">
+ <ol class="muted" style="padding-left:18px;margin:10px 0"><li>Once a month, copy this question and send it to Muse.</li><li>Paste Muse's whole answer below.</li></ol>
+ <button class="btn" id="copyAQ">Copy the audience question</button>
+ <textarea id="audIn" placeholder="Paste Muse's audience answer here" style="margin-top:10px"></textarea>
+ <button class="btn p" id="audPaste" style="margin-top:10px;width:100%">Save audience</button>
+ <div class="muted" style="margin-top:8px">${a?`Last saved ${fmtD(a.date)}.`:"Nothing saved yet."}</div></div></details>`})()}
  ${s.pillars?`<h2>Your pillars</h2>${fold("g-pil","The 3 pillars",`${s.pillars.map((p,i)=>`<div class="pillar"><span class="num">${i+1}</span><b>${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,s.pillars.length,false)}
  ${fold("g-not","Not yet",`${(s.notYet||[]).map(p=>`<div class="pillar"><b style="font-size:17px">${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,(s.notYet||[]).length,false)}
  ${fold("g-do","Do this",`<ul style="margin:8px 0 0;padding-left:18px">${(s.moves||[]).map(m=>`<li style="margin:6px 0">${esc(m)}</li>`).join("")}</ul>`,(s.moves||[]).length,true)}`:""}
@@ -519,7 +527,8 @@ function vIdeas(){const ideas=D.ideas||[],series=D.series||[];
 
 function vPitch(){const p=D.pitch||[];
  return `<h1 style="margin:6px 0 4px">Pitch</h1><div class="muted">Brands worth going after. You send every pitch yourself.</div>
- ${typeof D.pitchNote==="string"?`<div class="card" style="margin-top:14px"><div class="take" style="margin:0"><em>Note</em>${esc(D.pitchNote)}</div></div>`:""}
+ <div style="height:12px"></div>${vKit()}
+ ${typeof D.pitchNote==="string"?`<div class="card"><div class="take" style="margin:0"><em>Note</em>${esc(D.pitchNote)}</div></div>`:""}
  ${(()=>{const cats=[...new Set(p.map(x=>x.cat))];const card=x=>{const id="p-"+x.brand,on=!!doneMap()[id];return `<div class="card"><div class="row"><h3>${esc(x.brand)}</h3><span class="pill t">${esc(x.cat)}</span></div>
  <div class="muted" style="margin-top:4px">${esc(x.why)} · ${esc(x.pay)}</div><div style="margin-top:8px;font-size:14.5px"><b>Next:</b> ${esc(x.next)}</div>
  <div class="links"><button class="btn${on?" p":""}" data-done="${esc(id)}">${on?"Pitched":"Mark pitched"}</button></div></div>`};return cats.map((c,i)=>{const xs=p.filter(x=>x.cat===c);return fold("p-"+slug(c),esc(c),xs.map(card).join(""),xs.filter(x=>!doneMap()["p-"+x.brand]).length,i===0)}).join("")})()}`}
@@ -547,13 +556,43 @@ function goalsSheet(){const g=D.goals||{};const el=document.createElement("div")
 
 function num(x){x=String(x||"").trim().replace(/,/g,"");const m=/^([\d.]+)\s*([kKmM])?$/.exec(x);if(!m)return 0;let v=parseFloat(m[1]);if(m[2])v*=/k/i.test(m[2])?1e3:1e6;return Math.round(v)}
 function isoDate(x){const m=/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(x||"");if(!m)return String(x||"").trim();const y=m[3].length===2?"20"+m[3]:m[3];return `${y}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`}
-async function savePaste(){const txt=$("#museIn").value;const posts=[];let account=null;
+async function savePaste(){const txt=$("#museIn").value;const posts=[],stories=[];let account=null,growth=null;
  txt.split(/\n/).forEach(line=>{const c=line.split("|").map(s=>s.replace(/[*`]/g,"").trim());const tag=(c[0]||"").toUpperCase();
   if(tag==="POST"&&c.length>=11)posts.push({date:isoDate(c[1]),type:c[2],caption:c[3],views:num(c[4]),reach:num(c[5]),likes:num(c[6]),comments:num(c[7]),saves:num(c[8]),shares:num(c[9]),follows:num(c[10]),watch:c.length>11?parseFloat(String(c[11]).replace(/[^\d.]/g,''))||0:null,nonf:c.length>12?parseFloat(String(c[12]).replace(/[^\d.]/g,''))||0:null,visits:c.length>13?num(c[13]):null,clicks:c.length>14?num(c[14]):null});
+  else if(tag==="STORY"&&c.length>=3)stories.push({date:isoDate(c[1]),views:num(c[2]),taps:num(c[3]),replies:num(c[4])});
+  else if(tag==="GROWTH"&&c.length>=3)growth={gained:num(c[1]),lost:num(c[2]),days:(c[3]||"").replace(/^0$/,""),hours:(c[4]||"").replace(/^0$/,"")};
   else if(tag==="ACCOUNT"&&c.length>=5)account={date:isoDate(c[1]),followers:num(c[2]),reach7:num(c[3]),reach30:num(c[4])}});
- if(!posts.length&&!account){toast("I couldn't read that. Paste Muse's whole answer.");return}
- const ents=statsData().slice();ents.push({at:new Date().toISOString(),account,posts});
- await put("stats",{...(D.stats||{}),entries:ents.slice(-60)});render();toast(`Saved ${posts.length} post${posts.length===1?"":"s"}.`)}
+ if(!posts.length&&!account&&!stories.length&&!growth){toast("I couldn't read that. Paste Muse's whole answer.");return}
+ const ents=statsData().slice();ents.push({at:new Date().toISOString(),account,posts,stories,growth});
+ await put("stats",{...(D.stats||{}),entries:ents.slice(-60)});render();toast(`Saved ${posts.length} post${posts.length===1?"":"s"}${stories.length?` and ${stories.length} stor${stories.length===1?"y":"ies"}`:""}.`)}
+function latestAudience(){const a=(D.stats||{}).audience;return a&&typeof a==="object"?a:null}
+function latestWeek(){const e=statsData();for(let i=e.length-1;i>=0;i--)if(e[i].growth||(e[i].stories||[]).length)return e[i];return null}
+function pctBars(rows){const mx=Math.max(1,...rows.map(r=>+r[1]||0));return rows.map(r=>`<div style="margin:6px 0"><div class="row" style="font-size:14.5px"><span>${esc(r[0])}</span><b>${(+r[1]||0)}%</b></div><div class="bar" style="height:8px;margin-top:4px"><i style="width:${(+r[1]||0)/mx*100}%;background:var(--navy)"></i></div></div>`).join("")}
+function vAudience(){const a=latestAudience(),w=latestWeek();let h="";
+ if(w&&w.growth){const g=w.growth,net=(g.gained||0)-(g.lost||0);h+=`<div class="card"><h3>Growth last week</h3><div class="tiles" style="margin-bottom:0"><div class="tile"><b>+${k(g.gained||0)}</b><span>followers gained</span></div><div class="tile"><b>−${k(g.lost||0)}</b><span>followers lost</span></div><div class="tile"><b style="color:${net>=0?"var(--sage)":"#b50909"}">${net>=0?"+":"−"}${k(Math.abs(net))}</b><span>net</span></div></div>${g.days||g.hours?`<div style="margin-top:10px;font-size:15px"><b>Best time to post:</b> ${esc([g.days,g.hours].filter(Boolean).join(", "))}</div>`:""}</div>`}
+ if(w&&(w.stories||[]).length){const st=w.stories,sum=f=>st.reduce((x,s)=>x+(s[f]||0),0);
+  h+=fold("g-stories",`Stories last week`,`<div class="tiles"><div class="tile"><b>${k(sum("views")/st.length)}</b><span>avg views</span></div><div class="tile"><b>${k(sum("taps"))}</b><span>link taps</span></div><div class="tile"><b>${k(sum("replies"))}</b><span>replies</span></div></div>
+  <table><tr><th>Day</th><th class="r">Views</th><th class="r">Taps</th><th class="r">Replies</th></tr>${st.slice().sort((x,y)=>(y.date||"").localeCompare(x.date||"")).slice(0,30).map(s=>`<tr><td>${fmtD(s.date)||esc(s.date)}</td><td class="r">${k(s.views||0)}</td><td class="r">${k(s.taps||0)}</td><td class="r">${k(s.replies||0)}</td></tr>`).join("")}</table>`,st.length,true)}
+ if(a){h+=fold("g-aud",`Audience · ${fmtD(a.date)||"latest"}`,`${a.women||a.men?`<div class="row" style="margin:6px 0 10px"><b>Women ${a.women||0}%</b><b>Men ${a.men||0}%</b></div><div class="bar" style="height:10px;margin-bottom:12px"><i style="width:${a.women||0}%;background:var(--navy)"></i></div>`:""}
+  ${(a.ages||[]).length?`<h3 style="margin-top:6px">Ages</h3>${pctBars(a.ages)}`:""}${(a.cities||[]).length?`<h3 style="margin-top:12px">Top cities</h3>${pctBars(a.cities)}`:""}${(a.countries||[]).length?`<h3 style="margin-top:12px">Top countries</h3>${pctBars(a.countries)}`:""}`,null,true)}
+ return h}
+function kitText(){const F=latestFollowers(),ents=statsData(),acc=ents.length?ents[ents.length-1].account:null,w=latestWeek(),a=latestAudience();const L=[`@${(D.meta||{}).handle||"thekatieyoung"} · ${k(F.f)} Instagram followers`];
+ if(acc&&acc.reach30)L.push(`30-day reach: ${k(acc.reach30)}`);
+ const posts=[];ents.forEach(e=>(e.posts||[]).forEach(p=>posts.push(p)));const reels=posts.filter(p=>/reel/i.test(p.type||"")&&p.views);if(reels.length)L.push(`Average Reel views: ${k(reels.reduce((x,p)=>x+p.views,0)/reels.length)}`);
+ if(w&&(w.stories||[]).length)L.push(`Average Story views: ${k(w.stories.reduce((x,s)=>x+(s.views||0),0)/w.stories.length)}`);
+ if(a){if(a.women)L.push(`Audience: ${a.women}% women`);const top=(a.ages||[]).slice().sort((x,y)=>(+y[1]||0)-(+x[1]||0))[0];if(top)L.push(`Largest age group: ${top[0]} (${top[1]}%)`);if((a.cities||[]).length)L.push(`Top cities: ${a.cities.slice(0,3).map(c=>c[0]).join(", ")}`);if((a.countries||[]).length)L.push(`Top country: ${a.countries[0][0]} (${a.countries[0][1]}%)`)}
+ return L.join("\n")}
+function vKit(){const t=kitText();return fold("p-kit","Media kit numbers",`<div class="muted" style="margin:6px 0 8px">Your latest numbers from Muse, ready to paste into a pitch or your media kit.</div><div class="draft">${esc(t)}</div><div class="links"><button class="btn p" id="kitCopy">Copy numbers</button></div>${latestAudience()?"":`<div class="muted" style="font-size:13px;margin-top:6px">Add the monthly audience numbers on Grow to fill in ages, women vs men and cities.</div>`}`,null,true)}
+async function saveAudience(){const txt=$("#audIn").value;const a={date:iso(),ages:[],cities:[],countries:[],women:0,men:0};let n=0;
+ txt.split(/\n/).forEach(line=>{const c=line.split("|").map(s=>s.replace(/[*`]/g,"").trim());const tag=(c[0]||"").toUpperCase();const pc=x=>parseFloat(String(x||"").replace(/[^\d.]/g,""))||0;
+  if(tag==="AGE"&&c.length>=3){a.ages.push([c[1],pc(c[2])]);n++}
+  else if(tag==="GENDER"&&c.length>=3){a.women=pc(c[1]);a.men=pc(c[2]);n++}
+  else if(tag==="CITY"&&c.length>=3&&c[1]){a.cities.push([c[1],pc(c[2])]);n++}
+  else if(tag==="COUNTRY"&&c.length>=3&&c[1]){a.countries.push([c[1],pc(c[2])]);n++}});
+ if(!n){toast("I couldn't read that. Paste Muse's whole answer.");return}
+ a.cities=a.cities.slice(0,5);a.countries=a.countries.slice(0,5);
+ const st={...(D.stats||{})};st.audienceHist=[...(Array.isArray(st.audienceHist)?st.audienceHist:[]),a].slice(-12);st.audience=a;await put("stats",st);render();toast("Audience saved.")}
+
 
 function render(){if(!D)return;
  const views={today:vToday,money:vMoney,inbox:vInbox,ideas:vIdeas,grow:vGrow,pitch:vPitch};if(!views[tab])tab="today";
@@ -595,6 +634,9 @@ function render(){if(!D)return;
  const eg=$("#editGoals");if(eg)eg.onclick=goalsSheet;
  const cq=$("#copyQ");if(cq)cq.onclick=async()=>{try{await navigator.clipboard.writeText(MUSE_Q);toast("Copied. Paste it to Muse.")}catch(e){$("#museIn").value=MUSE_Q;toast("Copy it from the box below.")}};
  const mp=$("#musePaste");if(mp)mp.onclick=savePaste;
+ const caq=$("#copyAQ");if(caq)caq.onclick=async()=>{try{await navigator.clipboard.writeText(AUD_Q);toast("Copied. Paste it to Muse.")}catch(e){$("#audIn").value=AUD_Q;toast("Copy it from the box below.")}};
+ const ap=$("#audPaste");if(ap)ap.onclick=saveAudience;
+ const kc=$("#kitCopy");if(kc)kc.onclick=async()=>{try{await navigator.clipboard.writeText(kitText());toast("Copied.")}catch(e){toast("Press and hold the numbers to copy them.")}};
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 const PREVIEW=/[?&]preview\b/.test(location.search);
