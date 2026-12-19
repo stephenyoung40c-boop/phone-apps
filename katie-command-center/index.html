@@ -420,7 +420,7 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
 function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99)).map(i=>({...i,id:"in-"+slug(i.brand)}));
  const live=all.filter(i=>!isDone(i.id)),n=x=>live.filter(i=>i.kind===x).length;const list=live.filter(i=>i.kind===inboxF),handled=all.filter(i=>isDone(i.id));
  const waiting=(D.today||[]).filter(t=>t.brand&&!isDone(t.id)).sort((a,b)=>(a.rank||99)-(b.rank||99));
- return `<h1 style="margin:6px 0 4px">Inbox</h1><div class="muted">Every brand email, and what each one wants.</div>
+ return `<h1 style="margin:6px 0 4px">Inbox</h1><div class="muted">Brand emails, Instagram comments and brand DMs.</div>
  <div style="height:12px"></div>${waiting.length?fold("i-wait","Deals waiting on you",`${waiting.map(t=>glanceRow(t)).join("")}<div class="muted" style="font-size:13.5px;margin-top:8px">Act on these from Today.</div>`,waiting.length,true):""}
  <h2 style="margin-top:22px">New offers</h2>
  <div class="chips" style="margin-top:12px">${[["reply","Worth a reply"],["gift","Gifted"],["skip","Skip"]].map(([id,l])=>`<button class="chip${inboxF===id?" on":""}" data-if="${id}">${l} · ${n(id)}</button>`).join("")}</div>
@@ -430,11 +430,47 @@ function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  <div class="take"><em>My take</em>${esc(i.take)}</div>${statusPill(i.id)}${pend.map(askView).join("")}
  <div class="links">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}${i.kind!=="skip"&&!pend.some(a=>a.kind==="draft")?`<button class="btn" data-ask="draft" data-item="${esc(i.id)}" data-title="${esc("Reply to "+i.brand)}">Draft my reply</button>`:""}
  ${i.kind!=="skip"?`<button class="btn" data-done="${esc(i.id)}">I replied</button>`:""}<button class="btn" data-ign="${esc(i.id)}">${i.kind==="skip"?"Ignore":"Not for me"}</button></div></details>`}).join("")||`<div class="empty"><span class="sc">Nothing here</span></div>`}
+ ${vIgComments()}${vDMs()}
  ${handled.length?fold("i-done","Handled",`${handled.map(i=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(i.brand)}</b><div style="margin-top:4px">${statusPill(i.id)}</div></div><button class="btn" ${String(doneMap()[i.id]||"")[0]==="x"?"data-ign":"data-done"}="${esc(i.id)}">Undo</button></div>`).join("")}`,handled.length,false):""}
  ${typeof D.inboxNote==="string"?`<p class="muted">${esc(D.inboxNote)}</p>`:""}
  `}
 
 const IGFN=SB+"/functions/v1/katie-ig";
+// ---------- Instagram comments and DMs: I draft, she taps Send ----------
+const igc=()=>notes().igc||{};
+const igR=()=>D.igreplies&&typeof D.igreplies==="object"?D.igreplies:{};
+function igMark(id,v){const n=notes();const keep=new Set([...((D.igcomments||{}).items||[]).map(c=>c.id),...((D.igdms||{}).items||[]).map(c=>c.id)]);
+ const m={};for(const[k,x]of Object.entries(n.igc||{}))if(keep.has(k))m[k]=x;if(v)m[id]=v+":"+iso();else delete m[id];n.igc=m;return saveNotes(n)}
+function cmtCard(c,kind){const r=(igR().c||{})[c.id]||{};const txt=r.text||"";const u=safeUrl(c.link);
+ return `<div class="card" data-cmt="${esc(c.id)}"><div class="row"><div><b>${c.user?"@"+esc(c.user):"Comment"}</b> <span class="muted" style="font-size:13px">on “${esc(c.post)}” · ${agoTxt(c.at)}</span></div></div>
+ <div style="margin-top:6px">${esc(c.text)}</div>${r.why?`<div class="muted" style="font-size:13px;margin-top:4px">${esc(r.why)}</div>`:""}
+ ${kind==="hide"?`<div class="links"><button class="btn p" data-chide="${esc(c.id)}">Hide comment</button><button class="btn" data-cskip="${esc(c.id)}">Leave it</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Open post</a>`:""}</div>`
+ :`<textarea id="ct-${esc(c.id)}" style="min-height:70px;margin-top:10px">${esc(txt)}</textarea>
+ <div class="links"><button class="btn p" data-csend="${esc(c.id)}">Send reply</button><button class="btn" data-cskip="${esc(c.id)}">Skip</button><details class="acts"><summary class="btn">More</summary><button class="btn" data-chide="${esc(c.id)}">Hide comment</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Open post</a>`:""}</details></div>`}</div>`}
+function vIgComments(){const C=D.igcomments;if(!C||!(D.ig||{}).connected)return"";const H=igc(),R=igR().c||{};
+ const items=(C.items||[]).filter(c=>!H[c.id]);
+ const hide=items.filter(c=>(R[c.id]||{}).kind==="hide"),skip=items.filter(c=>(R[c.id]||{}).kind==="skip"),reply=items.filter(c=>!["hide","skip"].includes((R[c.id]||{}).kind));
+ const drafted=reply.filter(c=>(R[c.id]||{}).text);const rest=reply.filter(c=>!(R[c.id]||{}).text);
+ const head=`<h2 style="margin-top:22px">Instagram comments</h2><div class="muted" style="font-size:13.5px;margin-top:2px">I write the replies. Edit any of them, then tap Send. Nothing goes out until you do.</div>`;
+ if(!items.length)return head+`<div class="empty"><span class="sc">All caught up</span></div>`;
+ return head+`<div style="height:10px"></div>`
+  +(drafted.length?fold("c-reply","Replies ready to send",drafted.slice(0,15).map(c=>cmtCard(c,"reply")).join(""),drafted.length,true):"")
+  +(hide.length?fold("c-hide","Rude comments I'd hide",hide.map(c=>cmtCard(c,"hide")).join(""),hide.length,true):"")
+  +(rest.length?fold("c-new","New, reply not drafted yet",rest.slice(0,15).map(c=>cmtCard(c,"reply")).join("")+`<div class="muted" style="font-size:13px;margin-top:8px">I draft these at ${esc(checks())}.</div>`,rest.length,false):"")
+  +(skip.length?fold("c-skip","No reply needed",`<div class="muted" style="font-size:13.5px">${skip.slice(0,12).map(c=>esc(c.text.slice(0,60))).join(" · ")}</div><div class="links"><button class="btn" id="cSkipAll">Clear all ${skip.length}</button></div>`,skip.length,false):"")
+  +(C.error?`<div class="muted" style="font-size:13px">${/permission/i.test(C.error)?"Tap Connect Instagram once more to turn on comments.":"Instagram didn't send comments last time. I'll try again."}</div>`:"")}
+function vDMs(){const M=D.igdms;if(!M||!(D.ig||{}).connected)return"";const H=igc(),R=igR().d||{};
+ const head=`<h2 style="margin-top:22px">Brand DMs</h2>`;
+ if(M.error&&/manage_messages|permission/i.test(M.error))return head+`<div class="card"><b>Turn on DMs</b><div class="muted" style="font-size:13.5px;margin:4px 0 10px">Tap Connect Instagram once more and allow messages. In the Instagram app, also turn on Settings, Messages and story replies, Message controls, Connected tools, Allow access to messages.</div><a class="btn p" href="${IGFN}/start">Connect Instagram</a></div>`;
+ const items=(M.items||[]).filter(c=>c.brand&&!c.lastFromMe&&!H[c.id]);
+ if(!items.length)return head+`<div class="muted" style="font-size:13.5px">No brand DMs waiting.</div>`;
+ return head+`<div class="muted" style="font-size:13.5px;margin-top:2px">Instagram lets apps reply only within 24 hours of their last message. After that, I copy the reply and open the chat for you.</div><div style="height:10px"></div>`+items.slice(0,10).map(c=>{const r=R[c.id]||{};const open=c.lastIn&&Date.now()-Date.parse(c.lastIn)<24*36e5;
+  return `<div class="card"><div class="row"><b>@${esc(c.user)}</b><span class="pill ${open?"g":"t"}">${open?"Can reply here":"Over 24 hours"}</span></div>
+  <div style="margin-top:6px">${esc(c.text)}</div><textarea id="dt-${esc(c.id)}" style="min-height:70px;margin-top:10px">${esc(r.text||"")}</textarea>
+  <div class="links"><button class="btn p" data-dsend="${esc(c.id)}">${open?"Send reply":"Copy and open chat"}</button><button class="btn" data-dskip="${esc(c.id)}">Done</button></div></div>`}).join("")}
+async function igAct(route,body){try{const r=await fetch(IGFN+"/"+route,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:PASS,...body})});return await r.json()}catch(e){return{ok:false,error:"offline"}}}
+async function copyOpen(text,url){try{await navigator.clipboard.writeText(text)}catch(e){}if(url)window.open(url,"_blank","noopener")}
+
 function museEntries(){return D.stats&&Array.isArray(D.stats.entries)?D.stats.entries:[]}
 function igOn(){const i=D.ig||{};return !!(i.connected&&!i.lastError)}
 function igEntry(){const g=D.igstats;if(!g||!g.at)return null;const d=String(g.at).slice(0,10),wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
@@ -681,6 +717,23 @@ function render(){if(!D)return;
  const ls=$("#luSave");if(ls)ls.onclick=async()=>{const n=notes();const list=(n.peers||[]).filter(h=>String(h).toLowerCase()!==String(LOOKUP.handle).toLowerCase());if(list.length>=6){toast("You can compare up to 6 accounts. Remove one first.");return}n.peers=[...list,LOOKUP.handle];await saveNotes(n);
   const g=D.igstats||{};D.igstats={...g,peers:[...((g.peers||[]).filter(p=>String(p.handle).toLowerCase()!==String(LOOKUP.handle).toLowerCase())),LOOKUP]};render();toast("Added. It refreshes every 4 hours.")};
  document.querySelectorAll("[data-unpeer]").forEach(b=>b.onclick=async()=>{const h=b.dataset.unpeer.toLowerCase();const n=notes();n.peers=(n.peers||[]).filter(x=>String(x).toLowerCase()!==h);await saveNotes(n);const g=D.igstats||{};D.igstats={...g,peers:(g.peers||[]).filter(p=>String(p.handle).toLowerCase()!==h)};render()});
+ document.querySelectorAll("[data-csend]").forEach(b=>b.onclick=async()=>{const id=b.dataset.csend,c=((D.igcomments||{}).items||[]).find(x=>x.id===id);const t=($("#ct-"+id)||{}).value||"";if(!t.trim()){toast("Write a reply first.");return}
+  b.disabled=true;b.textContent="Sending…";const j=await igAct("reply",{id,text:t.trim()});
+  if(j.ok){await igMark(id,"r");toast("Reply posted.");render();return}
+  if(j.error==="locked"){await copyOpen(t.trim(),c&&safeUrl(c.link));toast("Copied. Paste it under the comment. One-tap sending starts once the passcode is locked.");await igMark(id,"r");render();return}
+  b.disabled=false;b.textContent="Send reply";toast(/permission/i.test(j.error||"")?"Tap Connect Instagram once more, then try again.":"Instagram didn't take it. Try again.")});
+ document.querySelectorAll("[data-chide]").forEach(b=>b.onclick=async()=>{const id=b.dataset.chide,c=((D.igcomments||{}).items||[]).find(x=>x.id===id);b.disabled=true;const j=await igAct("hide",{id});
+  if(j.ok){await igMark(id,"h");toast("Hidden. Only they can still see it.");render();return}
+  if(j.error==="locked"){if(c)window.open(safeUrl(c.link),"_blank","noopener");toast("Opened the post. Swipe left on the comment to hide it. One-tap hiding starts once the passcode is locked.");await igMark(id,"h");render();return}
+  b.disabled=false;toast("Instagram didn't take it. Try again.")});
+ document.querySelectorAll("[data-cskip]").forEach(b=>b.onclick=async()=>{await igMark(b.dataset.cskip,"s");render()});
+ const csa=$("#cSkipAll");if(csa)csa.onclick=async()=>{const R=igR().c||{},H=igc();const n=notes();n.igc={...(n.igc||{})};for(const c of ((D.igcomments||{}).items||[]))if((R[c.id]||{}).kind==="skip"&&!H[c.id])n.igc[c.id]="s:"+iso();await saveNotes(n);render()};
+ document.querySelectorAll("[data-dsend]").forEach(b=>b.onclick=async()=>{const id=b.dataset.dsend,c=((D.igdms||{}).items||[]).find(x=>x.id===id);const t=(($("#dt-"+id)||{}).value||"").trim();if(!c)return;if(!t){toast("Write a reply first.");return}
+  const open=c.lastIn&&Date.now()-Date.parse(c.lastIn)<24*36e5;const chat="https://ig.me/m/"+encodeURIComponent(c.user);
+  if(open){b.disabled=true;b.textContent="Sending…";const j=await igAct("dm",{to:c.igsid,text:t});if(j.ok){await igMark(id,"r");toast("Sent.");render();return}
+   if(j.error!=="locked"&&j.error!=="window"){b.disabled=false;b.textContent="Send reply";toast("Instagram didn't take it. Try again.");return}}
+  await copyOpen(t,chat);toast("Copied. Paste it in the chat.");await igMark(id,"r");render()});
+ document.querySelectorAll("[data-dskip]").forEach(b=>b.onclick=async()=>{await igMark(b.dataset.dskip,"s");render()});
  const ip=$("#igPull");if(ip)ip.onclick=async()=>{ip.disabled=true;ip.textContent="Pulling…";try{const r=await fetch(IGFN+"/sync",{method:"POST"});const j=await r.json();if(j.skipped)toast("Pulled less than 10 minutes ago.");else if(j.ok)toast("Fresh numbers are in.");else toast("Instagram didn't answer. Try again later.")}catch(e){toast("Offline. Try again later.")}await load(true);render()};
  const cq=$("#copyQ");if(cq)cq.onclick=async()=>{try{await navigator.clipboard.writeText(MUSE_Q);toast("Copied. Paste it to Muse.")}catch(e){$("#museIn").value=MUSE_Q;toast("Copy it from the box below.")}};
  const mp=$("#musePaste");if(mp)mp.onclick=savePaste;

@@ -1,4 +1,4 @@
-const C="kcc-v19";
+const C="kcc-v20";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["/","/manifest.webmanifest","/apple-touch-icon.png"])))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 // Network first so updates show at once; fall back to the saved copy after 2.5s or when offline.
