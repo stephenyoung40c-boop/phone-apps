@@ -64,7 +64,7 @@ details.card summary::-webkit-details-marker{display:none}
 details.card summary::after{content:'+';font-size:22px;color:var(--soft);font-weight:400}
 details.card[open] summary::after{content:'–'}
 .muted{color:var(--soft);font-size:15px}
-.chips{display:flex;gap:8px;overflow-x:auto;margin:4px 0 12px;padding-bottom:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:4px 0 12px;padding-bottom:2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;color:var(--soft)}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .bar{height:12px;border-radius:6px;background:var(--sand);overflow:hidden;margin-top:10px}
@@ -512,8 +512,8 @@ function vIdeas(){const ideas=D.ideas||[],series=D.series||[];
  const names=pillarNames(),groups=[...names,...[...new Set(ideas.map(x=>x.pillar))].filter(n=>!names.includes(n))];
  const chip=(id,l,n)=>`<button class="chip${ideaF===id?" on":""}" data-idf="${id}">${l} · ${n}</button>`;
  const card=x=>{const id="idea-"+(x.id||x.idea),on=!!doneMap()[id];return `<div class="card item${on?" done":""}"><button class="chkwrap" data-done="${esc(id)}" aria-label="Mark posted"><span class="chk${on?" on":""}"></span></button><div class="it"><div class="row"><div class="t">${esc(x.idea)}</div>${x.tag?`<span class="pill${/ask/i.test(x.tag)?" n":/helpful/i.test(x.tag)?" g":""}">${esc(x.tag)}</span>`:""}</div>${on?"":`<div class="take" style="font-style:normal">“${esc(x.hook)}”</div><div class="d">${esc(x.format||"")}</div>${plan().some(p=>p.idea===id)?`<div class="muted" style="font-size:13px;margin-top:6px">On your plan</div>`:`<div class="links"><button class="btn" data-planidea="${esc(id)}">Plan it</button></div>`}`}</div></div>`};
- return `<h1 style="margin:6px 0 4px">Ideas</h1><div class="muted">Everything we come up with lands here. Tick an idea once it's posted.</div>
- <div class="chips" style="margin-top:12px">${chip("content","Content ideas",ideas.length)}${chip("series","Series",series.length)}${chip("plan","Planner",plan().filter(p=>p.status!=="posted").length)}</div>
+ return `<h1 style="margin:6px 0 4px">Ideas</h1><div class="muted">Plan your Reels, keep ideas, track series.</div>
+ <div class="chips" style="margin-top:12px">${chip("plan","Planner",plan().filter(p=>p.status!=="posted").length)}${chip("content","Ideas",ideas.length)}${chip("series","Series",series.length)}</div>
  ${ideaF==="plan"?vPlanner():ideaF==="content"?`${typeof D.ideasNote==="string"?`<p class="muted" style="margin-top:0">${esc(D.ideasNote)}</p>`:""}${groups.map(g=>{const xs=ideas.filter(x=>x.pillar===g);return xs.length?fold("id-"+slug(g),esc(g),xs.map(card).join(""),xs.filter(x=>!doneMap()["idea-"+(x.id||x.idea)]).length,g===groups[0]):""}).join("")}`
  :`<p class="muted" style="margin-top:0">For the 9 months Stephen is deployed.</p>${series.map(x=>`<details class="card offer"><summary><div class="row"><h3>${esc(x.name)}</h3><span class="pill t">${esc(x.cadence)}</span></div><div class="muted" style="margin-top:4px">${esc(x.pillar)}</div><div class="hint">Show more</div></summary><div><div class="muted" style="margin-top:4px">${esc(x.format)}</div><div style="margin-top:8px;font-size:14.5px">${esc(x.why)}</div>${(x.episodes||[]).length?`<ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px">${x.episodes.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:""}</div></details>`).join("")}${typeof D.seriesNote==="string"?`<div class="card"><div class="take" style="margin:0"><em>Safety</em>${esc(D.seriesNote.replace(/^Safety note while he's gone: /,""))}</div></div>`:""}`}`}
 
