@@ -104,7 +104,7 @@ const SB="https://mazzewarqaggymzjbnll.supabase.co",SBK="eyJhbGciOiJIUzI1NiIsInR
 const LK="kcc_pass",LD="kcc_data",LT="kcc_tab";
 const MUSE_Q="List every Instagram post and Reel I shared in the last 7 days. Put each post on its own line in exactly this format, with no table, no bullets and nothing else:\nPOST | date (MM/DD/YYYY) | Reel, Carousel or Photo | first 5 words of the caption | views | reach | likes | comments | saves | shares | follows | average watch time in seconds | percent of views from non-followers | profile visits | link clicks\nAfter the posts, add one last line:\nACCOUNT | today's date (MM/DD/YYYY) | followers | reach last 7 days | reach last 30 days\nUse full numbers (12400, not 12.4K) and write 0 for any number you don't have.";
 let PASS="",D=null,UPD={},tab="today",inboxF="reply",ideaF="content";
-try{PASS="open";localStorage.removeItem(LK);const c=JSON.parse(localStorage.getItem(LD)||"null");if(c){D=c.data;UPD=c.updated||{}}tab=localStorage.getItem(LT)||"today"}catch(e){}
+try{PASS=localStorage.getItem(LK)||"";const c=JSON.parse(localStorage.getItem(LD)||"null");if(c){D=c.data;UPD=c.updated||{}}tab=localStorage.getItem(LT)||"today"}catch(e){}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"$"+Math.round(+n||0).toLocaleString("en-US");
@@ -129,15 +129,18 @@ const ico=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`;
 async function rpc(fn,body){const r=await fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("http "+r.status);return r.json()}
 async function load(silent){
  try{const res=await rpc("katie_get",{k:PASS});
-  if(!res.ok){if(!D)renderGate("Couldn't load. Try again.");return false}
+  if(!res.ok){if(res.error==="bad"){PASS="";localStorage.removeItem(LK);localStorage.removeItem(LD);D=null;renderGate("That passcode didn't work.")}else if(res.error==="locked")renderGate("Too many tries. Wait 15 minutes, then try again.");return false}
   D=res.data||{};UPD=res.updated||{};localStorage.setItem(LD,JSON.stringify({data:D,updated:UPD}));render();return true}
  catch(e){if(!silent)toast("Offline. Showing what you saw last.");if(D)render();else renderGate("Can't reach the internet right now.");return false}}
 async function put(path,data){D[path]=data;localStorage.setItem(LD,JSON.stringify({data:D,updated:UPD}));
  try{const r=await rpc("katie_put",{k:PASS,p:path,d:data});if(!r.ok)toast("Didn't save. Try again.");return r.ok}catch(e){toast("Didn't save. Check your connection and try again.");return false}}
 
-function renderGate(msg){
- document.getElementById("app").innerHTML=`<div class="gate"><div class="sc" style="font-size:40px">Welcome back</div><h1>Katie HQ</h1><div class="err">${esc(msg||"")}</div><button class="btn p" id="retry" style="margin-top:12px">Try again</button></div>`;
- $("#retry").onclick=()=>load();
+function renderGate(err){
+ document.getElementById("app").innerHTML=`<div class="gate"><div class="sc" style="font-size:40px">Welcome back</div><h1>Katie HQ</h1>
+ <form id="gf" autocomplete="on"><input class="sr" type="text" name="username" autocomplete="username" value="Katie HQ" tabindex="-1" aria-hidden="true">
+ <label class="sr" for="pw">Passcode</label><input id="pw" type="password" name="password" autocomplete="current-password" placeholder="Passcode" required>
+ <button class="btn p" style="width:100%;margin-top:12px" type="submit">Open</button><div class="err">${esc(err||"")}</div></form></div>`;
+ $("#gf").onsubmit=async e=>{e.preventDefault();const v=$("#pw").value.trim();if(!v)return;PASS=v;$(".err").textContent="Checking…";const ok=await load();if(ok){localStorage.setItem(LK,PASS)}};
 }
 
 const doneMap=()=>D.done&&typeof D.done==="object"&&!Array.isArray(D.done)?D.done:{};
@@ -294,10 +297,11 @@ function vPitch(){const p=D.pitch||[];
 function settings(){const last=Object.values(UPD).sort().pop()||"";
  const el=document.createElement("div");el.className="sheet";el.innerHTML=`<div class="pane"><h3>Settings</h3>
  <p class="muted">Last updated ${last?new Date(last).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"–"}. ${esc((D.meta||{}).note||"")}</p>
- <div class="links"><button class="btn" id="refresh">Refresh now</button><button class="btn p" id="close">Close</button></div></div>`;
+ <p class="muted">Lost your passcode? Ask Claude to reset it. Nothing here gets erased.</p>
+ <div class="links"><button class="btn" id="refresh">Refresh now</button><button class="btn" id="lock">Lock this phone</button><button class="btn p" id="close">Close</button></div></div>`;
  document.body.appendChild(el);el.onclick=e=>{if(e.target===el||e.target.id==="close")el.remove()};
  el.querySelector("#refresh").onclick=async()=>{el.remove();await load();toast("Up to date.")};
-}
+ el.querySelector("#lock").onclick=()=>{localStorage.removeItem(LK);localStorage.removeItem(LD);PASS="";D=null;el.remove();renderGate("")}}
 
 function goalsSheet(){const g=D.goals||{};const el=document.createElement("div");el.className="sheet";
  el.innerHTML=`<div class="pane"><h3>Your goals</h3>
@@ -341,7 +345,7 @@ function render(){if(!D)return;
  const mp=$("#musePaste");if(mp)mp.onclick=savePaste;
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
-if(D)render();else renderGate("Loading…");load(!!D);
+if(PASS){if(D)render();load(true)}else renderGate("");
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&PASS)load(true)});
 </script>
 </body></html>
