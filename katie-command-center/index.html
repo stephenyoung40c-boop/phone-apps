@@ -334,9 +334,8 @@ function vCalendar(ds){const goal=+((D.goals||{}).income||{}).target||0,now=ym(i
  const keys=Object.keys(months).sort();const thisExp=(months[now]||[]).reduce((a,d)=>a+(+d.amount||0),0);
  const pct=goal?Math.min(100,Math.round((paid+thisExp)/goal*100)):0,sum=xs=>money(xs.reduce((a,d)=>a+(+d.amount||0),0));
  const row=d=>`<button class="calrow" data-deal="${esc(d.key)}"><span><b>${esc(d.brand)}</b><small>${d.expect?fmtD(d.expect)+(d.expectNote&&!/^you set/i.test(d.expectNote)?" · estimate":""):"Tap to add a pay date"}</small></span><span class="amt">${money(d.amount)}</span><span class="ed">Edit</span></button>`;
- return `<h2>Money calendar</h2>
- ${goal?`<div class="card"><div class="row"><div><b>${monthName(now)}</b><div class="muted" style="font-size:13.5px">${money(paid)} paid${thisExp?` + ${money(thisExp)} expected`:""} of your ${money(goal)} goal</div></div><div class="num" style="margin:0">${pct}%</div></div><div class="bar"><i style="width:${pct}%;background:var(--sage)"></i></div></div>`:""}
- ${keys.map((k,i)=>fold("cal-"+k,monthName(k),months[k].map(row).join(""),sum(months[k]),i===0)).join("")}
+ return ` ${goal?`<div class="card"><div class="row"><div><b>${monthName(now)}</b><div class="muted" style="font-size:13.5px">${money(paid)} paid${thisExp?` + ${money(thisExp)} expected`:""} of your ${money(goal)} goal</div></div><div class="num" style="margin:0">${pct}%</div></div><div class="bar"><i style="width:${pct}%;background:var(--sage)"></i></div></div>`:""}
+ ${keys.map((k,i)=>fold("cal-"+k,"Coming in "+monthName(k),months[k].map(row).join(""),sum(months[k]),i===0)).join("")}
  ${undated.length?fold("cal-none","No pay date yet",undated.map(row).join(""),sum(undated),!keys.length):""}
  ${!coming.length?`<div class="empty">No payments on the way yet.</div>`:""}`}
 
@@ -416,10 +415,10 @@ function vPlanner(){const P=plan(),goal=+((D.goals||{}).reels||{}).target||4;
  <div class="links">${p.status==="planned"?`<button class="btn" data-pst="${esc(p.id)}" data-s="filmed">Filmed it</button>`:""}${p.status!=="posted"?`<button class="btn p" data-pst="${esc(p.id)}" data-s="posted">Posted it</button>`:`<button class="btn" data-pst="${esc(p.id)}" data-s="filmed">Undo posted</button>`}<details class="acts"><summary class="btn">More</summary>${p.status!=="posted"&&!p.sched?`<button class="btn" data-psched="${esc(p.id)}">Schedule post</button>`:""}<button class="btn" data-pmove="${esc(p.id)}" data-d="1">Move a day later</button><button class="btn" data-pdel="${esc(p.id)}">Remove</button></details></div></div>`};
  return `<div class="tiles"><div class="tile"><b>${postedThisWeek}/${goal}</b><span>Reels posted this week</span></div><div class="tile"><b>${banked}</b><span>filmed, ready to post</span></div><div class="tile"><b>${left>0?left:0}</b><span>days until Feb 3</span></div></div>
  ${left>0?`<div class="card"><div class="row"><b>Bank 10 to 15 Reels before Feb 3</b><span class="num" style="margin:0">${banked}/15</span></div><div class="bar"><i style="width:${Math.min(100,banked/15*100)}%;background:var(--gold)"></i></div><div class="muted" style="font-size:13.5px;margin-top:6px">${banked>=10?"You're in the range. Keep a few extra for slow weeks.":`About ${Math.ceil((10-banked)/Math.max(1,Math.ceil(left/7)))} extra a week gets you to 10.`}</div></div>`:""}
- <form class="card" id="planForm"><b>Add a Reel</b><input type="text" id="plT" placeholder="What's the Reel?" maxlength="120" style="margin-top:8px">
+ ${fold("pl-add","Add a Reel",`<form id="planForm"><input type="text" id="plT" placeholder="What's the Reel?" maxlength="120" style="margin-top:8px">
  <div style="display:flex;gap:8px;margin-top:8px"><input type="date" id="plD" value="${nextOpenDay()}" style="flex:1"><select id="plP" class="sel" style="flex:1;width:auto">${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select></div>
- <button class="btn p" type="submit" style="width:100%;margin-top:10px">Add to plan</button></form>
- <h2>This week</h2>${thisW.length?thisW.map(item).join(""):`<div class="empty">Nothing planned. Add a Reel above or tap Plan it on an idea.</div>`}
+ <button class="btn p" type="submit" style="width:100%;margin-top:10px">Add to plan</button></form>`,null,false)}
+ ${fold("pl-week","This week",thisW.length?thisW.map(item).join(""):`<div class="empty">Nothing planned. Add a Reel or tap Plan it on an idea.</div>`,thisW.length,true)}
  ${nextW.length?fold("pl-next","Next week",nextW.map(item).join(""),nextW.length,true):""}
  ${later.length?fold("pl-later","Later",later.map(item).join(""),later.length,false):""}
  ${posted.length?fold("pl-done","Posted",posted.slice(0,40).map(item).join(""),posted.length,false):""}`}
@@ -431,14 +430,14 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  <div class="tiles"><div class="tile"><b>${money(T.invoice)}</b><span>earned, invoice not sent</span></div><div class="tile"><b>${money(T.agreed)}</b><span>agreed, not made yet</span></div><div class="tile"><b>${money(T.invoiced)}</b><span>invoiced, not paid yet</span></div></div>
  <a class="bigbtn" href="https://docs.google.com/spreadsheets/d/14Ef01BM2_1HRvlY5Fml-lI7X7r3ftHnTPIPwQBljJss/edit" target="_blank" rel="noopener">Open business finances sheet</a>
  ${vCalendar(ds)}
- <div class="row" style="margin-top:22px"><h2 style="margin:0">Deals</h2><button class="btn" id="addDeal">Add a deal</button></div>
- ${(()=>{const card=d=>{const u=safeUrl(d.link);return `<div class="card"><div class="row"><h3>${esc(d.brand)}</h3>${isLate(d)?`<span class="pill l">Late</span>`:`<span class="pill ${tone(d.stage)}">${esc(d.stage)}</span>`}</div>
+  ${(()=>{const card=d=>{const u=safeUrl(d.link);return `<div class="card"><div class="row"><h3>${esc(d.brand)}</h3>${isLate(d)?`<span class="pill l">Late</span>`:`<span class="pill ${tone(d.stage)}">${esc(d.stage)}</span>`}</div>
  <div class="muted" style="margin-top:4px">${esc(d.what||"")}${d.via?` · ${esc(d.via)}`:""}${d.paidOn?` · paid ${fmtD(d.paidOn)}`:""}</div>
  <div class="row" style="margin-top:10px"><div>${d.next?`<b>Next:</b> ${esc(d.next)}`:""}</div><div class="num" style="margin:0">${d.amount?money(d.amount):esc(d.offer||"")}</div></div>
  ${(()=>{const k=payStep(d.stage);if(k<1||k>3)return"";return `<div class="steps">${PSTEP.map((t,i)=>`<span class="${i<k?"d":i===k?"c":""}">${t}</span>`).join("")}</div>${d.howPaid?`<div class="muted" style="margin-top:6px;font-size:14px">${esc(d.howPaid)}</div>`:""}`})()}
  ${d.note?`<div class="muted" style="margin-top:6px">${esc(d.note)}</div>`:""}${d.edited?`<div class="muted" style="font-size:13px;margin-top:6px">You edited this ${fmtD(d.at)}.</div>`:""}
  <div class="links">${(()=>{const k=payStep(d.stage);return k>=1&&k<=3?`<button class="btn p" data-pay="${esc(d.key)}" data-step="${k}">${["","Content done","Invoice sent","Got paid"][k]}</button>`:""})()}<button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></div>`}; const G=[["m-now","Waiting on you",d=>order(d.stage)<=1,true],["m-inv","Invoiced, not paid",d=>order(d.stage)===2,true],["m-talk","In talks",d=>order(d.stage)===3,false],["m-past","Paid and past",d=>order(d.stage)>=4,false]];
  const srt=ds.slice().sort((a,b)=>order(a.stage)-order(b.stage));return G.map(([k,t,f,o])=>{const xs=srt.filter(f);return xs.length?fold(k,t,xs.map(card).join(""),xs.length,o):""}).join("")})()}
+ <button class="btn" id="addDeal" style="width:100%;margin:0 0 12px">Add a deal</button>
  ${vQuote()}${r.rows?fold("m-rates","Your rates",`<div class="take" style="margin:4px 0 10px"><em>Heads up</em>${esc(r.note)}</div>
  <table><tr><th>Content</th><th class="r">Media kit</th><th class="r">Sheet</th></tr>${r.rows.map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td><td class="r">${esc(x[2])}</td></tr>`).join("")}</table>
  <table style="margin-top:12px"><tr><th>Add-on</th><th class="r">Of Reel fee</th></tr>${(r.addons||[]).map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td></tr>`).join("")}</table>
@@ -459,17 +458,14 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  return `<div style="margin:6px 0 16px"><div class="sc" style="font-size:20px;line-height:1.2">${greet},</div><h1>Katie</h1></div>
  <div class="hero"><div class="big">${money(waiting)}</div><p>${open.length?`waiting on you, plus ${open.length} thing${open.length>1?"s":""} only you can do`:"waiting on you. Nothing else needs you right now."}</p>
  ${wd?`<p style="margin-top:8px;color:var(--gold);font-weight:700">${wd} knocked out this week</p>`:""}</div>
- ${chFresh?`<div class="card strip"><h3 style="margin-bottom:6px">Since yesterday</h3>${ch.items.slice(0,3).map(x=>`<div class="chg ${esc(x.kind||"")}">${esc(x.text)}</div>`).join("")}</div>`:""}
+ ${chFresh?fold("t-chg","Since yesterday",ch.items.slice(0,5).map(x=>`<div class="chg ${esc(x.kind||"")}">${esc(x.text)}</div>`).join(""),Math.min(5,ch.items.length),false):""}
  ${dl.length?fold("t-dl","Coming up",`${dl.map(x=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><div style="font-weight:600">${esc(x.what)}</div><div class="muted">${esc(x.note||"")}</div></div><div class="${x.n!==null&&x.n<=2?"soon":"muted"}" style="text-align:right;white-space:nowrap">${fmtD(x.date)}<br><span style="font-size:12px">${x.n===0?"today":x.n===1?"tomorrow":x.n+" days"}</span></div></div>`).join("")}`,dl.length,dl.some(x=>x.n!==null&&x.n<=7)):""}
- <h2>Needs you</h2>
- ${open.length?open.slice(0,3).map((t,i)=>vTodo(t,i===0)).join(""):`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`}
- ${open.length>3?fold("t-more","More to do",open.slice(3).map(t=>vTodo(t)).join(""),open.length-3,false):""}
+ ${fold("t-need","Needs you",open.length?open.map((t,i)=>vTodo(t,i===0)).join(""):`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`,open.length,true)}
  ${snz.length?fold("t-snz","Snoozed",snz.map(t=>vTodo(t)).join(""),snz.length,false):""}
  ${dn.length?fold("t-done","Done",dn.map(t=>vTodo(t)).join(""),dn.length,false):""}
- <h2>Ask Claude</h2>
- <div class="card"><div class="muted">Tell me what you did or need. I answer ${esc(checks())}.</div>
+ ${fold("t-ask","Ask Claude",`<div class="muted">Tell me what you did or need. I answer ${esc(checks())}.</div>
  <form class="add" id="askForm"><input type="text" id="askIn" placeholder="e.g. I uploaded the HealthyBaby invoice" maxlength="400"><button class="btn p" type="submit">Send</button></form>
- ${general.slice(0,2).map(askView).join("")}${general.length>2?fold("t-asks","Earlier answers",general.slice(2).map(askView).join(""),general.length-2,false):""}</div>
+ ${general.slice(0,2).map(askView).join("")}${general.length>2?fold("t-asks","Earlier answers",general.slice(2).map(askView).join(""),general.length-2,false):""}`,general.length||null,false)}
  ${fold("t-mine","My list",`${mine.length?mine.map((m,i)=>`<div class="item${m.done?" done":""}" style="padding:4px 0"><button class="chkwrap" data-mine="${i}" aria-label="Mark done"><span class="chk${m.done?" on":""}"></span></button><div class="it" style="padding-top:8px"><div class="t" style="font-weight:500">${esc(m.t)}</div></div></div>`).join(""):`<div class="muted">Anything else on your mind goes here.</div>`}
  <form class="add" id="addMine"><input type="text" id="mineIn" placeholder="Add a to-do" maxlength="140"><button class="btn p" type="submit">Add</button></form>
  ${mine.some(m=>m.done)?`<button class="btn" id="clearMine" style="margin-top:10px">Clear finished</button>`:""}`,mine.filter(m=>!m.done).length,true)}
@@ -484,14 +480,12 @@ function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  if(inboxV==="comments")return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vIgComments()}`;
  if(inboxV==="dms")return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vDMs()}`;
  return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${waiting.length?fold("i-wait","Deals waiting on you",`${waiting.map(t=>glanceRow(t)).join("")}<div class="muted" style="font-size:13.5px;margin-top:8px">Act on these from Today.</div>`,waiting.length,true):""}
- <h2 style="margin-top:22px">New offers</h2>
- <div class="chips" style="margin-top:12px">${[["reply","Worth a reply"],["gift","Gifted"],["skip","Skip"]].map(([id,l])=>`<button class="chip${inboxF===id?" on":""}" data-if="${id}">${l} · ${n(id)}</button>`).join("")}</div>
- ${list.map(i=>{const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);return `<details class="card offer"${pend.length?" open":""}><summary><div class="row"><h3>${esc(i.brand)}${NEW.has(i.id)?` <span class="pill n">New</span>`:""}</h3><span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span></div>
+ ${[["reply","Offers worth a reply",true],["gift","Gifted offers",false],["skip","Offers to skip",false]].map(([kd,l,o])=>{const xs=live.filter(i=>i.kind===kd);return xs.length?fold("i-"+kd,l,xs.map(i=>{const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);return `<details class="card offer"${pend.length?" open":""}><summary><div class="row"><h3>${esc(i.brand)}${NEW.has(i.id)?` <span class="pill n">New</span>`:""}</h3><span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span></div>
  <div class="gask" style="margin-top:6px">${esc(i.ask)}</div>
  <div class="muted" style="font-size:13.5px;margin-top:4px">${esc(i.from)} · ${ago===0?"today":ago===1?"1 day ago":ago+" days ago"}</div><div class="hint">My take and actions</div></summary>
  <div class="take"><em>My take</em>${esc(i.take)}</div>${statusPill(i.id)}${pend.map(askView).join("")}
  <div class="links">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}${i.kind!=="skip"&&!pend.some(a=>a.kind==="draft")?`<button class="btn" data-ask="draft" data-item="${esc(i.id)}" data-title="${esc("Reply to "+i.brand)}">Draft my reply</button>`:""}
- ${i.kind!=="skip"?`<button class="btn" data-done="${esc(i.id)}">I replied</button>`:""}<button class="btn" data-ign="${esc(i.id)}">${i.kind==="skip"?"Ignore":"Not for me"}</button></div></details>`}).join("")||`<div class="empty"><span class="sc">Nothing here</span></div>`}
+ ${i.kind!=="skip"?`<button class="btn" data-done="${esc(i.id)}">I replied</button>`:""}<button class="btn" data-ign="${esc(i.id)}">${i.kind==="skip"?"Ignore":"Not for me"}</button></div></details>`}).join(""),xs.length,o):""}).join("")||`<div class="empty"><span class="sc">No new offers</span></div>`}
 
  ${handled.length?fold("i-done","Handled",`${handled.map(i=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(i.brand)}</b><div style="margin-top:4px">${statusPill(i.id)}</div></div><button class="btn" ${String(doneMap()[i.id]||"")[0]==="x"?"data-ign":"data-done"}="${esc(i.id)}">Undo</button></div>`).join("")}`,handled.length,false):""}
  ${typeof D.inboxNote==="string"?`<p class="muted">${esc(D.inboxNote)}</p>`:""}
@@ -567,16 +561,19 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
 
  <div class="tiles">${lastAcc?`<div class="tile"><b>${k(lastAcc.reach30||0)}</b><span>30-day reach</span></div><div class="tile"><b>${k(lastAcc.reach7||0)}</b><span>7-day reach</span></div>`:`<div class="tile"><b>–</b><span>30-day reach</span></div><div class="tile"><b>–</b><span>7-day reach</span></div>`}${(D.igstats||{}).profileViews7?`<div class="tile"><b>${k(D.igstats.profileViews7)}</b><span>7-day visits</span></div>`:""}</div>
  ${g.note&&g.suggested&&!igOn()?`<p class="muted" style="margin:0 0 6px">${esc(g.note)}</p>`:""}${igOn()?"":`<button class="btn" id="editGoals">Change goals</button>`}
- ${vInsights()}
- <h2>Your numbers</h2>
  ${vAudience()}
  ${vComments(uniq)}
 
  ${uniq.length?fold("g-top","Top posts by views",`<table style="margin-top:8px"><tr><th>Post</th><th class="r">Views</th><th class="r">Saves+shares /1K</th></tr>${top.map(p=>`<tr><td>${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${esc(p.type)}</div>${p.id&&((D.insights||{}).perPost||{})[p.id]?`<div style="font-size:13px;margin-top:4px">${esc(D.insights.perPost[p.id])}</div>`:""}</td><td class="r">${k(p.views||0)}</td><td class="r">${ss(p).toFixed(1)}</td></tr>`).join("")}</table>
  <table style="margin-top:14px"><tr><th>Format</th><th class="r">Posts</th><th class="r">Avg views</th></tr>${Object.entries(byType).map(([t,a])=>`<tr><td>${esc(t)}</td><td class="r">${a.length}</td><td class="r">${k(a.reduce((x,p)=>x+(p.views||0),0)/a.length)}</td></tr>`).join("")}</table>
  <p class="muted" style="margin:10px 0 0">Saves and shares per 1,000 views shows which posts people value enough to keep or send.</p>`,null,false):""}
+ ${s.pillars?`${fold("g-pil","Your 3 pillars",`${s.pillars.map((p,i)=>`<div class="pillar"><span class="num">${i+1}</span><b>${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,s.pillars.length,false)}
+ ${fold("g-not","Pillars to hold off on",`${(s.notYet||[]).map(p=>`<div class="pillar"><b style="font-size:17px">${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,(s.notYet||[]).length,false)}
+ ${fold("g-do","Do this",`<ul style="margin:8px 0 0;padding-left:18px">${(s.moves||[]).map(m=>`<li style="margin:6px 0">${esc(m)}</li>`).join("")}</ul>`,(s.moves||[]).length,true)}`:""}
  ${s.headline?fold("g-take","Honest take",`<div class="take" style="margin:6px 0 0;font-size:16px">${esc(s.headline)}</div>
  <table style="margin-top:12px">${(s.evidence||[]).map(e=>`<tr><td>${esc(e[0])}</td><td class="r">${esc(e[1])}</td></tr>`).join("")}</table><p class="muted" style="margin:8px 0 0">${esc(s.evidenceNote||"")}</p>`,null,false):""}
+ ${ck.length?`${fold("g-ck","Ready for management",`<div class="row"><div class="muted">${ckDone} of ${ck.length} done</div><div class="muted">${Math.round(ckDone/ck.length*100)}%</div></div><div class="bar" style="margin-bottom:8px"><i style="width:${ckDone/ck.length*100}%;background:var(--sage)"></i></div>
+ ${ck.map(c=>{const on=!!doneMap()[c.id];return `<div class="item${on?" done":""}" style="padding:6px 0;border-top:1px solid var(--line)"><button class="chkwrap" data-done="${esc(c.id)}" aria-label="Mark done"><span class="chk${on?" on":""}"></span></button><div class="it" style="padding-top:6px"><div class="t" style="font-weight:500">${esc(c.t)}</div>${c.n&&!on?`<div class="d" style="margin-top:2px">${esc(c.n)}</div>`:""}</div></div>`}).join("")}`,`${ckDone}/${ck.length}`,false)}`:""}
  ${igOn()?`<details class="fold" data-k="g-backup"${OPEN["g-backup"]?" open":""}><summary>Backup: add numbers from Muse</summary><div class="fb"><p class="muted" style="margin:6px 0">Only needed if Instagram stops sending numbers.</p>`:""}
  <details class="fold" data-k="g-muse"${("g-muse" in OPEN?OPEN["g-muse"]:!ents.length&&!igOn())?" open":""}><summary>${igOn()?"This week's numbers":"Add this week's numbers from Muse"}</summary><div class="fb">
  <ol class="muted" style="padding-left:18px;margin:10px 0"><li>Copy the question and send it to Muse in Instagram.</li><li>Copy Muse's whole answer and paste it below.</li></ol>
@@ -589,12 +586,7 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  <button class="btn" id="copyAQ">Copy the audience question</button>
  <textarea id="audIn" placeholder="Paste Muse's audience answer here" style="margin-top:10px"></textarea>
  <button class="btn p" id="audPaste" style="margin-top:10px;width:100%">Save audience</button>
- <div class="muted" style="margin-top:8px">${a?`Last saved ${fmtD(a.date)}.`:"Nothing saved yet."}</div></div></details>`})()}${igOn()?"</div></details>":""}
- ${s.pillars?`<h2>Your pillars</h2>${fold("g-pil","The 3 pillars",`${s.pillars.map((p,i)=>`<div class="pillar"><span class="num">${i+1}</span><b>${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,s.pillars.length,false)}
- ${fold("g-not","Not yet",`${(s.notYet||[]).map(p=>`<div class="pillar"><b style="font-size:17px">${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,(s.notYet||[]).length,false)}
- ${fold("g-do","Do this",`<ul style="margin:8px 0 0;padding-left:18px">${(s.moves||[]).map(m=>`<li style="margin:6px 0">${esc(m)}</li>`).join("")}</ul>`,(s.moves||[]).length,true)}`:""}
- ${ck.length?`<h2>Ready for management</h2>${fold("g-ck",`${ckDone} of ${ck.length} done`,`<div class="row"><div class="muted">${ckDone} of ${ck.length} done</div><div class="muted">${Math.round(ckDone/ck.length*100)}%</div></div><div class="bar" style="margin-bottom:8px"><i style="width:${ckDone/ck.length*100}%;background:var(--sage)"></i></div>
- ${ck.map(c=>{const on=!!doneMap()[c.id];return `<div class="item${on?" done":""}" style="padding:6px 0;border-top:1px solid var(--line)"><button class="chkwrap" data-done="${esc(c.id)}" aria-label="Mark done"><span class="chk${on?" on":""}"></span></button><div class="it" style="padding-top:6px"><div class="t" style="font-weight:500">${esc(c.t)}</div>${c.n&&!on?`<div class="d" style="margin-top:2px">${esc(c.n)}</div>`:""}</div></div>`}).join("")}`,null,false)}`:""}`}
+ <div class="muted" style="margin-top:8px">${a?`Last saved ${fmtD(a.date)}.`:"Nothing saved yet."}</div></div></details>`})()}${igOn()?"</div></details>":""}`}
 
 const pkey=p=>p.date+"|"+p.caption;
 function pillarNames(){const ps=((D.strategy||{}).pillars||[]).map(p=>p.name);return ps.length?ps:["Mom + army wife life","Fitness journey","Social media growth"]}
@@ -654,8 +646,8 @@ function vIdeas(){const ideas=D.ideas||[],series=D.series||[];
 
 function vPitch(){const p=D.pitch||[];
  return `<h1 style="margin:6px 0 4px">Pitch</h1>
- <div style="height:12px"></div>${vLookup()}${vPeers()}${vKit()}
- ${typeof D.pitchNote==="string"?`<div class="card"><div class="take" style="margin:0"><em>Note</em>${esc(D.pitchNote)}</div></div>`:""}
+ ${typeof D.pitchNote==="string"?`<p class="muted" style="margin:4px 2px 12px">${esc(D.pitchNote)}</p>`:`<div style="height:12px"></div>`}${vLookup()}${vPeers()}${vKit()}
+ 
  ${(()=>{const cats=[...new Set(p.map(x=>x.cat))];const card=x=>{const id="p-"+x.brand,on=!!doneMap()[id];return `<div class="card"><div class="row"><h3>${esc(x.brand)}</h3><span class="pill t">${esc(x.cat)}</span></div>
  <div class="muted" style="margin-top:4px">${esc(x.why)} · ${esc(x.pay)}</div><div style="margin-top:8px;font-size:14.5px"><b>Next:</b> ${esc(x.next)}</div>
  <div class="links"><button class="btn${on?" p":""}" data-done="${esc(id)}">${on?"Pitched":"Mark pitched"}</button></div></div>`};return cats.map((c,i)=>{const xs=p.filter(x=>x.cat===c);return fold("p-"+slug(c),esc(c),xs.map(card).join(""),xs.filter(x=>!doneMap()["p-"+x.brand]).length,i===0)}).join("")})()}`}
@@ -696,7 +688,7 @@ function latestAudience(){const a=(D.stats||{}).audience,b=(D.igstats||{}).audie
 function latestWeek(){const e=statsData();for(let i=e.length-1;i>=0;i--)if(e[i].growth||(e[i].stories||[]).length)return e[i];return null}
 function pctBars(rows){const mx=Math.max(1,...rows.map(r=>+r[1]||0));return rows.map(r=>`<div style="margin:6px 0"><div class="row" style="font-size:14.5px"><span>${esc(r[0])}</span><b>${(+r[1]||0)}%</b></div><div class="bar" style="height:8px;margin-top:4px"><i style="width:${(+r[1]||0)/mx*100}%;background:var(--navy)"></i></div></div>`).join("")}
 function vAudience(){const a=latestAudience(),w=latestWeek();let h="";
- if(w&&w.growth){const g=w.growth,net=(g.gained||0)-(g.lost||0);h+=`<div class="card"><h3>Growth last week</h3><div class="tiles" style="margin-bottom:0"><div class="tile"><b>+${k(g.gained||0)}</b><span>followers gained</span></div><div class="tile"><b>−${k(g.lost||0)}</b><span>followers lost</span></div><div class="tile"><b style="color:${net>=0?"var(--sage)":"#b50909"}">${net>=0?"+":"−"}${k(Math.abs(net))}</b><span>net</span></div></div>${g.days||g.hours?`<div style="margin-top:10px;font-size:15px"><b>Best time to post:</b> ${esc([g.days,g.hours].filter(Boolean).join(", "))}</div>`:""}</div>`}
+ if(w&&w.growth){const g=w.growth,net=(g.gained||0)-(g.lost||0);h+=fold("g-growth","Growth last week",`<div class="tiles" style="margin:6px 0 0"><div class="tile"><b>+${k(g.gained||0)}</b><span>followers gained</span></div><div class="tile"><b>−${k(g.lost||0)}</b><span>followers lost</span></div><div class="tile"><b style="color:${net>=0?"var(--sage)":"#b50909"}">${net>=0?"+":"−"}${k(Math.abs(net))}</b><span>net</span></div></div>${g.days||g.hours?`<div style="margin-top:10px;font-size:15px"><b>Best time to post:</b> ${esc([g.days,g.hours].filter(Boolean).join(", "))}</div>`:""}`,null,true)}
  if(w&&(w.stories||[]).length){const st=w.stories,sum=f=>st.reduce((x,s)=>x+(s[f]||0),0);
   h+=fold("g-stories2",`Stories last week`,`<div class="tiles"><div class="tile"><b>${k(sum("views")/st.length)}</b><span>avg views</span></div><div class="tile"><b>${st.some(s=>s.taps!=null)?k(sum("taps")):"–"}</b><span>link taps</span></div><div class="tile"><b>${k(sum("replies"))}</b><span>replies</span></div></div>
   <table><tr><th>Day</th><th class="r">Views</th><th class="r">Taps</th><th class="r">Replies</th></tr>${st.slice().sort((x,y)=>(y.date||"").localeCompare(x.date||"")).slice(0,30).map(s=>`<tr><td>${fmtD(s.date)||esc(s.date)}</td><td class="r">${k(s.views||0)}</td><td class="r">${s.taps==null?"–":k(s.taps)}</td><td class="r">${k(s.replies||0)}</td></tr>`).join("")}</table>`,st.length,true)}
@@ -719,11 +711,11 @@ function vInsights(){const I=D.insights;if(!I||!I.headline)return"";const P=plan
 function myNums(){const g=D.igstats||{},ps=(g.posts||[]);const av=f=>ps.length?Math.round(ps.reduce((a,p)=>a+(p[f]||0),0)/ps.length):0;const L=av("likes"),C=av("comments"),F=g.followers||latestFollowers().f||0;return{handle:"You",followers:F,likes:L,comments:C,er:F?Math.round((L+C)/F*1000)/10:0}}
 function sizeNote(x){const me=myNums();if(!x.followers)return"";if(x.followers>=250000)return"Big brand. Quote your media kit rate, not the sheet.";if(x.followers>=me.followers)return"Bigger than you. Media kit rate fits.";return"Smaller than you. Your sheet rate is fine, or trade for a bigger deliverable."}
 function vLookup(){if(!igOn())return"";const x=LOOKUP,saved=(notes().peers||[]).map(h=>String(h).toLowerCase());
- return `<div class="card"><h3>Look up an account</h3><form class="add" id="luForm" style="margin-top:8px"><input type="text" id="luIn" placeholder="@brand or @creator" maxlength="31" autocapitalize="off" autocorrect="off"><button class="btn p" type="submit">Look up</button></form>
+ return fold("p-look","Look up an account",`<form class="add" id="luForm" style="margin-top:8px"><input type="text" id="luIn" placeholder="@brand or @creator" maxlength="31" autocapitalize="off" autocorrect="off"><button class="btn p" type="submit">Look up</button></form>
  ${x?(x.error?`<p class="muted" style="margin:10px 0 0">${esc(x.error)}</p>`:`<div style="margin-top:12px"><div class="row"><b>@${esc(x.handle)}</b><span class="muted" style="font-size:13px">${esc(x.name||"")}</span></div>
  <div class="tiles" style="margin:8px 0 0"><div class="tile"><b>${k(x.followers)}</b><span>followers</span></div><div class="tile"><b>${k(x.likes)}</b><span>likes a post</span></div><div class="tile"><b>${x.er}%</b><span>engagement</span></div></div>
  <p class="muted" style="margin:8px 0 0;font-size:14px">${esc(sizeNote(x))} Based on their last ${x.sample} posts${x.last?`, newest ${fmtD(x.last)}`:""}.</p>
- <div class="links">${saved.includes(String(x.handle).toLowerCase())?`<span class="pill g">In your comparison</span>`:`<button class="btn" id="luSave">Compare me to them</button>`}</div></div>`):`<p class="muted" style="margin:8px 0 0;font-size:14px">See any business or creator account's followers and engagement before you quote or pitch.</p>`}</div>`}
+ <div class="links">${saved.includes(String(x.handle).toLowerCase())?`<span class="pill g">In your comparison</span>`:`<button class="btn" id="luSave">Compare me to them</button>`}</div></div>`):`<p class="muted" style="margin:8px 0 0;font-size:14px">See any business or creator account's followers and engagement before you quote or pitch.</p>`}`,null,true)}
 function vPeers(){const ps=((D.igstats||{}).peers||[]).filter(p=>!p.error),me=myNums();if(!ps.length)return"";
  const rows=[me,...ps].sort((a,b)=>b.er-a.er);
  return fold("p-peers","How you compare",`<table style="margin-top:8px"><tr><th>Account</th><th class="r">Followers</th><th class="r">Likes</th><th class="r">Engagement</th></tr>${rows.map(r=>`<tr${r.handle==="You"?' style="font-weight:700"':""}><td>${r.handle==="You"?"You":"@"+esc(r.handle)}</td><td class="r">${k(r.followers)}</td><td class="r">${k(r.likes)}</td><td class="r">${r.er}%</td></tr>`).join("")}</table>
