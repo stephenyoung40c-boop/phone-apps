@@ -127,6 +127,7 @@ details.acts[open]{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .syncline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;margin:10px 2px 0}
 button:disabled{opacity:.5}
 html{overflow-x:hidden}
+.steps{display:flex;gap:4px;margin-top:10px}.steps span{flex:1;font-size:12px;font-weight:600;text-align:center;padding:5px 2px;border-radius:8px;background:var(--sand);color:var(--soft)}.steps span.d{background:rgba(26,127,69,.12);color:var(--sage)}.steps span.c{background:var(--navy);color:#fff}.pill.l{background:#fbe9e7;color:#b3261e}
 </style></head>
 <body>
 <div id="app"></div>
@@ -282,6 +283,16 @@ function dealsAll(){const M=mineDeals();
 function totals(){const ds=dealsAll();const sum=f=>ds.filter(f).reduce((a,d)=>a+(+d.amount||0),0);
  return{invoice:sum(d=>/^invoice due/i.test(d.stage)),agreed:sum(d=>/^agreed/i.test(d.stage)),invoiced:sum(d=>/^invoiced/i.test(d.stage)),talks:ds.filter(d=>/negotiat|offer|unsigned/i.test(d.stage)).length}}
 function saveMine(M){return put("deals_mine",M)}
+const PSTEP=["Agreed","Content done","Invoice sent","Paid"];
+function payStep(st){return/^agreed/i.test(st)?1:/^invoice due/i.test(st)?2:/^invoiced/i.test(st)?3:/^paid/i.test(st)?4:-1}
+function isLate(d){return/^invoiced/i.test(d.stage)&&d.expect&&d.expect<iso()}
+async function dealSet(key,f,msg){const M=mineDeals(),d=dealsAll().find(x=>x.key===key);if(!d)return;f={...f,at:iso()};
+ if(d.mine)M.added=M.added.map(x=>x.key===key?{...x,...f}:x);else M.edits={...M.edits,[key]:{...(M.edits[key]||{}),...f}};
+ const ok=await saveMine(M);render();if(ok)toast(msg)}
+function payNext(key,step){const d=dealsAll().find(x=>x.key===key);if(!d)return;
+ if(step===1)return dealSet(key,{stage:"Invoice due",next:"Send the invoice"},"Content done. Invoice is next.");
+ if(step===2){const f={stage:"Invoiced",invoicedOn:iso(),next:"Wait for payment"};if(!d.expect&&+d.payDays){f.expect=new Date(Date.now()+d.payDays*864e5).toISOString().slice(0,10);f.expectNote="estimate: "+d.payDays+" days after invoice"}return dealSet(key,f,"Invoice sent.")}
+ if(step===3)return dealSet(key,{stage:"Paid",paidOn:iso(),next:""},"Marked paid.")}
 function dealSheet(key){const d=key?dealsAll().find(x=>x.key===key):null;const isNew=!d;const v=d||{stage:"Offer"};
  const el=document.createElement("div");el.className="sheet";
  el.innerHTML=`<div class="pane"><h3>${isNew?"Add a deal":esc(v.brand)}</h3>
@@ -416,12 +427,19 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  <div class="tiles"><div class="tile"><b>${money(T.invoice)}</b><span>earned, invoice not sent</span></div><div class="tile"><b>${money(T.agreed)}</b><span>agreed, not made yet</span></div><div class="tile"><b>${money(T.invoiced)}</b><span>invoiced, not paid yet</span></div></div>
  ${vCalendar(ds)}
  <div class="row" style="margin-top:22px"><h2 style="margin:0">Deals</h2><button class="btn" id="addDeal">Add a deal</button></div>
- ${(()=>{const card=d=>{const u=safeUrl(d.link);return `<div class="card"><div class="row"><h3>${esc(d.brand)}</h3><span class="pill ${tone(d.stage)}">${esc(d.stage)}</span></div>
+ ${(()=>{const card=d=>{const u=safeUrl(d.link);return `<div class="card"><div class="row"><h3>${esc(d.brand)}</h3>${isLate(d)?`<span class="pill l">Late</span>`:`<span class="pill ${tone(d.stage)}">${esc(d.stage)}</span>`}</div>
  <div class="muted" style="margin-top:4px">${esc(d.what||"")}${d.via?` · ${esc(d.via)}`:""}${d.paidOn?` · paid ${fmtD(d.paidOn)}`:""}</div>
  <div class="row" style="margin-top:10px"><div>${d.next?`<b>Next:</b> ${esc(d.next)}`:""}</div><div class="num" style="margin:0">${d.amount?money(d.amount):esc(d.offer||"")}</div></div>
+ ${(()=>{const k=payStep(d.stage);if(k<1||k>3)return"";return `<div class="steps">${PSTEP.map((t,i)=>`<span class="${i<k?"d":i===k?"c":""}">${t}</span>`).join("")}</div>${d.howPaid?`<div class="muted" style="margin-top:6px;font-size:14px">${esc(d.howPaid)}</div>`:""}`})()}
  ${d.note?`<div class="muted" style="margin-top:6px">${esc(d.note)}</div>`:""}${d.edited?`<div class="muted" style="font-size:13px;margin-top:6px">You edited this ${fmtD(d.at)}.</div>`:""}
- <div class="links"><button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></div>`}; const G=[["m-now","Waiting on you",d=>order(d.stage)<=1,true],["m-inv","Invoiced, not paid",d=>order(d.stage)===2,true],["m-talk","In talks",d=>order(d.stage)===3,false],["m-past","Paid and past",d=>order(d.stage)>=4,false]];
+ <div class="links">${(()=>{const k=payStep(d.stage);return k>=1&&k<=3?`<button class="btn p" data-pay="${esc(d.key)}" data-step="${k}">${["","Content done","Invoice sent","Got paid"][k]}</button>`:""})()}<button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></div>`}; const G=[["m-now","Waiting on you",d=>order(d.stage)<=1,true],["m-inv","Invoiced, not paid",d=>order(d.stage)===2,true],["m-talk","In talks",d=>order(d.stage)===3,false],["m-past","Paid and past",d=>order(d.stage)>=4,false]];
  const srt=ds.slice().sort((a,b)=>order(a.stage)-order(b.stage));return G.map(([k,t,f,o])=>{const xs=srt.filter(f);return xs.length?fold(k,t,xs.map(card).join(""),xs.length,o):""}).join("")})()}
+ ${fold("m-how","How getting paid works",`<ol style="margin:4px 0 0;padding-left:20px;line-height:1.6">
+ <li><b>Agreed:</b> get the deal in writing before you film.</li>
+ <li><b>Content done:</b> post it or get the brand's OK.</li>
+ <li><b>Invoice sent:</b> only after that. Send the invoice and W-9 (some want an ACH form).</li>
+ <li><b>Wait:</b> most pay 30 to 60 days after the invoice; agencies like momfluence about 60 days after the campaign.</li>
+ <li><b>Late:</b> a week past the expected date, send a friendly nudge.</li></ol>`,null,false)}
  ${vQuote()}${r.rows?fold("m-rates","Your rates",`<div class="take" style="margin:4px 0 10px"><em>Heads up</em>${esc(r.note)}</div>
  <table><tr><th>Content</th><th class="r">Media kit</th><th class="r">Sheet</th></tr>${r.rows.map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td><td class="r">${esc(x[2])}</td></tr>`).join("")}</table>
  <table style="margin-top:12px"><tr><th>Add-on</th><th class="r">Of Reel fee</th></tr>${(r.addons||[]).map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td></tr>`).join("")}</table>
@@ -749,6 +767,7 @@ function render(){if(!D)return;
  $("#syncBtn").onclick=async()=>{$("#syncBtn").textContent="Syncing…";LASTJ="";await load();toast(Object.keys(Q).length?"Still offline.":"Up to date.")};
  document.querySelectorAll("details[data-k]").forEach(d=>d.addEventListener("toggle",()=>{OPEN[d.dataset.k]=d.open;try{localStorage.setItem("kcc_open",JSON.stringify(OPEN))}catch(e){}}));
  document.querySelectorAll("[data-deal]").forEach(b=>b.onclick=()=>dealSheet(b.dataset.deal));
+ document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>payNext(b.dataset.pay,+b.dataset.step));
  document.querySelectorAll("[data-qsrc]").forEach(b=>b.onclick=()=>{QS.src=b.dataset.qsrc;saveQS();render()});
  document.querySelectorAll("[data-qty]").forEach(b=>b.onclick=()=>{const i=b.dataset.qty;QS.qty[i]=Math.max(0,(+QS.qty[i]||0)+ +b.dataset.d);saveQS();render()});
  document.querySelectorAll("[data-qadd]").forEach(c=>c.onchange=()=>{QS.add[c.dataset.qadd]=c.checked;saveQS();render()});
