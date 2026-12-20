@@ -120,8 +120,8 @@ details.acts[open]{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .ans.wait{padding:10px 12px}
 .draft{white-space:pre-wrap;margin-top:8px;padding:12px;border-radius:12px;background:var(--card);border:1px dashed var(--taupe);font-size:14.5px;user-select:text;-webkit-user-select:text}
 .vnote{margin-top:8px;font-size:13.5px;color:var(--soft)}.vnote::before{content:"Email check: ";font-weight:600}
-.strip .chg{padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
-.strip .chg.done::before{content:"✓ ";color:var(--sage);font-weight:700}.strip .chg.new::before{content:"New · ";color:var(--rust);font-weight:600}.strip .chg.money::before{content:"$ ";color:var(--sage);font-weight:700}
+.chg{padding:12px 4px;border-top:1px solid var(--line);font-size:15px;line-height:1.4}.fb>.chg:first-child{border-top:0}
+.chg.done::before{content:"✓ ";color:var(--sage);font-weight:700}.chg.new::before{content:"New · ";color:var(--rust);font-weight:600}.chg.money::before{content:"$ ";color:var(--sage);font-weight:700}.chg.note::before,.chg:not(.done):not(.new):not(.money)::before{content:"• ";color:var(--navy);font-weight:700}
 .links .btn{min-height:40px;padding:0 13px;font-size:14px}
 .lnk{background:none;border:0;padding:6px 2px;color:var(--rust);font:inherit;font-weight:600;cursor:pointer}
 .syncline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;margin:10px 2px 0}
