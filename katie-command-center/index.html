@@ -438,7 +438,8 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  <table><tr><th>Content</th><th class="r">Media kit</th><th class="r">Sheet</th></tr>${r.rows.map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td><td class="r">${esc(x[2])}</td></tr>`).join("")}</table>
  <table style="margin-top:12px"><tr><th>Add-on</th><th class="r">Of Reel fee</th></tr>${(r.addons||[]).map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td></tr>`).join("")}</table>
  ${r.reality?`<p class="muted" style="margin:12px 0 0">${esc(r.reality)}</p>`:""}`,null,false):""}
- <p class="muted" style="margin:18px 2px 0;font-size:14px"><b>Taxes:</b> set aside ${money((T.invoice+T.agreed+T.invoiced)*.25)} (25% of ${money(T.invoice+T.agreed+T.invoiced)} coming in). Check with your CPA.</p>`}
+ <p class="muted" style="margin:18px 2px 0;font-size:14px"><b>Taxes:</b> set aside ${money((T.invoice+T.agreed+T.invoiced)*.25)} (25% of ${money(T.invoice+T.agreed+T.invoiced)} coming in). Check with your CPA.</p>
+ <div class="links"><a class="btn" href="https://docs.google.com/spreadsheets/d/14Ef01BM2_1HRvlY5Fml-lI7X7r3ftHnTPIPwQBljJss/edit" target="_blank" rel="noopener">Business finances sheet</a></div>`}
 
 function weekDone(){const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10),m=doneMap(),v=vmap();const ids=new Set();
  for(const id in m)if(m[id]!=="reopen"&&m[id][0]!=="x"&&m[id]>=wk)ids.add(id);for(const id in v)if(v[id].state==="confirmed"&&String(v[id].at||"").slice(0,10)>=wk&&m[id]!=="reopen")ids.add(id);return ids.size}
