@@ -283,7 +283,7 @@ function dealsAll(){const M=mineDeals();
 function totals(){const ds=dealsAll();const sum=f=>ds.filter(f).reduce((a,d)=>a+(+d.amount||0),0);
  return{invoice:sum(d=>/^invoice due/i.test(d.stage)),agreed:sum(d=>/^agreed/i.test(d.stage)),invoiced:sum(d=>/^invoiced/i.test(d.stage)),talks:ds.filter(d=>/negotiat|offer|unsigned/i.test(d.stage)).length}}
 function saveMine(M){return put("deals_mine",M)}
-const PSTEP=["Agreed","Content done","Invoice sent","Paid"];
+const PSTEP=["Agreed","Content","Invoiced","Paid"];
 function payStep(st){return/^agreed/i.test(st)?1:/^invoice due/i.test(st)?2:/^invoiced/i.test(st)?3:/^paid/i.test(st)?4:-1}
 function isLate(d){return/^invoiced/i.test(d.stage)&&d.expect&&d.expect<iso()}
 async function dealSet(key,f,msg){const M=mineDeals(),d=dealsAll().find(x=>x.key===key);if(!d)return;f={...f,at:iso()};
@@ -436,8 +436,8 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  const srt=ds.slice().sort((a,b)=>order(a.stage)-order(b.stage));return G.map(([k,t,f,o])=>{const xs=srt.filter(f);return xs.length?fold(k,t,xs.map(card).join(""),xs.length,o):""}).join("")})()}
  ${fold("m-how","How getting paid works",`<ol style="margin:4px 0 0;padding-left:20px;line-height:1.6">
  <li><b>Agreed:</b> get the deal in writing before you film.</li>
- <li><b>Content done:</b> post it or get the brand's OK.</li>
- <li><b>Invoice sent:</b> only after that. Send the invoice and W-9 (some want an ACH form).</li>
+ <li><b>Content:</b> post it or get the brand's OK.</li>
+ <li><b>Invoiced:</b> only after that. Send the invoice and W-9 (some want an ACH form).</li>
  <li><b>Wait:</b> most pay 30 to 60 days after the invoice; agencies like momfluence about 60 days after the campaign.</li>
  <li><b>Late:</b> a week past the expected date, send a friendly nudge.</li></ol>`,null,false)}
  ${vQuote()}${r.rows?fold("m-rates","Your rates",`<div class="take" style="margin:4px 0 10px"><em>Heads up</em>${esc(r.note)}</div>
