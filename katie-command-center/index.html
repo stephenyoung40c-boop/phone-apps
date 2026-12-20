@@ -434,12 +434,6 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  ${d.note?`<div class="muted" style="margin-top:6px">${esc(d.note)}</div>`:""}${d.edited?`<div class="muted" style="font-size:13px;margin-top:6px">You edited this ${fmtD(d.at)}.</div>`:""}
  <div class="links">${(()=>{const k=payStep(d.stage);return k>=1&&k<=3?`<button class="btn p" data-pay="${esc(d.key)}" data-step="${k}">${["","Content done","Invoice sent","Got paid"][k]}</button>`:""})()}<button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></div>`}; const G=[["m-now","Waiting on you",d=>order(d.stage)<=1,true],["m-inv","Invoiced, not paid",d=>order(d.stage)===2,true],["m-talk","In talks",d=>order(d.stage)===3,false],["m-past","Paid and past",d=>order(d.stage)>=4,false]];
  const srt=ds.slice().sort((a,b)=>order(a.stage)-order(b.stage));return G.map(([k,t,f,o])=>{const xs=srt.filter(f);return xs.length?fold(k,t,xs.map(card).join(""),xs.length,o):""}).join("")})()}
- ${fold("m-how","How getting paid works",`<ol style="margin:4px 0 0;padding-left:20px;line-height:1.6">
- <li><b>Agreed:</b> get the deal in writing before you film.</li>
- <li><b>Content:</b> post it or get the brand's OK.</li>
- <li><b>Invoiced:</b> only after that. Send the invoice and W-9 (some want an ACH form).</li>
- <li><b>Wait:</b> most pay 30 to 60 days after the invoice; agencies like momfluence about 60 days after the campaign.</li>
- <li><b>Late:</b> a week past the expected date, send a friendly nudge.</li></ol>`,null,false)}
  ${vQuote()}${r.rows?fold("m-rates","Your rates",`<div class="take" style="margin:4px 0 10px"><em>Heads up</em>${esc(r.note)}</div>
  <table><tr><th>Content</th><th class="r">Media kit</th><th class="r">Sheet</th></tr>${r.rows.map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td><td class="r">${esc(x[2])}</td></tr>`).join("")}</table>
  <table style="margin-top:12px"><tr><th>Add-on</th><th class="r">Of Reel fee</th></tr>${(r.addons||[]).map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td></tr>`).join("")}</table>
