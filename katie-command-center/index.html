@@ -128,6 +128,7 @@ details.acts[open]{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 button:disabled{opacity:.5}
 html{overflow-x:hidden}
 .steps{display:flex;gap:4px;margin-top:10px}.steps span{flex:1;font-size:12px;font-weight:600;text-align:center;padding:5px 2px;border-radius:8px;background:var(--sand);color:var(--soft)}.steps span.d{background:rgba(26,127,69,.12);color:var(--sage)}.steps span.c{background:var(--navy);color:#fff}.pill.l{background:#fbe9e7;color:#b3261e}
+.calrow{display:flex;width:100%;align-items:center;gap:10px;padding:12px 4px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.fb>.calrow:first-child{border-top:0}.calrow>span:first-child{flex:1;min-width:0}.calrow small{display:block;color:var(--soft);font-size:13.5px;margin-top:2px}.calrow .amt{font-weight:800;color:var(--rust);font-size:17px}.calrow .ed{font-size:13px;font-weight:700;color:var(--navy);border:1px solid var(--line);border-radius:999px;padding:4px 12px}.bigbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;background:var(--navy);color:#fff!important;font-weight:700;text-decoration:none;margin:4px 0 6px}
 </style></head>
 <body>
 <div id="app"></div>
@@ -265,13 +266,16 @@ function actRow(id,title,link,draftable){const u=safeUrl(link),pend=itemAsks(id)
 function askLine(x){const b=x.brand||"",a=x.ask||"";if(!a)return "";
  return `<div class="ask">${b?`<b>${esc(b)}</b> `:""}<span class="w">wants</span> ${esc(a)}${x.offer&&!x.value?` <span class="off">${esc(x.offer)}</span>`:""}</div>`}
 function glanceRow(x,id,tabTo){return `<div class="glance"><div class="row"><b>${esc(x.brand||x.title)}</b>${x.offer?`<span class="pill g">${esc(x.offer)}</span>`:x.value?`<span class="pill g">${money(x.value)}</span>`:""}</div><div class="gask">${esc(x.ask||x.title)}</div></div>`}
+function dealFor(t){const ts=slug(t.deal||t.brand||"");if(!ts)return null;return dealsAll().find(d=>{if(t.deal)return d.key===t.deal;const f=d.key.split("-")[0];return ts.includes(f.length>=4?f:d.key)})||null}
+function todoPay(t){const d=dealFor(t);if(!d)return"";const k=payStep(d.stage);if(k!==2&&k!==3)return"";
+ return `<div class="links" style="margin-top:10px"><button class="btn p" data-tpay="${esc(d.key)}" data-step="${k}" data-tid="${esc(t.id)}">${k===2?"Invoice sent":"Got paid"}</button></div>`}
 function vTodo(t,first){const on=isDone(t.id),sn=snoozedUntil(t.id);
  return `<div class="card item${on?" done":""}${first?" next":""}"><button class="chkwrap" data-done="${esc(t.id)}" aria-label="${on?"Mark not done":"Mark done"}"><span class="chk${on?" on":""}"></span></button><div class="it">
  ${first?`<div class="sc" style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Do this next</div>`:""}
  <div class="row"><div class="t">${esc(t.title)}${NEW.has(t.id)&&!on?` <span class="pill n">New</span>`:""}</div>${t.value?`<span class="pill g">${money(t.value)}</span>`:""}</div>
  ${on?`<div style="margin-top:6px">${statusPill(t.id)}</div>`:sn?`<div class="muted" style="margin-top:4px">Snoozed until ${fmtD(sn)} · <button class="lnk" data-unsnz="${esc(t.id)}">Bring back</button></div>`
  :`${askLine(t)}${statusPill(t.id)}${t.take?`<div class="take"><em>My take</em>${esc(t.take)}</div>`:""}${t.detail?`<details class="more"><summary>Details</summary><div class="d">${esc(t.detail)}</div></details>`:""}
- ${itemAsks(t.id).map(askView).join("")}${actRow(t.id,t.title,t.link,!/upload|invoice|sign/i.test(t.title))}`}
+ ${itemAsks(t.id).map(askView).join("")}${todoPay(t)}${actRow(t.id,t.title,t.link,!/upload|invoice|sign/i.test(t.title))}`}
  </div></div>`}
 
 const STAGES=["Offer","Negotiating","Contract unsigned","Agreed","Invoice due","Invoiced","Paid","Passed"];
@@ -328,13 +332,13 @@ function vCalendar(ds){const goal=+((D.goals||{}).income||{}).target||0,now=ym(i
  const dated=coming.filter(d=>d.expect),undated=coming.filter(d=>!d.expect);
  const months={};dated.forEach(d=>{const k=ym(d.expect);(months[k]=months[k]||[]).push(d)});
  const keys=Object.keys(months).sort();const thisExp=(months[now]||[]).reduce((a,d)=>a+(+d.amount||0),0);
- const pct=goal?Math.min(100,Math.round((paid+thisExp)/goal*100)):0;
- const row=d=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(d.brand)}</b><div class="muted" style="font-size:13.5px">${d.expect?fmtD(d.expect):""}${d.expect&&d.expectNote?(/^you set/i.test(d.expectNote)?"":" · estimate"):""}</div></div><div class="num" style="margin:0;font-size:18px">${money(d.amount)}</div></div>`;
- return `<h2>Money calendar</h2><div class="card">
- ${goal?`<div class="row"><div><b>${monthName(now)}</b><div class="muted" style="font-size:13.5px">${money(paid)} paid${thisExp?` + ${money(thisExp)} expected`:""} of your ${money(goal)} goal</div></div><div class="num" style="margin:0">${pct}%</div></div><div class="bar"><i style="width:${pct}%;background:var(--sage)"></i></div>`:`<div class="muted">Set a monthly income goal on Grow to track it here.</div>`}
- ${keys.map(k=>`<div style="margin-top:14px"><div class="row"><b style="color:var(--navy)">${monthName(k)}</b><b>${money(months[k].reduce((a,d)=>a+(+d.amount||0),0))}</b></div>${months[k].map(row).join("")}</div>`).join("")}
- ${undated.length?`<div style="margin-top:14px"><div class="row"><b style="color:var(--navy)">No pay date yet</b><b>${money(undated.reduce((a,d)=>a+(+d.amount||0),0))}</b></div>${undated.map(row).join("")}<div class="muted" style="font-size:13px;margin-top:6px">Tap Edit on a deal to add its pay date.</div></div>`:""}
- ${!coming.length?`<div class="muted" style="margin-top:8px">No payments on the way yet.</div>`:""}</div>`}
+ const pct=goal?Math.min(100,Math.round((paid+thisExp)/goal*100)):0,sum=xs=>money(xs.reduce((a,d)=>a+(+d.amount||0),0));
+ const row=d=>`<button class="calrow" data-deal="${esc(d.key)}"><span><b>${esc(d.brand)}</b><small>${d.expect?fmtD(d.expect)+(d.expectNote&&!/^you set/i.test(d.expectNote)?" · estimate":""):"Tap to add a pay date"}</small></span><span class="amt">${money(d.amount)}</span><span class="ed">Edit</span></button>`;
+ return `<h2>Money calendar</h2>
+ ${goal?`<div class="card"><div class="row"><div><b>${monthName(now)}</b><div class="muted" style="font-size:13.5px">${money(paid)} paid${thisExp?` + ${money(thisExp)} expected`:""} of your ${money(goal)} goal</div></div><div class="num" style="margin:0">${pct}%</div></div><div class="bar"><i style="width:${pct}%;background:var(--sage)"></i></div></div>`:""}
+ ${keys.map((k,i)=>fold("cal-"+k,monthName(k),months[k].map(row).join(""),sum(months[k]),i===0)).join("")}
+ ${undated.length?fold("cal-none","No pay date yet",undated.map(row).join(""),sum(undated),!keys.length):""}
+ ${!coming.length?`<div class="empty">No payments on the way yet.</div>`:""}`}
 
 /* ---------- Quick quote ---------- */
 let QS={src:"kit",qty:{},add:{},m:1};try{QS={...QS,...JSON.parse(localStorage.getItem("kcc_quote")||"{}")}}catch(e){}
@@ -425,6 +429,7 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  const order=s=>/^invoice due/i.test(s)?0:/^agreed/i.test(s)?1:/^invoiced/i.test(s)?2:/negotiat|offer|unsigned/i.test(s)?3:/check/i.test(s)?4:/^paid/i.test(s)?5:6;
  return `<h1 style="margin:6px 0 4px">Money</h1>
  <div class="tiles"><div class="tile"><b>${money(T.invoice)}</b><span>earned, invoice not sent</span></div><div class="tile"><b>${money(T.agreed)}</b><span>agreed, not made yet</span></div><div class="tile"><b>${money(T.invoiced)}</b><span>invoiced, not paid yet</span></div></div>
+ <a class="bigbtn" href="https://docs.google.com/spreadsheets/d/14Ef01BM2_1HRvlY5Fml-lI7X7r3ftHnTPIPwQBljJss/edit" target="_blank" rel="noopener">Open business finances sheet</a>
  ${vCalendar(ds)}
  <div class="row" style="margin-top:22px"><h2 style="margin:0">Deals</h2><button class="btn" id="addDeal">Add a deal</button></div>
  ${(()=>{const card=d=>{const u=safeUrl(d.link);return `<div class="card"><div class="row"><h3>${esc(d.brand)}</h3>${isLate(d)?`<span class="pill l">Late</span>`:`<span class="pill ${tone(d.stage)}">${esc(d.stage)}</span>`}</div>
@@ -438,8 +443,7 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  <table><tr><th>Content</th><th class="r">Media kit</th><th class="r">Sheet</th></tr>${r.rows.map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td><td class="r">${esc(x[2])}</td></tr>`).join("")}</table>
  <table style="margin-top:12px"><tr><th>Add-on</th><th class="r">Of Reel fee</th></tr>${(r.addons||[]).map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td></tr>`).join("")}</table>
  ${r.reality?`<p class="muted" style="margin:12px 0 0">${esc(r.reality)}</p>`:""}`,null,false):""}
- <p class="muted" style="margin:18px 2px 0;font-size:14px"><b>Taxes:</b> set aside ${money((T.invoice+T.agreed+T.invoiced)*.25)} (25% of ${money(T.invoice+T.agreed+T.invoiced)} coming in). Check with your CPA.</p>
- <div class="links"><a class="btn" href="https://docs.google.com/spreadsheets/d/14Ef01BM2_1HRvlY5Fml-lI7X7r3ftHnTPIPwQBljJss/edit" target="_blank" rel="noopener">Business finances sheet</a></div>`}
+ <p class="muted" style="margin:18px 2px 0;font-size:14px"><b>Taxes:</b> set aside ${money((T.invoice+T.agreed+T.invoiced)*.25)} (25% of ${money(T.invoice+T.agreed+T.invoiced)} coming in). Check with your CPA.</p>`}
 
 function weekDone(){const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10),m=doneMap(),v=vmap();const ids=new Set();
  for(const id in m)if(m[id]!=="reopen"&&m[id][0]!=="x"&&m[id]>=wk)ids.add(id);for(const id in v)if(v[id].state==="confirmed"&&String(v[id].at||"").slice(0,10)>=wk&&m[id]!=="reopen")ids.add(id);return ids.size}
@@ -763,6 +767,7 @@ function render(){if(!D)return;
  document.querySelectorAll("details[data-k]").forEach(d=>d.addEventListener("toggle",()=>{OPEN[d.dataset.k]=d.open;try{localStorage.setItem("kcc_open",JSON.stringify(OPEN))}catch(e){}}));
  document.querySelectorAll("[data-deal]").forEach(b=>b.onclick=()=>dealSheet(b.dataset.deal));
  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>payNext(b.dataset.pay,+b.dataset.step));
+ document.querySelectorAll("[data-tpay]").forEach(b=>b.onclick=async()=>{const id=b.dataset.tid;if(!isDone(id)){const m={...doneMap(),[id]:iso()};put("done",m)}await payNext(b.dataset.tpay,+b.dataset.step)});
  document.querySelectorAll("[data-qsrc]").forEach(b=>b.onclick=()=>{QS.src=b.dataset.qsrc;saveQS();render()});
  document.querySelectorAll("[data-qty]").forEach(b=>b.onclick=()=>{const i=b.dataset.qty;QS.qty[i]=Math.max(0,(+QS.qty[i]||0)+ +b.dataset.d);saveQS();render()});
  document.querySelectorAll("[data-qadd]").forEach(c=>c.onchange=()=>{QS.add[c.dataset.qadd]=c.checked;saveQS();render()});
