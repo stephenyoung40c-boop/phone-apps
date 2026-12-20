@@ -4,7 +4,7 @@
 For each app folder given (or every app folder when none are given):
   1. every inline <script> must parse (node --check), so a typo can't ship a blank app;
   2. the shared theme block must match shared/theme.css (apps synced by scripts/sync-theme.py).
-Exits non-zero on the first problem list. Used by .github/workflows/deploy-changed-app.yml.
+Exits non-zero on the first problem list. Used by .github/workflows/check-apps.yml.
 """
 import pathlib, re, subprocess, sys, tempfile
 
