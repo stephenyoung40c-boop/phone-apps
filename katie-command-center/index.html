@@ -188,7 +188,7 @@ async function load(silent){
   if(!delta)load.full=Date.now();
   const nd=delta?{...D,...(res.data||{})}:(res.data||{});if(delta)res.updated={...UPD,...(res.updated||{})};for(const p in Q)nd[p]=Q[p];const j=JSON.stringify(nd);LASTSYNC=Date.now();
   if(j!==LASTJ||!document.querySelector(".wrap")){D=nd;UPD=res.updated||{};LASTJ=j;markSeen();saveCache();if(busy())render.pending=true;else render()}else refreshBand();
-  loadQuiet();return true}
+  loadQuiet();alertsKeep();return true}
  catch(e){if(!silent)toast("Offline. Showing what you saw last.");if(D)render();else renderGate("Can't reach the internet right now.");return false}}
 function SAMPLE(){const t=(id,r,title,brand,ask,offer,value)=>({id,rank:r,title,brand,ask,offer,value,detail:"Sample detail text for layout checks.",take:"Sample take that wraps onto two lines on a phone screen.",link:"https://mail.google.com/"});
  return{meta:{lastRefresh:new Date().toISOString(),followers:46100,checks:"at 7am, 1pm and 7pm"},
@@ -201,7 +201,7 @@ function SAMPLE(){const t=(id,r,title,brand,ask,offer,value)=>({id,rank:r,title,
  ideas:[{id:"i1",pillar:"Mom + army wife life",idea:"Bedtime solo during a deployment",hook:"Army moms, how do you do bedtime alone?",tag:"Ask the community",format:"Talking head"}],
  ig:/[?&]ig0\b/.test(location.search)?{connected:false}:{connected:true,username:"thekatieyoung",lastSync:new Date(Date.now()-2*36e5).toISOString(),lastError:""},
  igstats:/[?&]ig0\b/.test(location.search)?null:{at:new Date(Date.now()-2*36e5).toISOString(),username:"thekatieyoung",followers:46240,reach7:55100,reach30:221000,posts:[{id:"p9",date:"2026-12-18",type:"Reel",caption:"Solo bedtime round two",link:"",views:21400,reach:16800,likes:1820,comments:96,saves:240,shares:310,follows:44,visits:380,watch:7.9,nonf:null,clicks:null}],stories:[{id:"s1",at:"2026-12-18T15:00:00Z",date:"2026-12-18",views:3900,reach:3600,replies:14,shares:3,visits:40,follows:2,taps:null}],growth:{gained:410,lost:120,days:"Tuesday and Thursday",hours:"7 PM to 9 PM Central"},audience:null},
- pitch:[{brand:"Dove",cat:"Beauty",why:"Paid partner in 2026",pay:"Pitch for cash",next:"Ask about a 2027 repeat"}],checklist:[{id:"ck1",t:"One set of rates everywhere",n:"Media kit vs sheet"}]}}
+ pitch:[{brand:"Dove",cat:"Beauty",why:"Paid partner in 2026",pay:"Pitch for cash",next:"Ask about a 2027 repeat",reach:"The team that ran your last campaign",email:"hello@example.com",subject:"Working together in 2027",draft:"Hi Dove Team!\n\nI would love to work together again!\n\nBest,\nKatie"},{brand:"Lovevery",cat:"Beauty",why:"Fewer, better toys",pay:"Commission",next:"Apply on their page",reach:"They take creators through a form",link:"https://example.com/"}],checklist:[{id:"ck1",t:"One set of rates everywhere",n:"Media kit vs sheet"}]}}
 async function put(path,data){D[path]=data;Q[path]=data;LASTJ="";saveCache();refreshBand();await flush();
  if(Q[path]){toast("Saved on your phone. It syncs when you're back online.");return true}return true}
 
@@ -283,7 +283,7 @@ function vTodo(t,first){const on=isDone(t.id),sn=snoozedUntil(t.id);
  <div class="row"><div class="t">${esc(t.title)}${NEW.has(t.id)&&!on?` <span class="pill n">New</span>`:""}</div>${t.value?`<span class="pill g">${money(t.value)}</span>`:""}</div>
  ${on?`<div style="margin-top:6px">${statusPill(t.id)}</div>`:sn?`<div class="muted" style="margin-top:4px">Snoozed until ${fmtD(sn)} · <button class="lnk" data-unsnz="${esc(t.id)}">Bring back</button></div>`
  :`${askLine(t)}${statusPill(t.id)}${t.take?`<div class="take"><em>My take</em>${esc(t.take)}</div>`:""}${t.detail?`<details class="more"><summary>Details</summary><div class="d">${esc(t.detail)}</div></details>`:""}
- ${itemAsks(t.id).map(askView).join("")}${todoPay(t)}${emFold(t.link,t.id)}${actRow(t.id,t.title,t.link,!/upload|invoice|sign/i.test(t.title)&&!emReady(thr(t.link)))}`}
+ ${itemAsks(t.id).map(askView).join("")}${todoPay(t)}${todoCon(t)}${emFold(t.link,t.id)}${actRow(t.id,t.title,t.link,!/upload|invoice|sign/i.test(t.title)&&!emReady(thr(t.link)))}`}
  </div></div>`}
 
 const STAGES=["Offer","Negotiating","Contract unsigned","Agreed","Invoice due","Invoiced","Paid","Passed"];
@@ -510,8 +510,8 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  <div class="muted" style="margin-top:4px">${esc(d.what||"")}${d.via?` · ${esc(d.via)}`:""}${d.paidOn?` · paid ${fmtD(d.paidOn)}`:""}</div>
  <div class="row" style="margin-top:10px"><div>${d.next?`<b>Next:</b> ${esc(d.next)}`:""}</div><div class="num" style="margin:0">${d.amount?money(d.amount):esc(d.offer||"")}</div></div>
  ${(()=>{const k=payStep(d.stage);if(k<1||k>3)return"";return `<div class="steps">${PSTEP.map((t,i)=>`<span class="${i<k?"d":i===k?"c":""}">${t}</span>`).join("")}</div>${d.howPaid?`<div class="muted" style="margin-top:6px;font-size:14px">${esc(d.howPaid)}</div>`:""}`})()}
- ${d.note?`<div class="muted" style="margin-top:6px">${esc(d.note)}</div>`:""}${d.edited?`<div class="muted" style="font-size:13px;margin-top:6px">You edited this ${fmtD(d.at)}.</div>`:""}${order(d.stage)<4?emDeal(d.link,((D.today||[]).find(t=>thr(d.link)&&thr(t.link)===thr(d.link))||{}).id):""}
- <div class="links">${(()=>{const k=payStep(d.stage);return k>=1&&k<=3?`${k===2?`<button class="btn p" data-inv="${esc(d.key)}">Make invoice</button>`:""}<button class="btn${k===2?"":" p"}" data-pay="${esc(d.key)}" data-step="${k}">${["","Content done","Invoice sent","Got paid"][k]}</button>${k===1&&+d.amount?`<button class="btn" data-inv="${esc(d.key)}">Make invoice</button>`:""}`:""})()}<button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></div>`}; const G=[["m-now","Waiting on you",d=>order(d.stage)<=1,true],["m-inv","Invoiced, not paid",d=>order(d.stage)===2,true],["m-talk","In talks",d=>order(d.stage)===3,false],["m-past","Paid and past",d=>order(d.stage)>=4,false]];
+ ${d.note?`<div class="muted" style="margin-top:6px">${esc(d.note)}</div>`:""}${d.edited?`<div class="muted" style="font-size:13px;margin-top:6px">You edited this ${fmtD(d.at)}.</div>`:""}${conNote(d)}${order(d.stage)<4?emDeal(d.link,((D.today||[]).find(t=>thr(d.link)&&thr(t.link)===thr(d.link))||{}).id):""}
+ <div class="links">${(()=>{const k=payStep(d.stage);return k>=1&&k<=3?`${k===2?`<button class="btn p" data-inv="${esc(d.key)}">Make invoice</button>`:""}<button class="btn${k===2?"":" p"}" data-pay="${esc(d.key)}" data-step="${k}">${["","Content done","Invoice sent","Got paid"][k]}</button>${k===1&&+d.amount?`<button class="btn" data-inv="${esc(d.key)}">Make invoice</button>`:""}`:""})()}${conBtn(d)}<button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></div>`}; const G=[["m-now","Waiting on you",d=>order(d.stage)<=1,true],["m-inv","Invoiced, not paid",d=>order(d.stage)===2,true],["m-talk","In talks",d=>order(d.stage)===3,false],["m-past","Paid and past",d=>order(d.stage)>=4,false]];
  const srt=ds.slice().sort((a,b)=>order(a.stage)-order(b.stage));return G.map(([k,t,f,o])=>{const xs=srt.filter(f);return xs.length?fold(k,t,xs.map(card).join(""),xs.length,o):""}).join("")})()}
  <button class="btn" id="addDeal" style="width:100%;margin:0 0 12px">Add a deal</button>
  ${vQuote()}${r.rows?fold("m-rates","Your rates",`<div class="take" style="margin:4px 0 10px"><em>Heads up</em>${esc(r.note)}</div>
@@ -535,6 +535,7 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  <div class="hero"><div class="big">${money(waiting)}</div><p>${open.length?`waiting on you, plus ${open.length} thing${open.length>1?"s":""} only you can do`:"waiting on you. Nothing else needs you right now."}</p>
  ${wd?`<p style="margin-top:8px;color:var(--gold);font-weight:700">${wd} knocked out this week</p>`:""}</div>
  ${vHub()}
+ ${vAlerts()}
  ${chFresh?fold("t-chg","Since yesterday",ch.items.slice(0,5).map(x=>`<div class="chg ${esc(x.kind||"")}">${esc(x.text)}</div>`).join(""),Math.min(5,ch.items.length),false):""}
  ${dl.length?fold("t-dl","Coming up",`${dl.map(x=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><div style="font-weight:600">${esc(x.what)}</div><div class="muted">${esc(x.note||"")}</div></div><div class="${x.n!==null&&x.n<=2?"soon":"muted"}" style="text-align:right;white-space:nowrap">${fmtD(x.date)}<br><span style="font-size:12px">${x.n===0?"today":x.n===1?"tomorrow":x.n+" days"}</span></div></div>`).join("")}`,dl.length,dl.some(x=>x.n!==null&&x.n<=7)):""}
  ${fold("t-need","Needs you",open.length?open.map((t,i)=>vTodo(t,i===0)).join(""):`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`,open.length,true)}
@@ -633,12 +634,12 @@ function vQuiet(waiting){const on=new Set(waiting.map(t=>thr(t.link))),xs=quietL
  return xs.length?fold("i-quiet","Time to follow up",xs.map(q=>{const d=dealsAll().find(x=>thr(x.link)===q.id);return `<div class="card"><b>${esc(d?d.brand:q.name)}</b><div class="muted" style="font-size:14px;margin-top:2px;overflow-wrap:anywhere">${esc(q.subject)}</div>${emFold("https://mail.google.com/mail/#all/thread-f:"+q.id,"")}</div>`}).join(""),xs.length,true):""}
 function vRecent(){if(!MAILT)return"";const L=RECENT;
  return `<details class="fold" id="recent"${L?" open":""}><summary>All my email</summary><div class="fb">${!L?`<div class="muted" style="padding:8px 4px">Opening your inbox…</div>`:L.error?`<div class="muted" style="padding:8px 4px">${esc(mailErr(L.error))}</div>`:L.items.length?L.items.map(m=>`<button class="mrow${m.unread?" un":""}" data-mopen="${esc(m.id)}"><b>${esc(m.from)}</b><small>${esc(m.subject||"(No subject)")} · ${agoTxt(m.at)}</small></button>`).join(""):`<div class="empty">Your inbox is empty.</div>`}</div></details>`}
-function mailSheet(id){const el=document.createElement("div");el.className="sheet";const url="https://mail.google.com/mail/#all/thread-f:"+id,m=((RECENT||{}).items||[]).find(x=>x.id===id)||{};
+function mailSheet(id,plain){const el=document.createElement("div");el.className="sheet";const url="https://mail.google.com/mail/#all/thread-f:"+id,m=((RECENT||{}).items||[]).find(x=>x.id===id)||{};
  el.innerHTML=`<div class="pane"><div class="row"><h3>${esc(m.subject||"Email")}</h3><button class="btn" data-x>Close</button></div><div id="msb"><div class="muted" style="padding:20px 0">Opening…</div></div></div>`;
  document.body.appendChild(el);el.onclick=e=>{if(e.target===el||e.target.closest("[data-x]")){el.remove();render()}};
  getThread(id).then(T=>{const b=el.querySelector("#msb");if(T.error){b.innerHTML=`<div class="muted" style="padding:20px 0">${esc(mailErr(T.error))}</div>`;return}
   T.open=true;const it=(D.today||[]).find(t=>thr(t.link)===id),io=(D.inbox||[]).find(t=>thr(t.link)===id);
-  b.innerHTML=T.noreply||!T.to.length?threadHtml(T):emBox(id,!emReady(id)?"":it?it.id:io?"in-"+slug(io.brand):"",url);bindMail(el)})}
+  b.innerHTML=T.noreply||!T.to.length?threadHtml(T):emBox(id,plain||!emReady(id)?"":it?it.id:io?"in-"+slug(io.brand):"",url);if(plain)b.querySelectorAll(".chkfirst").forEach(x=>x.remove());bindMail(el)})}
 async function getThread(id,fresh){if(THREADS[id]&&!fresh)return THREADS[id];const j=await mailAct("thread",{id});if(!j.ok)return{error:j.error||"failed"};return THREADS[id]={...j,open:!!(THREADS[id]||{}).open}}
 function connectSheet(){const el=document.createElement("div");el.className="sheet";
  el.innerHTML=`<div class="pane"><h3>Connect your email</h3>
@@ -862,24 +863,160 @@ function vIdeas(){const ideas=D.ideas||[],series=D.series||[];
 
 function vOutliers(){const xs=(((D.insights||{}).outliers||{}).items||[]).slice(0,5).map(tryObj);if(!xs.length)return"";const on=t=>plan().some(p=>p.title===t.title);
  return fold("id-outliers","Working for other creators",xs.map((t,i)=>{const src=/^https:\/\//.test(t.source||"")?t.source:"";return `<div class="card item"><div class="it"><div class="t">${esc(t.title)}</div><div class="d">${esc(t.text||"")}</div>${t.why?`<div class="muted" style="font-size:13px;margin-top:6px">${esc(t.why)}</div>`:""}<div class="links">${on(t)?`<span class="pill g">Planned</span>`:`<button class="btn" data-outlier="${i}">Plan it</button>`}${src?`<a class="btn" href="${esc(src)}" target="_blank" rel="noopener">See the Reel</a>`:""}</div></div></div>`}).join(""),xs.filter(t=>!on(t)).length,false)}
+// ---------- Contract check: compares the contract's words with what was agreed. Runs on this phone; the contract isn't saved. ----------
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,fourteen:14,fifteen:15,twenty:20,thirty:30,"forty-five":45,"forty five":45,sixty:60,ninety:90};
+const FOREVER=1e6,USE=[["","Not talked about"],["0","None"],["14","14 days"],["30","30 days"],["45","45 days"],["60","60 days"],["90","90 days"],["180","6 months"],["365","1 year"],[String(FOREVER),"No end date"]];
+const useTxt=n=>n>=FOREVER?"no end date":n===0?"none":n>=365&&n%365===0?`${n/365} year${n>365?"s":""}`:n%30===0&&n>=90?`${n/30} months`:`${n} days`;
+function cSents(text){return String(text||"").replace(/\u00a0/g," ").replace(/\d?Docusign Envelope ID: [\w-]+/gi," ").replace(/[●■○•▪◦]/g,"\n\n").replace(/\n(?=\s*(?:\(?\d{1,2}[.)]|[A-Za-z][.)]|[ivx]+\.)\s)/g,"\n\n").split(/\n\s*\n/).flatMap(p=>p.replace(/\s+/g," ").trim().split(/(?<=[.!?;])\s+(?=["“(\[]?[A-Z\d])/)).filter(s=>s.length>2)
+ .map(q=>({q,n:q.toLowerCase().replace(/[’]/g,"'").replace(/\b(forty[- ]five|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fourteen|fifteen|twenty|thirty|sixty|ninety)\b/g,w=>NUMW[w]).replace(/\[(\d+)\]|\((\d+)\)/g," $1$2 ").replace(/\s+/g," ").replace(/\b(\d+) \1\b/g,"$1")}))}
+const spans=n=>[...n.matchAll(/\b(\d{1,4})[- ]?(?:calendar |consecutive )?(day|week|month|year)s?\b/g)].filter(m=>!/(within|every|after|least|than|prior to|notice of|no later than|not later than)\s*$/.test(n.slice(0,m.index))&&!/^\s*('? ?(prior )?(written )?notice|of receiving|of receipt|after receiv)/.test(n.slice(m.index+m[0].length))).map(m=>({at:m.index,d:Math.round(+m[1]*{day:1,week:7,month:30,year:365}[m[2]]/(m[2]==="month"&&+m[1]===12?360/365:1))}));
+const ever=/perpetu|in perpetuity|indefinite|unlimited (?:time|period|paid|usage|use|duration|term)|no (?:time limit|end date|expiration)|without (?:time )?limit(?:ation)? (?:in|as to) (?:time|duration)|for ?ever\b/;
+const PAIDW=/paid (?:media|usage|use|ads?|social|license|licens|advertis|amplif|promot|digital)|whitelist|white-list|allowlist|allow-list|spark (?:ads?|code)|dark ?post|boost|advertiser access|partnership ads?|usage rights|paid rights/g,ORGW=/organic|owned (?:and operated|channels|media)|(?:website|newsletter)s? .{0,40}(?:use|usage|repost)/g;
+const near=(n,re,at)=>Math.min(1e9,...[...n.matchAll(re)].map(m=>Math.max(m.index-at,at-(m.index+m[0].length),0)));
+const cut=(q,re)=>{q=q.trim();if(q.length<=280)return q;const m=re&&re.exec(q.toLowerCase()),i=m?m.index:0,a=Math.max(0,Math.min(i-110,q.length-280));return(a?"…":"")+q.slice(a,a+280).trim()+(a+280<q.length?"…":"")};
+// What the deal card says, for the parts nobody typed in yet: "2 IG Reels, 30 days paid usage each".
+function termsFrom(d){const w=String(d.what||"").toLowerCase(),v=/(\d+)\s+(?:[a-z.]+ ){0,3}(?:reels?|videos?|tiktoks?)/.exec(w),use=/paid|usage|ads?\b|whitelist/.test(w)?ever.test(w)||/unlimited/.test(w)?FOREVER:(spans(w).pop()||{}).d:undefined;
+ return{pay:+d.amount||"",videos:v?+v[1]:"",use:use===undefined?"":use,excl:"",days:+d.payDays||"",also:/stor(y|ies)|photo|carousel/.test(w)}}
+function contractCheck(text,t){const S=cSents(text),rows=[],watch=[],has=x=>x!==""&&x!==null&&x!==undefined;
+ // Pay
+ const pays=[];S.forEach(s=>[...s.n.matchAll(/\$\s?(\d[\d,]*(?:\.\d\d)?)( ?k\b)?/g)].forEach(m=>{const v=parseFloat(m[1].replace(/,/g,""))*(m[2]?1000:1),b=s.n.slice(Math.max(0,m.index-140),m.index),a=s.n.slice(m.index,m.index+90);if(v<20||/insur|liabilit|damages|penalt|late fee|deduct|coverage|threshold|retail|worth|valued at|gift card|reimburse/.test(b.slice(-70)+a.slice(0,60)))return;
+  const each=/^\S+(?: usd)?\)? ?(?:per|each|\/|for each) ?(?:reel|video|post|tiktok|deliverable|asset)?/.test(a.replace(/^\$\s?/,"")),sc=(/fee|compensat|\bpay|total|flat|rate|receive|consideration|budget/.test(b)?2:0)+(/total|flat fee/.test(b.slice(-40))?1:0)+(/fee|total|payable/.test(a)?1:0);pays.push({v,each,sc,s})}));
+ const want=+t.pay||0,hit=pays.find(p=>Math.abs(p.v-want)<1||p.each&&+t.videos&&Math.abs(p.v*t.videos-want)<1),top=pays.slice().sort((a,b)=>b.sc-a.sc||b.v-a.v)[0];
+ if(want)rows.push(hit?{l:"Pay",st:"ok",said:money(want)+(hit.each&&+t.videos>1?` (${money(hit.v)} each)`:""),q:cut(hit.s.q,/\$/)}:top?{l:"Pay",st:"diff",said:`Contract says ${money(top.v)}${top.each?" each":""}. You agreed on ${money(want)}.`,q:cut(top.s.q,/\$/),ask:`The contract lists ${money(top.v)}${top.each?" each":""}, and we had agreed on ${money(want)}. Could you please update that?`}:{l:"Pay",st:"none",said:`I couldn't find a dollar amount. You agreed on ${money(want)}.`,ask:`I didn't see the ${money(want)} rate in the contract. Could you please add it?`});
+ else if(top)rows.push({l:"Pay",st:"new",said:`Contract says ${money(top.v)}${top.each?" each":""}.`,q:cut(top.s.q,/\$/)});
+ // Videos and anything else she has to make
+ const kinds={reel:0,tiktok:0,video:0,story:0,photo:0,carousel:0,post:0},kq={};S.forEach(s=>{const c={};[...s.n.matchAll(/(?<![\d$.,:x\/-])\b(\d{1,2})\s*(?:x\s)?((?:(?!seconds?|minutes?|days?|hours?|months?|weeks?|years?|rounds?|times|versions?|business|percent|of\b|and\b|or\b|to\b|per\b|the\b)[a-z'()\/-]+ ){0,4})(reels?|tiktoks?(?: videos?)?|videos?|stor(?:y|ies)|photos?|images?|carousels?|posts?)\b(?! (?:length|views|guidelines))/g)].forEach(m=>{const w=m[2]+m[3],k=/stor(y|ies)/.test(w)?"story":/reel/.test(w)?"reel":/tiktok/.test(w)?"tiktok":/video/.test(w)?"video":/photo|image/.test(w)?"photo":/carousel/.test(w)?"carousel":"post";if(+m[1]>0&&+m[1]<31)c[k]=Math.max(c[k]||0,+m[1])});for(const k in c)if(c[k]>kinds[k]){kinds[k]=c[k];kq[k]=s.q}});
+ const named=kinds.reel+kinds.tiktok,vids=Math.max(named,kinds.video)||0,vq=kq[kinds.video>named?"video":kinds.reel?"reel":"tiktok"]||kq.post;
+ if(has(t.videos)){const n=+t.videos,p=n===1?"1 video":n+" videos";rows.push(vids===n?{l:"Videos",st:"ok",said:p,q:cut(vq||"",/reel|video|tiktok/)}:vids||kinds.post?{l:"Videos",st:"diff",said:`Contract says ${vids?vids+(vids===1?" video":" videos"):kinds.post+(kinds.post===1?" post":" posts")}. You agreed on ${n}.`,q:cut(vq||"",/reel|video|tiktok|post/),ask:`The contract lists ${vids||kinds.post} ${vids?"video":"post"}${(vids||kinds.post)===1?"":"s"}, and we had agreed on ${n}. Could you please confirm the number?`}:{l:"Videos",st:"none",said:`I couldn't find a number of videos. You agreed on ${n}.`,ask:`I didn't see the number of videos in the contract. Could you please add that it is ${n}?`})}
+ const ex=[["story","Stories","Story"],["photo","photos","photo"],["carousel","carousels","carousel"]].filter(([k])=>kinds[k]);
+ if(ex.length&&!t.also)rows.push({l:"Extra content",st:"new",said:`Contract also asks for ${ex.map(([k,m,o])=>kinds[k]+" "+(kinds[k]===1?o:m)).join(" and ")}.`,q:cut(kq[ex[0][0]],/stor|photo|image|carousel/),ask:`The contract also includes ${ex.map(([k,m,o])=>kinds[k]+" "+(kinds[k]===1?o:m)).join(" and ")}, which we hadn't talked about. Could you please let me know if that is needed?`});
+ // Paid ads, organic use
+ const uses=(re,not)=>{let best=null;S.forEach(s=>{re.lastIndex=0;if(!re.test(s.n)||/exclusiv|competit/.test(s.n)&&!/usage|licen[sc]e/.test(s.n))return;re.lastIndex=0;
+  if(ever.test(s.n)&&/licen|right|usage|use\b/.test(s.n)&&near(s.n,re,s.n.search(ever))<=near(s.n,not,s.n.search(ever))&&(!best||best.d<FOREVER))best={d:FOREVER,s};
+  spans(s.n).forEach(x=>{const a=near(s.n,re,x.at),b=near(s.n,not,x.at);if(a<160&&a<=b&&(!best||x.d>best.d))best={d:x.d,s}});if(!best)best={d:null,s}});return best};
+ const cmp=(l,f,a,what,re)=>{const A=has(a)?+a:null;if(!f){if(A)rows.push({l,st:"none",said:`Not in the contract. You agreed on ${useTxt(A)}.`,low:1});else rows.push({l,st:"ok",said:"Not in the contract."});return}
+  const q=cut(f.s.q,re);if(f.d===null){rows.push({l,st:A===null||A<FOREVER?"new":"ok",said:"Mentioned, but I couldn't find how long.",q,ask:`Could you please confirm how long the ${what} is for${A?`? We had talked about ${useTxt(A)}.`:"?"}`});return}
+  const c=useTxt(f.d);if(A===null)rows.push({l,st:"new",said:`Contract says ${c}. You hadn't talked about it.`,q,ask:f.d>=FOREVER?`The contract has ${what} with no end date, which we hadn't talked about. Could we please set a time limit?`:`The contract includes ${c} of ${what}, which we hadn't talked about. Could you please tell me more about that?`});
+  else if(f.d<=A)rows.push({l,st:"ok",said:c[0].toUpperCase()+c.slice(1),q});else rows.push({l,st:"diff",said:`Contract says ${c}. You agreed on ${useTxt(A)}.`,q,ask:A===0?`The contract includes ${f.d>=FOREVER?"unlimited":c+" of"} ${what}, and we had agreed on none. Could you please remove that?`:`The contract has ${f.d>=FOREVER?what+" with no end date":c+" of "+what}, and we had agreed on ${useTxt(A)}. Could you please update that?`})};
+ cmp("Paid ads",uses(PAIDW,ORGW),t.use,"paid usage",/paid|whitelist|allowlist|spark|boost|advertiser|usage/);
+ const org=uses(ORGW,PAIDW);if(org&&org.d)rows.push({l:"On their own pages",st:org.d>=FOREVER?"new":"info",said:`They can repost it for ${org.d>=FOREVER?"as long as they want":useTxt(org.d)}.`,q:cut(org.s.q,/organic|owned/)});
+ // Exclusivity
+ let exc=null;S.forEach(s=>{const n=s.n.replace(/non-?\s?exclusive\w*|exclusive (?:[a-z-]+,? ){0,3}(?:jurisdiction|venue|property|owner\w*|remed\w+|rights?\b|licen\w+|copyright|of\b)|exclusive \(|sole and exclusive\w*|exclusively/g,"");if(!/exclusiv/.test(n)&&!/(?:not|refrain).{0,80}(?:compet(?:ing|itor))/.test(n))return;if(/disparag/.test(n))return;
+  const x=spans(n).map(y=>y.d),two=/before ?(?:\/|and|&) ?after|(?:before|prior to).{0,60}\bafter/.test(n)&&!/in total|total of/.test(n),d=x.length?Math.max(...x)*(two&&x.length===1?2:1):null;if(!exc||(d||0)>(exc.d||0))exc={d,s,two}});
+ cmp("Exclusivity",exc,t.excl,"exclusivity",/exclusiv|compet/);
+ // When she gets paid
+ let pd=null;S.forEach(s=>{if(!/\bpay|paid|fee\b|invoice|compensat|net ?-?\d/.test(s.n)||/refund|terminat|cure|dispute|notice/.test(s.n))return;[...s.n.matchAll(/\bnet[- ]?(\d{1,3})\b|\b(\d{1,3}) (business |calendar )?days?\b/g)].forEach(m=>{const at=s.n.slice(Math.max(0,m.index-60),m.index),af=s.n.slice(m.index,m.index+90);if(!m[1]&&!/within|no later than|not later than|due|net|later than/.test(at)&&!/^\S+ (?:business |calendar )?days? (?:of|after|from|following|upon)/.test(af))return;if(/paid (media|usage|ads?)|usage|licens/.test(at+af))return;
+  const d=+(m[1]||m[2])*(m[3]&&/bus/.test(m[3])?1.4:1),sc=(/fee|payment|paid|pay /.test(at)?2:0)+(/invoice|receipt|post|complet|deliver|stat|month/.test(af)?1:0)+(m[1]?2:0);if(sc&&(!pd||sc>pd.sc))pd={d:Math.round(d),sc,s,end:/end of|last day of/.test(af)}})});
+ const D0=has(t.days)?+t.days:null;if(!pd)rows.push({l:"When you get paid",st:"none",said:D0?`I couldn't find a pay date. You agreed on ${D0} days.`:"I couldn't find a pay date.",ask:D0?`I didn't see when payment is due. Could you please add that it is within ${D0} days?`:"I didn't see when payment is due. Could you please add a payment date?"});
+ else{const c=`${pd.d} days${pd.end?", counted from the end of the month":""}`;rows.push(D0===null?{l:"When you get paid",st:pd.d>45?"new":"info",said:`Contract says ${c}.${pd.d>45?" That's a long wait.":""}`,q:cut(pd.s.q,/\d+\)? (business )?days|net/),ask:pd.d>45?`The contract has payment at ${pd.d} days. Would net 30 be possible?`:""}:pd.d<=D0?{l:"When you get paid",st:"ok",said:c,q:cut(pd.s.q,/\d+\)? (business )?days|net/)}:{l:"When you get paid",st:"diff",said:`Contract says ${c}. You agreed on ${D0} days.`,q:cut(pd.s.q,/\d+\)? (business )?days|net/),ask:`The contract has payment at ${pd.d} days, and we had agreed on ${D0}. Could you please update that?`})}
+ // Worth reading before she signs
+ [[/work(?:s)?[- ](?:made[- ])?for[- ]hire/,"They own the content, not you."],[/(?:perpetu|irrevocabl)/,"Some rights never end or can't be taken back."],[/automatic(?:ally)? (?:renew|extend)|auto-?renew/,"It renews on its own."],[/(?:will|shall) not (?:receive|be paid|be entitled to) (?:any )?payment (?:until|unless)|payment is (?:conditional|contingent)/,"They can hold your pay until something is done."],[/no (?:pro-?rata )?payment shall|no (?:further )?(?:payment|compensation) (?:is|will be|shall be) (?:due|owed)/,"You may not get paid if they end it."],[/terminate this agreement[^.]{0,60}(?:any time|any reason|without cause)|(?:any time|without cause)[^.]{0,60}terminate/,"They can cancel at any time."],[/never be deleted|(?:remain|stay|keep)[^.]{0,60}(?:live|channels?|profile|feed)[^.]{0,60}(?:year|month|perpetu)/,"Your post has to stay up."],[/artificial intelligence|\bai\b[^.]{0,40}(?:train|model|generat)|machine learning|digital replica|synthetic/,"It mentions AI use of your content or likeness."],[/liquidated damages|penalt(?:y|ies) of/,"There's a penalty if you miss something."]].forEach(([re,l])=>{const s=S.find(x=>re.test(x.n));if(s)watch.push({l,q:cut(s.q,re)})});
+ return{rows,watch,ok:S.length>15&&/agreement|contract/i.test(text)&&/shall|agree|parties|party/i.test(text),bad:rows.filter(r=>r.st==="diff"||r.st==="new"||r.st==="none"&&!r.low).length}}
+const HQFN=SB+"/functions/v1/katie-hq";
+let hqAct=async(route,body)=>{try{const r=await fetch(HQFN+"/"+route,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:PASS,...body})});return await r.json()}catch(e){return{ok:false,error:"offline"}}};
+const unarm=(b,t)=>{clearTimeout(b._t);delete b.dataset.armed;b.style.background=b.style.borderColor=b.style.color="";b.disabled=false;b.textContent=t};
+const conAsk=d=>/^(agreed|contract unsigned)/i.test(d.stage||"");
+const conBtn=d=>conAsk(d)?`<button class="btn" data-con="${esc(d.key)}">Check contract</button>`:"";
+const conNote=d=>{const c=(notes().con||{})[d.key];return c&&conAsk(d)?`<div class="muted" style="font-size:14px;margin-top:6px">Contract checked ${fmtD(c.at)}. ${c.n?`${c.n} thing${c.n>1?"s":""} to ask about.`:"It matched."}</div>`:""};
+const todoCon=t=>{const d=/\bsign\b|contract|agreement/i.test(t.title||"")?dealFor(t):null;return d&&conAsk(d)?`<div class="links" style="margin-top:10px">${conBtn(d)}</div>`:""};
+const CONERR={none:"There's no contract attached to that email. Add the file or paste the words.",file:"I couldn't read that file. Paste the words instead.",big:"That file is over 8 MB. Paste the words instead.",id:"I couldn't find that email. Add the file or paste the words.",bad:MAILERR.bad,locked:MAILERR.locked};
+const conErr=e=>CONERR[e]||(MAILERR[e]&&e!=="offline"?MAILERR[e]:e==="offline"?"You're offline. Try again in a minute.":"That didn't work. Paste the words instead.");
+function conSheet(key){const d=dealsAll().find(x=>x.key===key);if(!d)return;const base=(D.agreed||{})[key]||{},t={...termsFrom(d),...base,...((notes().agreed||{})[key]||{})},id=thr(d.link),el=document.createElement("div");el.className="sheet";
+ const sel=(i,l,v)=>{const o=USE.some(x=>x[0]===String(v))?USE:[...USE,[String(v),useTxt(+v)]];return `<label class="f" for="${i}">${l}</label><select id="${i}" class="sel">${o.map(([a,b])=>`<option value="${a}"${String(v)===a?" selected":""}>${b}</option>`).join("")}</select>`};
+ const num=(i,l,v)=>`<label class="f" for="${i}">${l}</label><input id="${i}" type="text" inputmode="decimal" maxlength="9" value="${esc(v)}">`;
+ el.innerHTML=`<div class="pane"><div class="row"><h3>Check the ${esc(d.brand)} contract</h3><button class="btn" data-x>Close</button></div>
+ <b style="display:block;margin-top:14px">What you agreed on</b>
+ ${num("cP","Pay ($)",t.pay)}${num("cV","Videos",t.videos)}${sel("cU","They can run it as paid ads for",t.use)}${sel("cE","No working with competitors for",t.excl)}${num("cD","Days they have to pay",t.days)}
+ <b style="display:block;margin-top:20px">The contract</b>
+ <div class="links">${id&&MAILT?`<button class="btn p" id="cM">Find it in the email</button>`:""}<label class="btn" for="cF" style="cursor:pointer">Add the file</label><input id="cF" type="file" class="sr" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
+ <details class="more" id="cW"><summary>Paste the words</summary><textarea id="cT" style="min-height:130px" aria-label="Contract words" placeholder="Copy everything on the signing page and paste it here"></textarea><button class="btn" id="cG" style="margin-top:8px">Check it</button></details>
+ <div id="cR" role="status" style="scroll-margin-top:20px"></div></div>`;
+ document.body.appendChild(el);el.onclick=e=>{if(e.target===el||e.target.closest("[data-x]")){el.remove();render()}};
+ const q=s=>el.querySelector(s),val=i=>{const v=q(i).value.replace(/[$,\s]/g,"");return v===""||isNaN(+v)?"":+v},R=q("#cR");let text="",name="";
+ const terms=()=>({pay:val("#cP"),videos:val("#cV"),use:val("#cU"),excl:val("#cE"),days:val("#cD"),also:t.also});
+ const wait=m=>{R.innerHTML=`<div class="muted" style="padding:16px 0">${esc(m)}</div>`},fail=e=>{wait(conErr(e));if(["none","file","big","id"].includes(e))q("#cW").open=true};
+ const show=scroll=>{if(!text)return;const T=terms(),r=contractCheck(text,T);
+  if(!r.ok){wait("That doesn't read like a full contract. Make sure you got every page.");return}
+  const tag={ok:["g","Matches"],diff:["l","Different"],new:["n","New"],none:["l","Missing"],info:["t","Good to know"]},asks=r.rows.map(x=>x.ask).filter(Boolean);
+  R.innerHTML=`<h3 style="margin-top:20px">${r.bad?`${r.bad} thing${r.bad>1?"s":""} to look at`:"It matches what you agreed on"}</h3>${name?`<div class="muted" style="font-size:14px;overflow-wrap:anywhere">${esc(name)}</div>`:""}
+  ${r.rows.map(x=>{const g=x.low?["t","Not there"]:tag[x.st];return `<div class="card" style="margin:10px 0 0"><div class="row"><b>${esc(x.l)}</b><span class="pill ${g[0]}">${g[1]}</span></div><div style="margin-top:4px">${esc(x.said)}</div>${x.q?`<details class="more"><summary>See the words</summary><div class="d">“${esc(x.q)}”</div></details>`:""}</div>`}).join("")}
+  ${r.watch.length?`<details class="fold" style="margin-top:12px"><summary>Read before you sign<span class="cnt">${r.watch.length}</span></summary><div class="fb">${r.watch.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(x.l)}</b><div class="muted" style="font-size:14px;margin-top:2px">“${esc(x.q)}”</div></div>`).join("")}</div></details>`:""}
+  ${asks.length?`<div class="links"><button class="btn p" id="cA">${id&&MAILT?"Write the email":"Copy an email"}</button></div>`:""}
+  <p class="muted" style="font-size:13.5px;margin-top:12px">This compares words and can miss things. It isn't legal advice, so read it all before you sign.</p>`;
+  const n=notes();n.con={...(n.con||{}),[key]:{at:iso(),n:r.bad}};n.agreed={...(n.agreed||{}),[key]:{pay:T.pay,videos:T.videos,use:T.use,excl:T.excl,days:T.days}};saveNotes(n);
+  const a=q("#cA");if(a)a.onclick=async()=>{const m=`Hi ${base.who||"there"},\n\nThank you so much for sending over the contract! I read through it and had ${asks.length>1?"a few questions":"a quick question"} before I sign.\n\n${asks.map(x=>(asks.length>1?"- ":"")+x).join("\n")}\n\nLooking forward to hearing from you!\n\nBest,\nKatie`;
+   if(!(id&&MAILT)){await copyOpen(m,"");toast("Copied. Paste it into your reply.");return}
+   if((EDITS[id]||"").trim()&&EDITS[id]!==m&&!armed(a,"Tap again to replace your draft"))return;EDITS[id]=m;saveEdits();el.remove();render();mailSheet(id,true)};
+  if(scroll)R.scrollIntoView({behavior:"smooth",block:"start"})};
+ ["#cP","#cV","#cU","#cE","#cD"].forEach(i=>q(i).onchange=()=>show());
+ const m=q("#cM");if(m)m.onclick=async()=>{m.disabled=true;wait("Looking in the email…");const j=await hqAct("contract",{id,t:MAILT});m.disabled=false;if(!j.ok){fail(j.error);return}text=j.text;name=j.name||"";show(true)};
+ q("#cF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>8e6){fail("big");return}wait("Reading the file…");
+  const b=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=()=>ok("");r.readAsDataURL(f)});if(!b){fail("file");return}
+  const j=await hqAct("contract",{file:b});if(!j.ok){fail(j.error);return}text=j.text;name=f.name;show(true)};
+ q("#cG").onclick=()=>{text=q("#cT").value;name="";if(!text.trim()){toast("Paste the contract first.");return}show(true)}}
+
+// ---------- Phone alerts ----------
+let AL={};try{AL=JSON.parse(localStorage.getItem("kcc_alerts")||"{}")}catch(e){}
+const saveAL=v=>{AL=v;try{localStorage.setItem("kcc_alerts",JSON.stringify(v))}catch(e){}};
+let canPush=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const pushKey=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+let pushSub=async()=>{const reg=await navigator.serviceWorker.ready,have=await reg.pushManager.getSubscription();if(have)return have.toJSON();const j=await hqAct("push-key",{});if(!j.ok)throw new Error(j.error);
+ return(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey(j.key)})).toJSON()};
+async function alertsOn(b){const was=b.textContent;b.disabled=true;b.textContent="Turning on…";const back=m=>{b.disabled=false;b.textContent=was;toast(m)};
+ if(await Notification.requestPermission()!=="granted"){back("Your phone is blocking alerts. Turn them on in Settings, Notifications, Katie HQ.");return}
+ try{const j=await hqAct("push-on",{sub:await pushSub()});if(!j.ok)throw new Error(j.error);saveAL({on:Date.now()});const s=b.closest(".sheet");if(s)s.remove();render();toast("Alerts are on.")}
+ catch(e){back(MAILERR[e.message]&&e.message!=="offline"?MAILERR[e.message]:"Alerts didn't turn on. Try again in a minute.")}}
+async function alertsOff(b){b.disabled=true;let ok=true;try{const s=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(s){ok=(await hqAct("push-off",{endpoint:s.endpoint})).ok;if(ok)await s.unsubscribe()}}catch(e){ok=false}
+ if(!ok){b.disabled=false;toast("Couldn't turn them off. Try again.");return}saveAL({no:1});const s=b.closest(".sheet");if(s)s.remove();render();toast("Alerts are off.")}
+// Once a day, make sure this phone is still signed up. If the phone dropped it, the card comes back.
+async function alertsKeep(){if(!AL.on||!canPush()||Date.now()-AL.on<20*36e5||alertsKeep.on)return;alertsKeep.on=true;
+ try{if(Notification.permission!=="granted")saveAL({});else if((await hqAct("push-on",{sub:await pushSub(),again:true})).ok)saveAL({on:Date.now()})}catch(e){}alertsKeep.on=false}
+const vAlerts=()=>!AL.on&&!AL.no&&canPush()?`<div class="card"><b>Get alerts on this phone</b><div class="muted" style="font-size:14.5px;margin:4px 0 10px">A ping when a paid offer lands, a deadline is close or a brand pays.</div><div class="links"><button class="btn p" data-alon>Turn on alerts</button><button class="btn" data-alno>Not now</button></div></div>`:"";
+const alertLine=()=>!canPush()?"open Katie HQ from your Home Screen to turn them on.":AL.on?`on for this phone. <button class="lnk" id="alOff">Turn off</button>`:`off on this phone. <button class="lnk" id="alOn">Turn on</button>`;
+// Where a tapped alert lands.
+function goTo(g){if(!D||!g)return;const id=(/^mail-(\d{5,20})$/.exec(g)||[])[1];document.querySelectorAll(".sheet").forEach(x=>x.remove());tab=id?"inbox":["today","money","inbox","pitch"].includes(g)?g:"today";if(tab==="inbox"){inboxV="mail";localStorage.setItem("kcc_iv",inboxV)}
+ localStorage.setItem(LT,tab);render();window.scrollTo(0,0);load(true);if(id&&MAILT)mailSheet(id)}
+
+// ---------- Pitches: she edits, then taps Send twice ----------
+let PED={};try{PED=JSON.parse(localStorage.getItem("kcc_pedit")||"{}")}catch(e){}
+const savePED=()=>{try{localStorage.setItem("kcc_pedit",JSON.stringify(PED))}catch(e){}};
+const PITERR={to:"Check the email address.",again:"You already pitched this address in the last 60 days.",text:"Add a subject and a message first.",offline:"You're offline. Your pitch is saved here."};
+function vPitchSend(x){const e=PED[x.brand]||{},s=slug(x.brand),v=(k,d)=>esc(k in e?e[k]:d||""),key="pt-"+s;
+ return `<details class="reply" data-k="${key}"${OPEN[key]?" open":""}><summary>${ico("mail")}Pitch ready to send</summary><div class="em" data-pit="${esc(x.brand)}">
+ <label class="f" for="pt-${s}">To</label><input id="pt-${s}" data-pf="to" type="email" autocapitalize="off" autocomplete="off" maxlength="120" value="${v("to",x.email)}">
+ <label class="f" for="ps-${s}">Subject</label><input id="ps-${s}" data-pf="s" type="text" maxlength="150" value="${v("s",x.subject)}">
+ <label class="f" for="pb-${s}">Message</label><textarea id="pb-${s}" data-pf="t" maxlength="6000" style="min-height:260px">${v("t",x.draft)}</textarea>
+ <div class="links">${MAILT?`<button class="btn p" data-psend>Send pitch</button>`:`<button class="btn p" data-mconnect>Connect my email to send</button>`}<button class="btn" data-pcopy="${esc(x.brand)}">Copy pitch</button></div></div></details>`}
+function bindPitch(){document.querySelectorAll("[data-pit]").forEach(x=>{const brand=x.dataset.pit,f=k=>x.querySelector(`[data-pf=${k}]`),b=x.querySelector("[data-psend]");
+ x.querySelectorAll("[data-pf]").forEach(i=>i.oninput=()=>{PED[brand]={...(PED[brand]||{}),[i.dataset.pf]:i.value};savePED();if(b&&b.dataset.armed)unarm(b,"Send pitch")});
+ if(b)b.onclick=async()=>{const to=f("to").value.trim(),subject=f("s").value.trim(),text=f("t").value.trim();
+  if(!/^\S+@\S+\.[a-z]{2,}$/i.test(to)){toast(PITERR.to);return}if(!subject||!text){toast(PITERR.text);return}if(/\[[^\]\n]{2,60}\]/.test(subject+"\n"+text)){toast(MAILERR.blank);return}
+  if(!b.dataset.armed){b.style.overflowWrap="anywhere";armed(b,"Tap again to send to "+to);return}
+  clearTimeout(b._t);b.disabled=true;b.textContent="Sending…";const j=await hqAct("pitch",{t:MAILT,brand,to,subject,text});
+  if(!j.ok){unarm(b,"Send pitch");toast(PITERR[j.error]||mailErr(j.error));return}
+  delete PED[brand];savePED();const n=notes();n.pit={...(n.pit||{}),[brand]:{to,at:new Date().toISOString()}};await saveNotes(n);await put("done",{...doneMap(),["p-"+brand]:iso()});render();toast("Pitch sent.")}})}
+
 function vPitch(){const p=D.pitch||[];
  return `<h1 style="margin:6px 0 4px">Pitch</h1>
  ${typeof D.pitchNote==="string"?`<p class="muted" style="margin:4px 2px 12px">${esc(D.pitchNote)}</p>`:`<div style="height:12px"></div>`}${vLookup()}${vPeers()}${vKit()}
  
  ${(()=>{const cats=[...new Set(p.map(x=>x.cat))];const card=x=>{const id="p-"+x.brand,on=!!doneMap()[id];return `<div class="card"><div class="row"><h3>${esc(x.brand)}</h3><span class="pill t">${esc(x.cat)}</span></div>
  <div class="muted" style="margin-top:4px">${esc(x.why)} · ${esc(x.pay)}</div><div style="margin-top:8px;font-size:14.5px"><b>Next:</b> ${esc(x.next)}</div>${x.reach?`<div class="muted" style="font-size:13px;margin-top:6px">${esc(x.reach)}</div>`:""}
- ${x.draft?`<details style="margin-top:8px"><summary class="hint">Draft pitch</summary><div class="draft">${esc(x.draft)}</div></details>`:""}
- <div class="links">${x.draft&&!/^No pitch needed/.test(x.draft)?`<button class="btn" data-pcopy="${esc(x.brand)}">Copy pitch</button>`:""}${/^https:\/\//.test(x.link||"")?`<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:""}<button class="btn${on?" p":""}" data-done="${esc(id)}">${on?"Pitched":"Mark pitched"}</button></div></div>`};return cats.map((c,i)=>{const xs=p.filter(x=>x.cat===c);return fold("p-"+slug(c),esc(c),xs.map(card).join(""),xs.filter(x=>!doneMap()["p-"+x.brand]).length,i===0)}).join("")})()}`}
+ ${(()=>{const m=(notes().pit||{})[x.brand];return m?`<div class="muted" style="font-size:14px;margin-top:6px;overflow-wrap:anywhere">Sent to ${esc(m.to)} ${agoTxt(m.at)}.</div>`:""})()}
+ ${x.email&&x.draft?on?"":vPitchSend(x):x.draft?`<details style="margin-top:8px"><summary class="hint">Draft pitch</summary><div class="draft">${esc(x.draft)}</div></details>`:""}
+ <div class="links">${x.draft&&!x.email&&!/^No pitch needed/.test(x.draft)?`<button class="btn" data-pcopy="${esc(x.brand)}">Copy pitch</button>`:""}${/^https:\/\//.test(x.link||"")?`<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:""}<button class="btn${on?" p":""}" data-done="${esc(id)}">${on?"Pitched":"Mark pitched"}</button></div></div>`};return cats.map((c,i)=>{const xs=p.filter(x=>x.cat===c);return fold("p-"+slug(c),esc(c),xs.map(card).join(""),xs.filter(x=>!doneMap()["p-"+x.brand]).length,i===0)}).join("")})()}`}
 
 function settings(){const last=Object.values(UPD).sort().pop()||"";
  const el=document.createElement("div");el.className="sheet";el.innerHTML=`<div class="pane"><h3>Settings</h3>
  <p class="muted">Last updated ${last?new Date(last).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"–"}. ${esc((D.meta||{}).note||"")}</p>
  <p class="muted">Lost your passcode? Ask Claude to reset it. Nothing here gets erased.</p>
  <p class="muted">Email: ${MAILT?`connected on this phone. <button class="lnk" id="mailOff">Disconnect</button>`:`not connected on this phone. <button class="lnk" id="mailOn">Connect</button>`}</p>
+ <p class="muted">Alerts: ${alertLine()}</p>
  <div class="links"><button class="btn" id="refresh">Refresh now</button><button class="btn" id="lock">Lock this phone</button><button class="btn p" id="close">Close</button></div></div>`;
  document.body.appendChild(el);el.onclick=e=>{if(e.target===el||e.target.id==="close")el.remove()};
  const mOn=el.querySelector("#mailOn"),mOff=el.querySelector("#mailOff");if(mOn)mOn.onclick=()=>{el.remove();connectSheet()};
  if(mOff)mOff.onclick=async()=>{if(!armed(mOff,"Tap again to disconnect"))return;const j=await mailAct("disconnect",{});if(!j.ok&&j.error!=="connect"){toast(mailErr(j.error));return}MAILT="";localStorage.removeItem("kcc_mail");RECENT=null;dropQuiet();el.remove();render();toast("Email disconnected.")};
+ const aOn=el.querySelector("#alOn"),aOff=el.querySelector("#alOff");if(aOn)aOn.onclick=()=>alertsOn(aOn);if(aOff)aOff.onclick=()=>alertsOff(aOff);
  el.querySelector("#refresh").onclick=async()=>{el.remove();if(await load())toast("Up to date.")};
  el.querySelector("#lock").onclick=()=>{localStorage.removeItem(LK);localStorage.removeItem(LD);dropQuiet();PASS="";D=null;el.remove();renderGate("")}}
 
@@ -997,7 +1134,10 @@ function render(){if(!D)return;
  const cm=$("#clearMine");if(cm)cm.onclick=()=>{put("mytasks",(D.mytasks||[]).filter(m=>!m.done));render()};
  $("#gear").onclick=settings;
  $("#find").onclick=searchSheet;
- bindMail(document.getElementById("app"));
+ bindMail(document.getElementById("app"));bindPitch();
+ document.querySelectorAll("[data-con]").forEach(b=>b.onclick=()=>conSheet(b.dataset.con));
+ document.querySelectorAll("[data-alon]").forEach(b=>b.onclick=()=>alertsOn(b));
+ document.querySelectorAll("[data-alno]").forEach(b=>b.onclick=()=>{saveAL({no:1});render();toast("You can turn them on in Settings.")});
  document.querySelectorAll("[data-hub]").forEach(b=>b.onclick=()=>{const g=b.dataset.hub;if(g==="plan"){tab="ideas";ideaF="plan"}else{tab="inbox";inboxV=g;localStorage.setItem("kcc_iv",g)}localStorage.setItem(LT,tab);render();window.scrollTo(0,0)});
  {const rc=$("#recent");if(rc)rc.addEventListener("toggle",()=>{if(rc.open&&!RECENT)loadRecent();else if(!rc.open)RECENT=null})}
  $("#syncBtn").onclick=async()=>{$("#syncBtn").textContent="Syncing…";LASTJ="";if(await load())toast(Object.keys(Q).length?"Still syncing.":"Up to date.");else refreshBand()};
@@ -1051,10 +1191,11 @@ function render(){if(!D)return;
  const mp=$("#musePaste");if(mp)mp.onclick=savePaste;
  const caq=$("#copyAQ");if(caq)caq.onclick=async()=>{try{await navigator.clipboard.writeText(AUD_Q);toast("Copied. Paste it to Muse.")}catch(e){$("#audIn").value=AUD_Q;toast("Copy it from the box below.")}};
  const ap=$("#audPaste");if(ap)ap.onclick=saveAudience;
- document.querySelectorAll("[data-pcopy]").forEach(b=>b.onclick=async()=>{const x=(D.pitch||[]).find(y=>y.brand===b.dataset.pcopy)||{};try{await navigator.clipboard.writeText(x.draft||"");toast("Pitch copied. Change anything that doesn't sound like you.")}catch(e){toast("Press and hold the pitch to copy it.")}});
+ document.querySelectorAll("[data-pcopy]").forEach(b=>b.onclick=async()=>{const x=(D.pitch||[]).find(y=>y.brand===b.dataset.pcopy)||{};try{await navigator.clipboard.writeText((PED[x.brand]||{}).t||x.draft||"");toast("Pitch copied. Change anything that doesn't sound like you.")}catch(e){toast("Press and hold the pitch to copy it.")}});
  const kc=$("#kitCopy");if(kc)kc.onclick=async()=>{try{await navigator.clipboard.writeText(kitText());toast("Copied.")}catch(e){toast("Press and hold the numbers to copy them.")}};
 }
-if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});navigator.serviceWorker.addEventListener("message",e=>{if((e.data||{}).go)goTo(String(e.data.go))})}
+const GO=new URLSearchParams(location.search).get("go")||"";if(GO)history.replaceState(null,"",location.pathname);
 const IGMSG={connected:"Instagram connected. Your numbers are in.",setup:"Instagram setup isn't finished yet.",wrong:"@thekatieyoung wasn't in what Facebook shared. Tap Connect Instagram again and pick her Page and Instagram account.",denied:"Instagram wasn't connected.",expired:"That took too long. Tap Connect Instagram again.",failed:"Instagram didn't finish connecting. Try again.",nopage:"Facebook didn't share the Page linked to @thekatieyoung. Tap Connect Instagram again and tick that Page and Instagram account."};
 {const q=new URLSearchParams(location.search).get("ig");if(q){history.replaceState(null,"",location.pathname);setTimeout(()=>{if(q==="connected"){tab="grow";localStorage.setItem(LT,tab);load(true).then(()=>{if(D)render()})}toast(IGMSG[q]||"Instagram: "+q)},600)}}
 const PREVIEW=/[?&]preview\b/.test(location.search);
@@ -1068,8 +1209,10 @@ if(PREVIEW){QUIET={at:0,items:[]};INV={};setTimeout(loadQuiet);const w=+(new URL
    :route==="quiet"?{ok:true,items:[{id:"44444",last:"1",at:new Date(Date.now()-17*864e5).toISOString(),name:"Pico",subject:"Paid Collaboration with Yunbaby",text:"Hi Pico,\n\nThanks for reaching out! I'd love to hear more. Looking forward to seeing the product catalog and hearing your ideas!\n\nBest,\nKatie"},{id:"55556",last:"1",at:new Date(Date.now()-18*864e5).toISOString(),name:"Madeline LeBlanc",subject:"Paid Partnership Opportunity x Katie Young",text:"Hi Madeline,\n\nPlease see my rates below: 1 Reel: $1800"},{id:"55557",last:"1",at:new Date(Date.now()-9*864e5).toISOString(),name:"Bryan",subject:"No thanks",text:"Hi Bryan, I am not currently accepting any new partnerships. Let me know!"}]}
    :route==="mydetails"?{ok:true,details:{no:"0540",at:new Date().toISOString(),phone:"555-000-1111",addr:"1 Sample Rd., Austin, Texas 78700",pay:"Bank: Sample Bank\nAccount Name: Katie Young"}}
    :route==="connect"?{ok:true,t:"preview"}:{ok:true}}
+ D.deals[1].link=D.today[3].link;D.agreed={"allara-health":{pay:2500,videos:2,use:30,excl:"",days:"",who:"Maria"}};AL={};canPush=()=>true;
+ hqAct=async route=>route==="contract"?{ok:true,name:"Creator agreement.pdf",text:"CREATOR AGREEMENT. This Agreement is between the brand and the creator. "+"The parties agree to the terms below. ".repeat(20)+"Creator shall produce two (2) Instagram Reels and three (3) Instagram Stories. Company shall pay Creator $1,250 per Reel. Creator grants Company a perpetual, irrevocable license to use the content in paid media. Fee is payable net 60 from receipt of invoice. Company may terminate this Agreement at any time without cause."}:{ok:true};
  window.put=put=async(p,d)=>{D[p]=d;render();return true};render();document.title="Katie HQ preview"}
-else if(PASS){if(D)render();load(true)}else renderGate("");
+else if(PASS){if(D){render();if(GO)goTo(GO)}load(true).then(()=>{if(GO&&!document.querySelector(".sheet")&&tab!==GO.split("-")[0].replace("mail","inbox"))goTo(GO)})}else renderGate("");
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&PASS)load(true)});
 window.addEventListener("online",()=>{if(PASS)load(true)});
 document.addEventListener("focusout",()=>setTimeout(()=>{if(render.pending&&!busy())render()},300));
