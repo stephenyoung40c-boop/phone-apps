@@ -176,15 +176,15 @@ const saveCache=()=>{try{localStorage.setItem(LD,JSON.stringify({data:D,updated:
 function busy(){const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)||document.querySelector(".sheet")}
 function refreshBand(){const b=$("#syncBtn");if(b){const [l,c]=syncLabel();b.textContent=l;b.className="sync "+c}}
 async function flush(){if(FLUSHING||!PASS)return;FLUSHING=true;try{for(const p of Object.keys(Q)){const d=Q[p];
-  try{const r=await rpc("katie_put",{k:PASS,p,d});if(r.ok){if(Q[p]===d)delete Q[p]}else{delete Q[p];toast("Couldn't save that change.")}}catch(e){break}}
+  try{const r=await rpc("katie_put",{k:PASS,p,d});if(r.ok){if(Q[p]===d)delete Q[p]}else if(r.error==="locked"||r.error==="bad")break;/* keep the change for later */else{delete Q[p];toast("Couldn't save that change.")}}catch(e){break}}
  saveCache()}finally{FLUSHING=false;refreshBand()}}
 async function load(silent){
- await flush();
+ if(D)await flush();
  try{// Fast sync: after a full load, ask only for rows changed since then (full reload every 10 minutes as a safety net).
   const ts=Object.values(UPD||{}).filter(Boolean),cur=ts.reduce((m,t)=>Date.parse(t)>Date.parse(m||0)?t:m,"");
   const delta=D&&cur&&Date.now()-(load.full||0)<10*6e4;
   const res=delta?await rpc("katie_get_since",{k:PASS,since:cur}):await rpc("katie_get",{k:PASS});
-  if(!res.ok){if(res.error==="bad"||res.error==="passcode"){PASS="";localStorage.removeItem(LK);localStorage.removeItem(LD);D=null;renderGate("That passcode didn't work.")}else if(res.error==="locked")renderGate("Too many tries. Wait 15 minutes, then try again.");return false}
+  if(!res.ok){if(res.error==="bad"||res.error==="passcode"){PASS="";localStorage.removeItem(LK);localStorage.removeItem(LD);D=null;renderGate("That passcode didn't work.")}else if(res.error==="locked"){if(D){if(!silent)toast("Too many wrong passcodes. Syncing starts again within 15 minutes.");if(!document.querySelector(".wrap"))render()}else{PASS="";renderGate("Too many tries. Wait 15 minutes, then try again.")}}return false}
   if(!delta)load.full=Date.now();
   const nd=delta?{...D,...(res.data||{})}:(res.data||{});if(delta)res.updated={...UPD,...(res.updated||{})};for(const p in Q)nd[p]=Q[p];const j=JSON.stringify(nd);LASTSYNC=Date.now();
   if(j!==LASTJ||!document.querySelector(".wrap")){D=nd;UPD=res.updated||{};LASTJ=j;markSeen();saveCache();if(busy())render.pending=true;else render()}else refreshBand();
@@ -518,7 +518,7 @@ function emSet(id,v,last){const n=notes(),m={...(n.em||{})};if(v)m[id]={v,at:new
  n.em=Object.fromEntries(Object.entries(m).sort((a,b)=>b[1].at.localeCompare(a[1].at)).slice(0,150));return saveNotes(n)}
 function mailCount(){const ids=new Set();(D.today||[]).forEach(t=>{const i=thr(t.link);if(!isDone(t.id)&&!snoozedUntil(t.id)&&emReady(i))ids.add(i)});
  (D.inbox||[]).forEach(i=>{if(i.kind==="reply"&&!isDone("in-"+slug(i.brand)))ids.add(thr(i.link)||i.brand)});return ids.size}
-const MAILERR={offline:"You're offline. Your reply is saved here.",login:"Gmail signed this app out. Connect email again.",connect:"Connect email again on this phone.",locked:"Set a passcode on Katie HQ first.",bad:"Your passcode changed. Close the app and open it again.",
+const MAILERR={offline:"You're offline. Your reply is saved here.",login:"Gmail signed this app out. Connect email again.",connect:"Connect email again on this phone.",locked:"Set a passcode on Katie HQ first.",bad:"Your passcode didn't go through. Close the app and open it again. If someone typed it wrong a lot, wait 15 minutes first.",
  gone:"That email isn't in Gmail anymore.",noreply:"This address doesn't take replies. Open the email instead.",blank:"Fill in the part in [brackets] first.",limit:"That's a lot of emails for one day. Send this one from Gmail.",reach:"Couldn't reach Gmail. Try again in a minute.",
  unsure:"Gmail didn't confirm it. Check your Sent folder before you try again."};
 const mailErr=e=>MAILERR[e]||"Gmail didn't take it. Try again.";
@@ -782,7 +782,7 @@ function settings(){const last=Object.values(UPD).sort().pop()||"";
  document.body.appendChild(el);el.onclick=e=>{if(e.target===el||e.target.id==="close")el.remove()};
  const mOn=el.querySelector("#mailOn"),mOff=el.querySelector("#mailOff");if(mOn)mOn.onclick=()=>{el.remove();connectSheet()};
  if(mOff)mOff.onclick=async()=>{if(!armed(mOff,"Tap again to disconnect"))return;const j=await mailAct("disconnect",{});if(!j.ok&&j.error!=="connect"){toast(mailErr(j.error));return}MAILT="";localStorage.removeItem("kcc_mail");RECENT=null;el.remove();render();toast("Email disconnected.")};
- el.querySelector("#refresh").onclick=async()=>{el.remove();await load();toast("Up to date.")};
+ el.querySelector("#refresh").onclick=async()=>{el.remove();if(await load())toast("Up to date.")};
  el.querySelector("#lock").onclick=()=>{localStorage.removeItem(LK);localStorage.removeItem(LD);PASS="";D=null;el.remove();renderGate("")}}
 
 function goalsSheet(){const g=D.goals||{};const el=document.createElement("div");el.className="sheet";
@@ -902,7 +902,7 @@ function render(){if(!D)return;
  bindMail(document.getElementById("app"));
  document.querySelectorAll("[data-hub]").forEach(b=>b.onclick=()=>{const g=b.dataset.hub;if(g==="plan"){tab="ideas";ideaF="plan"}else{tab="inbox";inboxV=g;localStorage.setItem("kcc_iv",g)}localStorage.setItem(LT,tab);render();window.scrollTo(0,0)});
  {const rc=$("#recent");if(rc)rc.addEventListener("toggle",()=>{if(rc.open&&!RECENT)loadRecent();else if(!rc.open)RECENT=null})}
- $("#syncBtn").onclick=async()=>{$("#syncBtn").textContent="Syncing…";LASTJ="";await load();toast(Object.keys(Q).length?"Still offline.":"Up to date.")};
+ $("#syncBtn").onclick=async()=>{$("#syncBtn").textContent="Syncing…";LASTJ="";if(await load())toast(Object.keys(Q).length?"Still syncing.":"Up to date.");else refreshBand()};
  document.querySelectorAll("details[data-k]").forEach(d=>d.addEventListener("toggle",()=>{OPEN[d.dataset.k]=d.open;try{localStorage.setItem("kcc_open",JSON.stringify(OPEN))}catch(e){}}));
  document.querySelectorAll("[data-deal]").forEach(b=>b.onclick=()=>dealSheet(b.dataset.deal));
  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>payNext(b.dataset.pay,+b.dataset.step));
