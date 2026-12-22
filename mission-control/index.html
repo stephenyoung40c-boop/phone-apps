@@ -32,12 +32,32 @@ h1{font-family:var(--serif);font-size:42px;line-height:1.05;font-weight:500;lett
 .asof{font-size:13px;color:var(--ink3);margin-top:10px}
 .up{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
 .tile{background:var(--panel);border-radius:18px;padding:14px 16px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.tile:only-child{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}.tile:only-child .lb{margin:0;font-size:15px}
 .tile strong{font-family:var(--serif);font-size:36px;font-weight:500;line-height:1;color:var(--navy)}
 .tile .lb{font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.3}
 .next{background:var(--panel);border-radius:18px;margin-top:10px;padding:2px 16px}
 .nx{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
 .nx:last-child{border:0}
 .nx span:last-child{color:var(--ink3);white-space:nowrap}
+.brief{margin-top:18px;border-radius:20px;background:#162e51;color:#fff;padding:18px}
+.brief h2{font-family:var(--serif);font-size:15px;font-weight:500;color:#c9d6ea;margin-bottom:4px}
+.brief .bt{font-family:var(--serif);font-size:25px;line-height:1.2;font-weight:500;letter-spacing:-.01em}
+.brief .bx{font-size:15px;line-height:1.4;color:#dbe4f1;margin-top:6px}
+.brief a.go{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 18px;border-radius:999px;background:#fff;color:#162e51;font-weight:600;font-size:15px}
+.week{margin-top:10px}
+.wk{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:13px 2px;border-bottom:1px solid var(--line);align-items:start}
+.wk:last-child{border:0}
+.wk .dd{text-align:center;font-size:12px;font-weight:600;color:var(--ink3);line-height:1.2}
+.wk .dd b{display:block;font-family:var(--serif);font-size:25px;font-weight:500;color:var(--navy);line-height:1.1}
+.wk .wx{font-size:15px;line-height:1.4}.wk .wx small{display:block;color:var(--ink3);font-size:13px;margin-top:2px}
+.road{margin-top:14px;padding:16px;border-radius:18px;background:var(--panel)}
+.road .rb{position:relative;height:6px;border-radius:3px;background:var(--line);margin:24px 6px 10px}
+.road .rb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--navy);transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.road .rb span{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--bg);border:3px solid var(--navy)}
+.road .rl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12.5px;color:var(--ink2);line-height:1.3}
+.road .rl div:nth-child(2){text-align:center}.road .rl div:last-child{text-align:right}
+.road .rl b{display:block;font-family:var(--serif);font-size:22px;font-weight:500;color:var(--navy)}
+@media (prefers-reduced-motion:no-preference){.brief,.up,.week,.road{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}.week{animation-delay:.06s}.road{animation-delay:.12s}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 .cap{font-family:var(--serif);font-size:24px;font-weight:500;margin:28px 2px 6px}
 details.grp{border-bottom:1px solid var(--line)}
 details.grp summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 2px;min-height:62px;cursor:pointer}
@@ -140,10 +160,24 @@ function card(it){
 function badge(L){const r=L.filter(i=>i.status==="red").length,y=L.filter(i=>i.status==="yellow").length;return r?`<span class="badge bad">${r} need a look</span>`:y?`<span class="badge warn">${y} to watch</span>`:`<span class="badge">All good</span>`}
 function group(id,label,sub,inner,b,forceOpen){const o=forceOpen||openSet.has(id);return`<details class="grp g-${id}" data-id="${id}"${o?" open":""}><summary><span class="gi">${svg(id)}</span><span class="gt"><b>${esc(label)}</b><small>${sub}</small></span>${b||""}${CHEV}</summary>${inner}</details>`}
 function otdNext(t){const today=ymd(new Date());return(Array.isArray(t)?t:[]).filter(e=>e&&e.date>=today&&e.text).sort((a,b)=>a.date.localeCompare(b.date))[0]}
+const when=n=>n===0?"Today":n===1?"Tomorrow":n<7?"In "+n+" days":"";
+// A tracker checked by the Sunday sync goes yellow by itself when that check is over 9 days old
+function health(i){if(i.status!=="green"||!i.checked_at||i.grp==="runs")return i;const d=(Date.now()-Date.parse(i.checked_at))/864e5;return d>9?{...i,status:"yellow",status_note:"Not checked in "+Math.round(d)+" days"}:i}
+function agenda(all,otd){const L=[];const today=ymd(new Date());
+  (Array.isArray(otd)?otd:[]).forEach(e=>{if(e&&e.date>=today&&e.text)L.push({date:e.date,text:e.text,src:"Out the Door",url:"https://out-the-door-omega.vercel.app"})});
+  all.forEach(i=>{if(i.countdown_to&&i.countdown_to>=today&&i.id!=="out-the-door"&&i.id!=="ch-move-out"&&i.id!=="cash-flow")L.push({date:i.countdown_to,text:String(i.countdown_label||i.name).replace(/^(to|until) (the )?/i,"").replace(/^./,c=>c.toUpperCase()),src:i.name,url:i.url})});
+  all.forEach(i=>{if(i.grp==="runs"&&i.next_run&&Date.parse(i.next_run)>Date.now())L.push({date:ymd(new Date(i.next_run)),text:i.name,src:"Runs by itself",auto:true})});
+  return L.sort((a,b)=>a.date.localeCompare(b.date)||(a.auto?1:0)-(b.auto?1:0))}
+const link=u=>/^https:\/\//.test(u||"")?u:"";
+function road(){const A="2026-12-01",K="2027-01-29",P="2027-02-03",H="2027-10-30",t=ymd(new Date());if(t>H)return"";
+  const kn=daysTo(K),pn=daysTo(P),hn=daysTo(H),dn=s=>(Date.parse(s)-Date.parse(A))/864e5;
+  const pct=t<P?Math.max(0,Math.min(1,dn(t)/dn(P)))*50:50+Math.min(1,(Date.parse(t)-Date.parse(P))/(Date.parse(H)-Date.parse(P)))*50;
+  const c=(n,l,past)=>`<div><b>${n>0?n:"✓"}</b>${n>0?(n===1?"day ":"days ")+l:past}</div>`;
+  return`<div class="road" role="img" aria-label="Move-out, then Poland, then home"><div class="rb"><i style="width:${pct.toFixed(1)}%"></i><span style="left:${(dn(K)/dn(P)*50).toFixed(1)}%"></span><span style="left:50%"></span><span style="left:100%"></span></div><div class="rl">${c(kn,"to keys","Keys in")}${c(pn,"to Poland","In Poland")}${c(hn,"to home, about","Home")}</div></div>`}
 function render(d){
   const nx=otdNext(d.otd);
   lastD=d;
-  const all=(d.items||[]).filter(i=>i.active!==false&&!(i.sunset_on&&daysTo(i.sunset_on)<0)).map(i=>i.id==="out-the-door"&&nx?{...i,key_line:"Next: "+(nx.label||fmtDay(nx.date+"T12:00:00Z"))+", "+nx.text}:i),items=filt?all.filter(i=>i.cat===filt):all,tl=d.timeline||[];
+  const all=(d.items||[]).filter(i=>i.active!==false&&!(i.sunset_on&&daysTo(i.sunset_on)<0)).map(i=>health(i.id==="out-the-door"&&nx?{...i,key_line:"Next: "+(nx.label||fmtDay(nx.date+"T12:00:00Z"))+", "+nx.text}:i)),items=filt?all.filter(i=>i.cat===filt):all,tl=d.timeline||[];
   document.getElementById("today").textContent=new Date().toLocaleDateString("en-US",{timeZone:TZ,weekday:"long",month:"long",day:"numeric"});
   const red=all.filter(i=>i.status==="red"),yel=all.filter(i=>i.status==="yellow"),fr=items.filter(i=>i.status==="red"),fy=items.filter(i=>i.status==="yellow");
   let s=`<span class="pill">${all.length} tracked</span>`;
@@ -152,11 +186,14 @@ function render(d){
   document.getElementById("summary").innerHTML=s;
   const chk=all.map(i=>i.checked_at).filter(Boolean).sort().pop();
   document.getElementById("asof").textContent=chk?`Last full check ${fmtDay(chk)}. Checked every Sunday.`:"";
-  const seen=new Set(),tiles=[];
-  all.filter(i=>i.countdown_to&&daysTo(i.countdown_to)>=0).sort((a,b)=>a.countdown_to.localeCompare(b.countdown_to)).forEach(i=>{if(seen.has(i.countdown_to))return;seen.add(i.countdown_to);tiles.push(i)});
-  const runs=all.filter(i=>i.grp==="runs"&&i.next_run&&Date.parse(i.next_run)>Date.now()).sort((a,b)=>a.next_run.localeCompare(b.next_run)).slice(0,3);
-  let h=`<div class="up">${tiles.slice(0,4).map((i,k)=>{const n=daysTo(i.countdown_to);return`<div class="tile"><strong>${n}</strong><div class="lb">${n===1?"day":"days"} ${esc(i.countdown_label||"")}</div></div>`}).join("")}</div>`;
-  if(runs.length)h+=`<div class="next">${runs.map(r=>`<div class="nx"><span>${esc(r.name)}</span><span>${fmtRun(r.next_run)}</span></div>`).join("")}</div>`;
+  const ag=agenda(all,d.otd),first=ag.find(a=>!a.auto),rest=ag.filter(a=>a!==first&&daysTo(a.date)<=16).slice(0,5);
+  const skip=new Set(["2027-01-29","2027-02-03"]),seen=new Set(),tiles=[];
+  all.filter(i=>i.countdown_to&&daysTo(i.countdown_to)>=0).sort((a,b)=>a.countdown_to.localeCompare(b.countdown_to)).forEach(i=>{if(seen.has(i.countdown_to)||skip.has(i.countdown_to)&&ymd(new Date())<="2027-10-30")return;seen.add(i.countdown_to);tiles.push(i)});
+  let h="";
+  if(first){const n=daysTo(first.date),u=link(first.url);h+=`<section class="brief"><h2>${esc(when(n)||"Next up")}, ${fmtDay(first.date+"T18:00:00Z")}</h2><div class="bt">${esc(first.text)}</div>${u?`<a class="go" href="${esc(u)}" target="_blank" rel="noopener">Open ${esc(first.src)}</a>`:""}</section>`}
+  h+=road();
+  if(rest.length)h+=`<div class="cap">Coming up</div><div class="week">${rest.map(a=>{const dt=new Date(a.date+"T18:00:00Z"),f=o=>dt.toLocaleDateString("en-US",{timeZone:TZ,...o}),u=link(a.url),t=u?"a":"div";return`<${t} class="wk"${u?` href="${esc(u)}" target="_blank" rel="noopener"`:""}><div class="dd">${f({weekday:"short"})}<b>${f({day:"numeric"})}</b>${f({month:"short"})}</div><div class="wx">${esc(a.text)}<small>${esc(a.src)}${when(daysTo(a.date))?" · "+when(daysTo(a.date)):""}</small></div></${t}>`}).join("")}</div>`;
+  if(tiles.length)h+=`<div class="up">${tiles.slice(0,4).map((i,k)=>{const n=daysTo(i.countdown_to);return`<div class="tile"><strong>${n}</strong><div class="lb">${n===1?"day":"days"} ${esc(i.countdown_label||"")}</div></div>`}).join("")}</div>`;
   h+=`<div class="cap">Everything</div>`;
   const used=CATS.filter(c=>all.some(i=>i.cat===c[0]));
   h+=`<div class="cats"><button class="chip all${filt?"":" on"}" data-cat="">All</button>${used.map(c=>`<button class="chip${filt===c[0]?" on":""}" data-cat="${c[0]}" style="--c:${c[2]}"><span class="si">${csvg(c[0])}</span>${esc(c[1])}</button>`).join("")}</div>`;

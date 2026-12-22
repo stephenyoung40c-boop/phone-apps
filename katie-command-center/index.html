@@ -561,6 +561,7 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
 
  <div class="tiles">${lastAcc?`<div class="tile"><b>${k(lastAcc.reach30||0)}</b><span>30-day reach</span></div><div class="tile"><b>${k(lastAcc.reach7||0)}</b><span>7-day reach</span></div>`:`<div class="tile"><b>–</b><span>30-day reach</span></div><div class="tile"><b>–</b><span>7-day reach</span></div>`}${(D.igstats||{}).profileViews7?`<div class="tile"><b>${k(D.igstats.profileViews7)}</b><span>7-day visits</span></div>`:""}</div>
  ${g.note&&g.suggested&&!igOn()?`<p class="muted" style="margin:0 0 6px">${esc(g.note)}</p>`:""}${igOn()?"":`<button class="btn" id="editGoals">Change goals</button>`}
+ ${vPulse(uniq)}
  ${vAudience()}
  ${vComments(uniq)}
 
@@ -699,14 +700,33 @@ function kitText(){const F=latestFollowers(),ents=statsData(),acc=ents.length?en
  if(acc&&acc.reach30)L.push(`30-day reach: ${k(acc.reach30)}`);
  const posts=[];ents.forEach(e=>(e.posts||[]).forEach(p=>posts.push(p)));const reels=posts.filter(p=>/reel/i.test(p.type||"")&&p.views);if(reels.length)L.push(`Average Reel views: ${k(reels.reduce((x,p)=>x+p.views,0)/reels.length)}`);
  if(w&&(w.stories||[]).length)L.push(`Average Story views: ${k(w.stories.reduce((x,s)=>x+(s.views||0),0)/w.stories.length)}`);
- if(a){if(a.women)L.push(`Audience: ${a.women}% women`);const top=(a.ages||[]).slice().sort((x,y)=>(+y[1]||0)-(+x[1]||0))[0];if(top)L.push(`Largest age group: ${top[0]} (${top[1]}%)`);if((a.cities||[]).length)L.push(`Top cities: ${a.cities.slice(0,3).map(c=>String(c[0]).split(",")[0]).join(", ")}`);if((a.countries||[]).length)L.push(`Top country: ${a.countries[0][0]} (${a.countries[0][1]}%)`)}
+ if(a){if(a.women)L.push(`Audience: ${a.women}% women`);const top=(a.ages||[]).slice().sort((x,y)=>(+y[1]||0)-(+x[1]||0))[0];if(top)L.push(`Largest age group: ${top[0]} (${top[1]}%)`);const core=(a.ages||[]).filter(x=>/^(25-34|35-44)$/.test(x[0])).reduce((s,x)=>s+(+x[1]||0),0);if(core)L.push(`Ages 25 to 44: ${Math.round(core)}%`);if((a.cities||[]).length)L.push(`Top cities: ${a.cities.slice(0,3).map(c=>String(c[0]).split(",")[0]).join(", ")}`);if((a.countries||[]).length)L.push(`Top country: ${a.countries[0][0]} (${a.countries[0][1]}%)`)}
  return L.join("\n")}
 let LOOKUP=null;
+// Claude writes "try next" as plain text or as {title,text,pillar}; accept both
+function tryObj(t){if(t&&typeof t==="object")return{...t,title:t.title||t.text||""};const s=String(t||""),h=s.split(/[:;,.](?:\s|$)/)[0];return{title:h.length>70?h.slice(0,67)+"…":h,text:s,idea:s}}
+// Plain facts worked out from her own posts, live on every open
+function vPulse(uniq){const G=D.igstats||{},g=D.goals||{},F=latestFollowers().f,out=[];
+ const goal=+((g.followers||{}).target)||0,left=daysFrom((g.followers||{}).by),gr=G.growth||{};
+ const days=Object.entries((D.ighist||{}).days||{}).sort((a,b)=>a[0].localeCompare(b[0])).slice(-60);
+ let spark="";if(days.length>=3){const v=days.map(d=>+d[1][0]||0),lo=Math.min(...v),hi=Math.max(...v),W=300,H=54,x=i=>i/(v.length-1)*W,y=n=>H-4-(hi>lo?(n-lo)/(hi-lo):.5)*(H-8);
+  spark=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="display:block;width:100%;height:54px;margin-top:10px" role="img" aria-label="Followers from ${k(v[0])} to ${k(v[v.length-1])}"><polyline points="${v.map((n,i)=>x(i).toFixed(1)+","+y(n).toFixed(1)).join(" ")}" fill="none" stroke="var(--navy)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><div class="row muted" style="font-size:12px"><span>${fmtD(days[0][0])}</span><span>${fmtD(days[days.length-1][0])}</span></div>`}
+ if(goal>F&&left>0&&gr.gained!=null){const need=Math.ceil((goal-F)/left*7),net=(gr.gained||0)-(gr.lost||0),ok=net>=need;
+  out.push([ok?"On pace for "+k(goal):"Behind pace for "+k(goal),`Last week: ${net>=0?"+":"−"}${k(Math.abs(net))}. You need about +${k(need)} a week through ${fmtD(g.followers.by)}.`,ok,spark])}
+ else if(spark)out.push(["Followers",``,true,spark]);
+ const reels=uniq.filter(p=>/reel/i.test(p.type||"")&&p.views&&p.watch),lo=reels.filter(p=>p.watch<10),hi=reels.filter(p=>p.watch>=20);
+ if(lo.length>=3&&hi.length>=3){const a=med(hi.map(p=>p.views)),b=med(lo.map(p=>p.views)),mx=Math.max(a,b),bar=(l,n,c)=>`<div class="row" style="font-size:14px;margin-top:8px"><span>${l}</span><b>${k(n)} views</b></div><div class="bar" style="height:8px;margin-top:4px"><i style="width:${n/mx*100}%;background:${c}"></i></div>`;
+  out.push([a>b?`Watched longer, seen ${(a/b).toFixed(1)}x more`:"Watch time isn't driving views right now",`Middle Reel in each group, from your last ${reels.length}.`,a>b,bar("Watched 20+ seconds",a,"var(--navy)")+bar("Watched under 10 seconds",b,"var(--taupe)")])}
+ const by={};uniq.concat((G.posts||[]).filter(p=>!uniq.includes(p))).filter(p=>p.views&&p.text).forEach(p=>{const key=String(p.text).toLowerCase().replace(/\s+/g," ").slice(0,80);(by[key]=by[key]||new Map()).set(p.id||p.link,p)});
+ const reps=[];Object.values(by).forEach(m=>{const L=[...m.values()].sort((a,b)=>(a.date||"").localeCompare(b.date||"")||b.views-a.views);L.slice(1).forEach(p=>reps.push(p.views/L[0].views))});
+ if(reps.length>=2){const r=med(reps);if(r<.7)out.push(["Reposts fall flat",`You posted the same Reel again ${reps.length} times. The repeat usually got ${Math.round(r*100)}% of the first one's views. Film a new angle or send it to TikTok instead.`,false,""])}
+ if(!out.length)return"";
+ return `<h2>Your numbers, in plain words</h2>${out.map(([t,d,ok,x])=>`<div class="card" style="border-left:4px solid ${ok?"var(--sage)":"var(--gold)"}"><div style="font-weight:700;font-size:17px;line-height:1.3">${esc(t)}</div>${d?`<div class="muted" style="margin-top:4px">${esc(d)}</div>`:""}${x}</div>`).join("")}`}
 function vInsights(){const I=D.insights;if(!I||!I.headline)return"";const P=plan();
  const li=(xs,c)=>(xs||[]).slice(0,3).map(x=>`<div class="chg ${c}" style="margin:6px 0">${esc(x)}</div>`).join("");
  return `<h2>What I see</h2><div class="card"><div style="font-weight:700;font-size:16.5px;line-height:1.35">${esc(I.headline)}</div>
  ${(I.working||[]).length||(I.notWorking||[]).length?`<details class="why"><summary>What's working and what isn't</summary>${(I.working||[]).length?`<h3 style="margin-top:10px;color:var(--sage)">Working</h3>${li(I.working,"")}`:""}${(I.notWorking||[]).length?`<h3 style="margin-top:12px;color:#b50909">Not working</h3>${li(I.notWorking,"")}`:""}</details>`:""}
- ${(I.tryNext||[]).length?`<h3 style="margin-top:12px">Try next</h3>${I.tryNext.slice(0,3).map((t,i)=>{const on=P.some(p=>p.title===t.title);return `<div class="row" style="padding:8px 0;border-top:1px solid var(--line);gap:10px"><div style="font-size:15px">${esc(t.text||t.title)}</div>${on?`<span class="pill g">Planned</span>`:`<button class="btn" data-trynext="${i}">Plan it</button>`}</div>`}).join("")}`:""}
+ ${(I.tryNext||[]).length?`<h3 style="margin-top:12px">Try next</h3>${I.tryNext.slice(0,3).map((t,i)=>{t=tryObj(t);const on=P.some(p=>p.title===t.title);return `<div class="row" style="padding:8px 0;border-top:1px solid var(--line);gap:10px"><div style="font-size:15px">${esc(t.text||t.title)}</div>${on?`<span class="pill g">Planned</span>`:`<button class="btn" data-trynext="${i}">Plan it</button>`}</div>`}).join("")}`:""}
  ${I.asOf?`<p class="muted" style="margin:10px 0 0;font-size:12.5px">Updated ${agoTxt(I.asOf)}.</p>`:""}</div>`}
 function myNums(){const g=D.igstats||{},ps=(g.posts||[]);const av=f=>ps.length?Math.round(ps.reduce((a,p)=>a+(p[f]||0),0)/ps.length):0;const L=av("likes"),C=av("comments"),F=g.followers||latestFollowers().f||0;return{handle:"You",followers:F,likes:L,comments:C,er:F?Math.round((L+C)/F*1000)/10:0}}
 function sizeNote(x){const me=myNums();if(!x.followers)return"";if(x.followers>=250000)return"Big brand. Quote your media kit rate, not the sheet.";if(x.followers>=me.followers)return"Bigger than you. Media kit rate fits.";return"Smaller than you. Your sheet rate is fine, or trade for a bigger deliverable."}
@@ -776,7 +796,7 @@ function render(){if(!D)return;
  document.querySelectorAll("[data-planidea]").forEach(b=>b.onclick=()=>{const x=(D.ideas||[]).find(i=>"idea-"+(i.id||i.idea)===b.dataset.planidea);if(x)addPlan(x.idea,x.pillar,null,b.dataset.planidea)});
  const ad=$("#addDeal");if(ad)ad.onclick=()=>dealSheet(null);
  const eg=$("#editGoals");if(eg)eg.onclick=goalsSheet;
- document.querySelectorAll("[data-trynext]").forEach(b=>b.onclick=()=>{const t=((D.insights||{}).tryNext||[])[+b.dataset.trynext];if(t)addPlan(t.title||t.text,t.pillar||"",null,t.idea||t.text||"")});
+ document.querySelectorAll("[data-trynext]").forEach(b=>b.onclick=()=>{const t0=((D.insights||{}).tryNext||[])[+b.dataset.trynext],t=t0&&tryObj(t0);if(t)addPlan(t.title||t.text,t.pillar||"",null,t.idea||t.text||"")});
  const lu=$("#luForm");if(lu)lu.onsubmit=async e=>{e.preventDefault();const u=$("#luIn").value.trim();if(!u)return;const b=lu.querySelector("button");b.disabled=true;b.textContent="Looking…";
   try{const r=await fetch(IGFN+"/lookup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:PASS,u})});const j=await r.json();LOOKUP=j.ok?j:{error:j.error||"Couldn't look that up."}}catch(e){LOOKUP={error:"Offline. Try again in a minute."}}render()};
  const ls=$("#luSave");if(ls)ls.onclick=async()=>{const n=notes();const list=(n.peers||[]).filter(h=>String(h).toLowerCase()!==String(LOOKUP.handle).toLowerCase());if(list.length>=6){toast("You can compare up to 6 accounts. Remove one first.");return}n.peers=[...list,LOOKUP.handle];await saveNotes(n);

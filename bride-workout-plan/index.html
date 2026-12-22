@@ -144,6 +144,7 @@
   }
   .week-select {
     flex: 1;
+    min-width: 0;
     min-height: 44px;
     background: var(--surface);
     color: var(--text);
@@ -388,6 +389,8 @@
     font-size: 14px;
     font-weight: 500;
   }
+  .lift { display:block; margin-top:4px; }
+  .lift input { width:72px; min-height:44px; text-align:center; font-size:16px; font-weight:600; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--ink); }
   .ex-note {
     font-size: 11px;
     color: var(--muted);
@@ -665,6 +668,28 @@ let state = {
   startDate: '',  // 'YYYY-MM-DD'
   completed: {} // "w1d1": true, etc
 };
+
+// Weight used per exercise, per week: the last one shows next time so she knows what to beat
+const lifts = () => (state.lifts && typeof state.lifts === 'object') ? state.lifts : (state.lifts = {});
+const attr = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function lastLift(name, week) {
+  const h = lifts()[name] || {};
+  const w = Object.keys(h).map(Number).filter(n => n < week).sort((a,b) => b - a)[0];
+  return w ? { week: w, lb: h[w] } : null;
+}
+function liftRow(name, week) {
+  if (!/\b(DB|Cable|Barbell|Machine|Press|Row|Squat|Deadlift|RDL|Thrust|Curl|Raise|Pulldown|Pushdown|Extension|Lunge|Kickback|Fly|Pull|Abduct|Step)/i.test(name)) return '';
+  const now = (lifts()[name] || {})[week], prev = lastLift(name, week);
+  return `<label class="lift"><input type="number" inputmode="decimal" min="0" max="999" step="0.5" value="${now ?? ''}" placeholder="${prev ? prev.lb : 'lb'}" data-lift="${attr(name)}" data-week="${week}" aria-label="Weight for ${attr(name)} in pounds"></label>${prev ? `<div class="ex-rpe">Last: ${prev.lb} lb</div>` : ''}`;
+}
+document.addEventListener('change', e => {
+  const i = e.target.closest && e.target.closest('[data-lift]');
+  if (!i) return;
+  const n = i.dataset.lift, w = +i.dataset.week, v = parseFloat(i.value), all = lifts();
+  all[n] = all[n] || {};
+  if (v > 0) all[n][w] = v; else delete all[n][w];
+  save();
+});
 
 function save() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
@@ -1117,7 +1142,7 @@ function renderWeek(week) {
             </div>
             <div>
               <div class="ex-sets">${setsDisplay}</div>
-              ${ex.rpe && !isDeload ? `<div class="ex-rpe">See RPE ↑</div>` : ''}
+              ${liftRow(ex.name, week)}
             </div>
           </div>`;
         });
