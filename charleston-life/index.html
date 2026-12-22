@@ -1,4 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+.wxtide{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22);font-size:15px;color:#fff}.wxtide b{flex-basis:100%;font-size:14px;font-weight:700;opacity:.85}
+</style></head><body>
 <title>Charleston Life</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
@@ -1035,9 +1037,17 @@ function draw(w){const c=$("wxc");if(!c||!w||!Array.isArray(w.p)||!w.p.length)re
  c.className="wxc"+(k==="rain"||k==="storm"?" rain":(dayP.temperature>=80&&k==="sun"?" sun":(dayP.temperature<50?" cold":"")));
  c.innerHTML=`<div class="wxh"><span>${esc(now.name)} in Awendaw</span><span>${w.ss?"Sunset "+esc(tm(w.ss)):""}</span></div><div class="wxnow">${svg(k)}<b>${esc(now.temperature)}°</b><span><strong>${esc(now.shortForecast)}</strong><small>${[pop?"Rain "+pop+"%":"",hl].filter(Boolean).map(esc).join(" · ")}</small></span></div>`+
   (days.length?`<div class="wxdays">${days.map(x=>`<div>${esc(String(x.name).slice(0,3))}${svg(kind(x.shortForecast,true))}<b>${esc(x.temperature)}°</b></div>`).join("")}</div>`:"");
- c.hidden=false;
+ c.hidden=false;tides();
  const dpop=(dayP.probabilityOfPrecipitation||{}).value||0,wet=dpop>=50||/rain|shower|thunder/i.test(dayP.shortForecast),t=dayP.temperature,lbl=(dayP===now?"Today's pick":"Tomorrow's pick");
  pick(wet?"rain":t>=88?"hot":t<55?"cold":"nice",lbl+(wet?" · rainy day":t>=88?" · hot day":t<55?" · chilly day":" · nice day"))}
+// Beach tides from NOAA (Charleston Harbor, 8665530). Free, no key. Hidden if it can't load.
+const TKEY="cl-tide-v1",etNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:p.year+p.month+p.day,s:`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`}};
+function tide(L){const c=$("wxc");if(!c||c.hidden||!Array.isArray(L))return;const now=etNow().s,n=L.filter(x=>x&&/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(x.t)&&x.t>=now).slice(0,3);if(!n.length)return;
+ const f=t=>{let h=+t.slice(11,13);const m=t.slice(14,16);return(h%12||12)+":"+m+(h<12?" AM":" PM")},day=t=>t.slice(0,10)===now.slice(0,10)?"":" tomorrow";
+ let e=c.querySelector(".wxtide");if(!e){e=document.createElement("div");e.className="wxtide";c.appendChild(e)}
+ e.innerHTML=`<b>Beach tides</b>${n.map(x=>`<span>${x.type==="L"?"Low":"High"} <strong>${esc(f(x.t)+day(x.t))}</strong></span>`).join("")}`}
+function tides(){let c=null;try{c=JSON.parse(localStorage.getItem(TKEY))}catch(e){}const d=etNow().d;if(c&&c.d===d){tide(c.L);return}
+ fetch("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date="+d+"&range=48&station=8665530&product=predictions&datum=MLLW&interval=hilo&units=english&time_zone=lst_ldt&format=json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const L=(j.predictions||[]).map(x=>({t:String(x.t),type:x.type==="L"?"L":"H"}));if(!L.length)return;try{localStorage.setItem(TKEY,JSON.stringify({d,L}))}catch(e){}tide(L)}).catch(()=>{})}
 const KEY="cl-wx-v1";let cache=null;try{cache=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(cache&&Date.now()-cache.at<12*36e5){draw(cache.w)}
 if(!cache||Date.now()-cache.at>90*6e4){const j=u=>fetch(u,{headers:{Accept:"application/geo+json"}}).then(r=>{if(!r.ok)throw 0;return r.json()});
