@@ -762,7 +762,7 @@ function vReport(uniq){const st=D.stats||{},pur=st.purpose||{},cl=(D.reports&&ty
 function vIdeas(){const ideas=D.ideas||[],series=D.series||[];
  const names=pillarNames(),groups=[...names,...[...new Set(ideas.map(x=>x.pillar))].filter(n=>!names.includes(n))];
  const chip=(id,l,n)=>`<button class="chip${ideaF===id?" on":""}" data-idf="${id}">${l} · ${n}</button>`;
- const card=x=>{const id="idea-"+(x.id||x.idea),on=!!doneMap()[id];return `<div class="card item${on?" done":""}"><button class="chkwrap" data-done="${esc(id)}" aria-label="Mark posted"><span class="chk${on?" on":""}"></span></button><div class="it"><div class="row"><div class="t">${esc(x.idea)}</div>${x.tag?`<span class="pill${/ask/i.test(x.tag)?" n":/helpful/i.test(x.tag)?" g":""}">${esc(x.tag)}</span>`:""}</div>${on?"":`<div class="take" style="font-style:normal">“${esc(x.hook)}”</div><div class="d">${esc(x.format||"")}</div>${plan().some(p=>p.idea===id)?`<div class="muted" style="font-size:13px;margin-top:6px">On your plan</div>`:`<div class="links"><button class="btn" data-planidea="${esc(id)}">Plan it</button></div>`}`}</div></div>`};
+ const card=x=>{const id="idea-"+(x.id||x.idea),on=!!doneMap()[id];return `<div class="card item${on?" done":""}"><button class="chkwrap" data-done="${esc(id)}" aria-label="Mark posted"><span class="chk${on?" on":""}"></span></button><div class="it"><div class="row"><div class="t">${esc(x.idea)}</div>${x.tag?`<span class="pill${/ask/i.test(x.tag)?" n":/helpful/i.test(x.tag)?" g":""}">${esc(x.tag)}</span>`:""}</div>${on?"":`<div class="take" style="font-style:normal">“${esc(x.hook)}”</div><div class="d">${esc(x.format||"")}</div>${x.why?`<div class="muted" style="font-size:13px;margin-top:6px">${esc(x.why)}</div>`:""}${x.money?`<div class="muted" style="font-size:13px;margin-top:4px">Money angle: ${esc(x.money)}</div>`:""}${plan().some(p=>p.idea===id)?`<div class="muted" style="font-size:13px;margin-top:6px">On your plan</div>`:`<div class="links"><button class="btn" data-planidea="${esc(id)}">Plan it</button></div>`}`}</div></div>`};
  return `<h1 style="margin:6px 0 4px">Ideas</h1>
  <div class="chips" style="margin-top:12px">${chip("plan","Planner",plan().filter(p=>p.status!=="posted").length)}${chip("content","Ideas",ideas.length)}${chip("series","Series",series.length)}</div>
  ${ideaF==="plan"?vPlanner():ideaF==="content"?`${groups.map(g=>{const xs=ideas.filter(x=>x.pillar===g);return xs.length?fold("id-"+slug(g),esc(g),xs.map(card).join(""),xs.filter(x=>!doneMap()["idea-"+(x.id||x.idea)]).length,g===groups[0]):""}).join("")}${vOutliers()}`
@@ -775,8 +775,9 @@ function vPitch(){const p=D.pitch||[];
  ${typeof D.pitchNote==="string"?`<p class="muted" style="margin:4px 2px 12px">${esc(D.pitchNote)}</p>`:`<div style="height:12px"></div>`}${vLookup()}${vPeers()}${vKit()}
  
  ${(()=>{const cats=[...new Set(p.map(x=>x.cat))];const card=x=>{const id="p-"+x.brand,on=!!doneMap()[id];return `<div class="card"><div class="row"><h3>${esc(x.brand)}</h3><span class="pill t">${esc(x.cat)}</span></div>
- <div class="muted" style="margin-top:4px">${esc(x.why)} · ${esc(x.pay)}</div><div style="margin-top:8px;font-size:14.5px"><b>Next:</b> ${esc(x.next)}</div>
- <div class="links"><button class="btn${on?" p":""}" data-done="${esc(id)}">${on?"Pitched":"Mark pitched"}</button></div></div>`};return cats.map((c,i)=>{const xs=p.filter(x=>x.cat===c);return fold("p-"+slug(c),esc(c),xs.map(card).join(""),xs.filter(x=>!doneMap()["p-"+x.brand]).length,i===0)}).join("")})()}`}
+ <div class="muted" style="margin-top:4px">${esc(x.why)} · ${esc(x.pay)}</div><div style="margin-top:8px;font-size:14.5px"><b>Next:</b> ${esc(x.next)}</div>${x.reach?`<div class="muted" style="font-size:13px;margin-top:6px">${esc(x.reach)}</div>`:""}
+ ${x.draft?`<details style="margin-top:8px"><summary class="hint">Draft pitch</summary><div class="draft">${esc(x.draft)}</div></details>`:""}
+ <div class="links">${x.draft&&!/^No pitch needed/.test(x.draft)?`<button class="btn" data-pcopy="${esc(x.brand)}">Copy pitch</button>`:""}${/^https:\/\//.test(x.link||"")?`<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:""}<button class="btn${on?" p":""}" data-done="${esc(id)}">${on?"Pitched":"Mark pitched"}</button></div></div>`};return cats.map((c,i)=>{const xs=p.filter(x=>x.cat===c);return fold("p-"+slug(c),esc(c),xs.map(card).join(""),xs.filter(x=>!doneMap()["p-"+x.brand]).length,i===0)}).join("")})()}`}
 
 function settings(){const last=Object.values(UPD).sort().pop()||"";
  const el=document.createElement("div");el.className="sheet";el.innerHTML=`<div class="pane"><h3>Settings</h3>
@@ -957,6 +958,7 @@ function render(){if(!D)return;
  const mp=$("#musePaste");if(mp)mp.onclick=savePaste;
  const caq=$("#copyAQ");if(caq)caq.onclick=async()=>{try{await navigator.clipboard.writeText(AUD_Q);toast("Copied. Paste it to Muse.")}catch(e){$("#audIn").value=AUD_Q;toast("Copy it from the box below.")}};
  const ap=$("#audPaste");if(ap)ap.onclick=saveAudience;
+ document.querySelectorAll("[data-pcopy]").forEach(b=>b.onclick=async()=>{const x=(D.pitch||[]).find(y=>y.brand===b.dataset.pcopy)||{};try{await navigator.clipboard.writeText(x.draft||"");toast("Pitch copied. Change anything that doesn't sound like you.")}catch(e){toast("Press and hold the pitch to copy it.")}});
  const kc=$("#kitCopy");if(kc)kc.onclick=async()=>{try{await navigator.clipboard.writeText(kitText());toast("Copied.")}catch(e){toast("Press and hold the numbers to copy them.")}};
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
