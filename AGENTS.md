@@ -8,6 +8,8 @@ Before any work here, read Stephen's shared context: `AGENTS.md` in the private 
 - Data that changes (status, to-dos, dates, logs, plans) lives in Supabase project `mazzewarqaggymzjbnll` (`app_content`, `lift_kv`, `katie_kv`, `mc_items`/`mc_timeline`), not in code.
 - Free plans only. No secrets in code; keys live in Vercel env vars or Supabase secrets.
 - Don't restyle existing apps. New work uses `shared/theme.css` via `scripts/sync-theme.py`. Run `python3 scripts/check-apps.py` before pushing.
+- Testing: run `check-apps.py` once, look at the changed screen once at phone width, deploy once, check the live URL once. Don't re-run passing checks or test the other apps. Check more only for data or schema changes and bugs that are hard to reproduce.
+- Change only what was asked; list other ideas at the end. Whatever isn't mentioned stays as it was.
 - App list and URLs: README.md.
 
 ## After you change something
