@@ -188,7 +188,7 @@ async function load(silent){
   if(!delta)load.full=Date.now();
   const nd=delta?{...D,...(res.data||{})}:(res.data||{});if(delta)res.updated={...UPD,...(res.updated||{})};for(const p in Q)nd[p]=Q[p];const j=JSON.stringify(nd);LASTSYNC=Date.now();
   if(j!==LASTJ||!document.querySelector(".wrap")){D=nd;UPD=res.updated||{};LASTJ=j;markSeen();saveCache();if(busy())render.pending=true;else render()}else refreshBand();
-  return true}
+  loadQuiet();return true}
  catch(e){if(!silent)toast("Offline. Showing what you saw last.");if(D)render();else renderGate("Can't reach the internet right now.");return false}}
 function SAMPLE(){const t=(id,r,title,brand,ask,offer,value)=>({id,rank:r,title,brand,ask,offer,value,detail:"Sample detail text for layout checks.",take:"Sample take that wraps onto two lines on a phone screen.",link:"https://mail.google.com/"});
  return{meta:{lastRefresh:new Date().toISOString(),followers:46100,checks:"at 7am, 1pm and 7pm"},
@@ -276,7 +276,7 @@ function askLine(x){const b=x.brand||"",a=x.ask||"";if(!a)return "";
 function glanceRow(x,id,tabTo){return `<div class="glance"><div class="row"><b>${esc(x.brand||x.title)}</b>${x.offer?`<span class="pill g">${esc(x.offer)}</span>`:x.value?`<span class="pill g">${money(x.value)}</span>`:""}</div><div class="gask">${esc(x.ask||x.title)}</div></div>`}
 function dealFor(t){const ts=slug(t.deal||t.brand||"");if(!ts)return null;return dealsAll().find(d=>{if(t.deal)return d.key===t.deal;const f=d.key.split("-")[0];return ts.includes(f.length>=4?f:d.key)})||null}
 function todoPay(t){const d=dealFor(t);if(!d)return"";const k=payStep(d.stage);if(k!==2&&k!==3)return"";
- return `<div class="links" style="margin-top:10px"><button class="btn p" data-tpay="${esc(d.key)}" data-step="${k}" data-tid="${esc(t.id)}">${k===2?"Invoice sent":"Got paid"}</button></div>`}
+ return `<div class="links" style="margin-top:10px">${k===2?`<button class="btn p" data-inv="${esc(d.key)}" data-tid="${esc(t.id)}">Make invoice</button>`:""}<button class="btn${k===2?"":" p"}" data-tpay="${esc(d.key)}" data-step="${k}" data-tid="${esc(t.id)}">${k===2?"Invoice sent":"Got paid"}</button></div>`}
 function vTodo(t,first){const on=isDone(t.id),sn=snoozedUntil(t.id);
  return `<div class="card item${on?" done":""}${first?" next":""}"><button class="chkwrap" data-done="${esc(t.id)}" aria-label="${on?"Mark not done":"Mark done"}"><span class="chk${on?" on":""}"></span></button><div class="it">
  ${first?`<div class="sc" style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Do this next</div>`:""}
@@ -293,8 +293,70 @@ function dealsAll(){const M=mineDeals();
  const all=[...base,...M.added.map(d=>({...d,mine:true}))];
  return all.filter(d=>!M.hidden[d.key]).map(d=>{const e=M.edits[d.key];return e?{...d,...e,edited:true}:d})}
 function totals(){const ds=dealsAll();const sum=f=>ds.filter(f).reduce((a,d)=>a+(+d.amount||0),0);
- return{invoice:sum(d=>/^invoice due/i.test(d.stage)),agreed:sum(d=>/^agreed/i.test(d.stage)),invoiced:sum(d=>/^invoiced/i.test(d.stage)),talks:ds.filter(d=>/negotiat|offer|unsigned/i.test(d.stage)).length}}
+ return{invoice:sum(d=>/^invoice due/i.test(d.stage)),agreed:sum(d=>/^agreed/i.test(d.stage)),invoiced:sum(d=>/^invoiced/i.test(d.stage)),talks:ds.filter(d=>/negotiat|offer|unsigned|rate|quote/i.test(d.stage)).length}}
 function saveMine(M){return put("deals_mine",M)}
+// ---------- Invoices: built on this phone in her own layout, then emailed in the deal's thread or saved ----------
+// Address, phone and bank lines stay on this phone only. They never go to the database.
+let INV={};try{INV=JSON.parse(localStorage.getItem("kcc_inv")||"{}")}catch(e){}
+const invBook=()=>({last:531,by:{},...(notes().inv||{})}); // #0531 was the last one she made by hand
+const invNo=key=>(invBook().by[key]||{}).no||String(invBook().last+1).padStart(4,"0");
+function invKeep(key,no){const n=notes(),b=invBook(),x=parseInt(no,10)||0;n.inv={last:Math.max(b.last,x<1e5?x:0),by:{...b.by,[key]:{no,at:iso()}}};return saveNotes(n)}
+const cash=x=>"$"+(+x||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const longD=d=>d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+function billTo(d){const v=String(d.via||"").trim(),at=/\bat (.+)$/i.exec(v);return/^momfluence$/i.test(v)?"momfluence Inc":at?at[1]:v&&!/\s/.test(v)?v:d.brand}
+function invPdf(v){// one Letter page, standard PDF fonts, no library
+ const cx=document.createElement("canvas").getContext("2d"),F={H:"Helvetica, Arial",B:"Helvetica, Arial",T:"'Times New Roman', Times"},ops=[];
+ const clean=s=>String(s||"").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,"-").replace(/\u2026/g,"...").replace(/\u2022/g,"-").replace(/\s/g," ").replace(/[^\x20-\x7e\xa0-\xff]/g,"");
+ const wid=(s,f,z,c)=>{cx.font=(f==="B"?"bold ":f==="T"?"italic ":"")+"1000px "+F[f];return cx.measureText(s).width*z/1000+c*s.length};
+ const tx=(s,x,y,o={})=>{s=clean(s);const f=o.f||"H",z=o.z||9.5,c=o.c===undefined?.3:o.c;if(o.r)x-=wid(s,f,z,c)-c;ops.push(`BT /${f} ${z} Tf ${c} Tc ${x.toFixed(2)} ${y.toFixed(2)} Td (${s.replace(/[\\()]/g,"\\$&")}) Tj ET`)};
+ const wrap=(s,w,z)=>String(s||"").split("\n").flatMap(l=>{const out=[];let cur="";for(let k of clean(l).split(" ")){while(wid(k,"H",z,.3)>w&&k.length>1){let n=k.length;while(n>1&&wid(k.slice(0,n),"H",z,.3)>w)n--;if(cur){out.push(cur);cur=""}out.push(k.slice(0,n));k=k.slice(n)}const t=cur?cur+" "+k:k;if(cur&&wid(t,"H",z,.3)>w){out.push(cur);cur=k}else cur=t}out.push(cur);return out});
+ const line=y=>ops.push(`0.6 G 0.6 w 75 ${y} m 537 ${y} l S`),L=75,Rt=537;
+ ops.push("0.965 0.961 0.953 rg 0 670 612 122 re f 0 0 612 98 re f 0.1 g");
+ tx("THE KATIE YOUNG",L,716,{z:22,c:3});
+ tx("BILLED TO:",L,638,{z:11,c:1});tx("INVOICE: #"+v.no,Rt,638,{z:11,c:1,r:1});
+ wrap(v.to,250,9.5).slice(0,3).forEach((l,i)=>tx(l,L,614-i*13));tx(v.date,Rt,614,{r:1});if(v.due)tx("Due "+v.due,Rt,601,{r:1});
+ line(550);tx("TASK",L,532,{f:"B",z:10,c:.8});tx("RATE",365,532,{f:"B",z:10,c:.8,r:1});tx("QUANTITY",458,532,{f:"B",z:10,c:.8,r:1});tx("TOTAL",Rt,532,{f:"B",z:10,c:.8,r:1});line(520);
+ const t=wrap(v.title,215,9.5).slice(0,3),w=wrap(v.what,215,9).slice(0,8);let y=502;t.forEach(l=>{tx(l,L,y);y-=13});w.forEach(l=>{tx(l,L+(v.what?8:0),y,{z:9});y-=12});
+ tx(cash(v.amount),365,502,{r:1});tx("1",430,502,{r:1});tx(cash(v.amount),Rt,502,{r:1});
+ line(362);tx("TOTAL DUE",L,342,{f:"B",z:11,c:.8});tx(cash(v.amount),Rt,342,{f:"B",z:11,c:.5,r:1});
+ tx("Thank you",L,292,{f:"T",z:30,c:0});
+ tx("PAYMENT INFORMATION:",L,250,{z:10.5,c:.8});wrap(v.pay||"Please use the payment details we set up together.",462,9.5).slice(0,8).forEach((l,i)=>tx(l,L,230-i*14));
+ tx("KATIE YOUNG",L,62,{z:11,c:.8});[v.phone,"thekatieyoung@gmail.com",v.addr].filter(Boolean).forEach((l,i)=>tx(l,Rt,66-i*15,{r:1}));
+ const body=ops.join("\n"),font=(n)=>`<</Type/Font/Subtype/Type1/BaseFont/${n}/Encoding/WinAnsiEncoding>>`;
+ const obj=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids[3 0 R]/Count 1>>","<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources<</Font<</H 5 0 R/B 6 0 R/T 7 0 R>>>>>>",`<</Length ${body.length}>>\nstream\n${body}\nendstream`,font("Helvetica"),font("Helvetica-Bold"),font("Times-Italic")];
+ let out="%PDF-1.4\n";const at=obj.map((o,i)=>{const p=out.length;out+=`${i+1} 0 obj\n${o}\nendobj\n`;return p}),x=out.length;
+ out+=`xref\n0 8\n0000000000 65535 f \n${at.map(p=>String(p).padStart(10,"0")+" 00000 n \n").join("")}trailer\n<</Size 8/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;return out}
+function invSheet(key,tid){const d=dealsAll().find(x=>x.key===key);if(!d)return;const id=thr(d.link),up=/upload|dropbox|portal/i.test(d.howPaid||""),mail=!!(id&&MAILT&&!up),el=document.createElement("div");el.className="sheet";
+ const f=(i,l,v,a="")=>`<label class="f" for="${i}">${l}</label><input id="${i}" type="text" value="${esc(v)}" ${a}>`;
+ el.innerHTML=`<div class="pane"><div class="row"><h3>Invoice for ${esc(d.brand)}</h3><button class="btn" data-x>Close</button></div>
+ ${f("vA","Amount ($)",d.amount||"",'inputmode="decimal"')}${f("vT","Bill to",billTo(d),'maxlength="80"')}${f("vW","What it's for",d.what||"",'maxlength="300"')}
+ <details class="more"><summary>Number and due date</summary>${f("vN","Invoice number",invNo(key),'maxlength="20"')}${f("vD","Days they have to pay",d.payDays||"",'inputmode="numeric" placeholder="Leave blank if you don\'t know"')}</details>
+ <details class="more" id="vMe"${INV.addr||INV.pay?"":" open"}><summary>My details</summary><div class="muted" style="font-size:14px">Fill in once. This stays on your phone.</div>
+ ${f("vP","Phone",INV.phone||"",'type="tel" autocomplete="tel" maxlength="30"')}${f("vR","Mailing address",INV.addr||"",'autocomplete="street-address" maxlength="120"')}
+ <label class="f" for="vB">How they pay you (bank lines, like on your last invoice)</label><textarea id="vB" maxlength="400" autocomplete="off" style="min-height:100px">${esc(INV.pay||"")}</textarea></details>
+ ${mail?`<label class="f" for="vM">Email</label><textarea id="vM" maxlength="4000" style="min-height:190px;font-size:16px"></textarea><div class="to muted" id="vTo" style="font-size:13.5px;margin-top:6px">Finding the email…</div>`:""}
+ <div class="links">${mail?`<button class="btn p" id="vSend" disabled>Send invoice</button>`:""}<button class="btn${mail?"":" p"}" id="vPdf">${up?"Save PDF to upload":"See or save PDF"}</button></div></div>`;
+ document.body.appendChild(el);const g=q=>el.querySelector(q);el.onclick=e=>{if(e.target===el||e.target.closest("[data-x]"))el.remove()};
+ const read=()=>{INV={phone:g("#vP").value.trim(),addr:g("#vR").value.trim(),pay:g("#vB").value.trim()};try{localStorage.setItem("kcc_inv",JSON.stringify(INV))}catch(e){}
+  const amount=+g("#vA").value.replace(/[$,\s]/g,""),no=g("#vN").value.replace(/[^\w-]/g,"");if(!(amount>0)){toast("Add the amount.");return null}if(!g("#vT").value.trim()){toast("Add who to bill.");return null}if(!no){toast("Add an invoice number.");return null}
+  const days=parseInt(g("#vD").value,10)||0,now=new Date();return{no,amount,to:g("#vT").value.trim(),title:d.brand+" x TheKatieYoung",what:g("#vW").value.trim(),date:longD(now),due:days?longD(new Date(+now+days*864e5)):"",...INV}};
+ const name=v=>`thekatieyoung-invoice-${v.no}.pdf`;
+ g("#vPdf").onclick=async()=>{const v=read();if(!v)return;const s=invPdf(v),b=Uint8Array.from(s,c=>c.charCodeAt(0)),file=new File([b],name(v),{type:"application/pdf"});invKeep(key,v.no);
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast("Invoice saved.")};
+ if(!mail)return;let T=null;const sd=g("#vSend"),mt=g("#vM");let auto="";
+ const write=()=>{if(!T||mt.value!==auto)return;const mine=T.messages.slice().reverse().find(m=>m.me&&lastName.test(m.text)),them=T.messages.slice().reverse().find(m=>!m.me),n=mine?lastName.exec(mine.text)[1]:them&&/^[A-Z][a-z'-]+(?: [A-Z][a-z'-]+)?$/.test(them.name)?them.name.split(" ")[0]:"there";
+  mt.value=auto=`Hi ${n},\n\nI hope you're doing well! Please find my invoice for the ${d.brand} collaboration attached. The total is ${cash(+g("#vA").value.replace(/[$,\s]/g,"")||0).replace(/\.00$/,"")}.\n\n${g("#vD").value.trim()?"":"Could you please let me know when I can expect payment? "}Let me know if you need anything else from me!\n\nBest,\nKatie`};
+ g("#vA").oninput=g("#vD").oninput=write;
+ getThread(id,true).then(t=>{const o=g("#vTo");if(t.error||t.noreply||!t.to.length){o.textContent=t.error?mailErr(t.error):mailErr("noreply");return}T=t;o.innerHTML=toHtml(T);write();sd.disabled=false});
+ sd.onclick=async()=>{const v=read();if(!v)return;if(!mt.value.trim()){toast("Write a short note first.");return}
+  if(!sd.dataset.armed){armed(sd,`Tap again to send ${cash(v.amount)}`);return}
+  clearTimeout(sd._t);sd.disabled=true;sd.textContent="Sending…";const j=await mailAct("send",{id,text:mt.value.trim(),last:T.last,pdf:{name:name(v),data:btoa(invPdf(v))}});
+  if(j.ok){delete THREADS[id];delete EDITS[id];saveEdits();await invKeep(key,v.no);await emSet(id,"r",T.last);if(tid&&!isDone(tid))await put("done",{...doneMap(),[tid]:iso()});el.remove();
+   const days=parseInt(g("#vD").value,10)||0,x={stage:"Invoiced",invoicedOn:iso(),next:"Wait for payment",amount:v.amount};if(days){x.expect=new Date(Date.now()+days*864e5).toISOString().slice(0,10);x.expectNote="estimate: "+days+" days after invoice"}await dealSet(key,x,"Invoice sent.");return}
+  delete sd.dataset.armed;sd.style.background=sd.style.borderColor=sd.style.color="";sd.disabled=false;sd.textContent="Send invoice";
+  if(j.error==="newer"||j.error==="replied"){const N=await getThread(id,true);if(!N.error){T=N;const last=N.messages[N.messages.length-1];g("#vTo").innerHTML=toHtml(N)+msgHtml(last)}toast("There's a newer email. Read it, then send.");return}
+  toast(mailErr(j.error))}}
 const PSTEP=["Agreed","Content","Invoiced","Paid"];
 function payStep(st){return/^agreed/i.test(st)?1:/^invoice due/i.test(st)?2:/^invoiced/i.test(st)?3:/^paid/i.test(st)?4:-1}
 function isLate(d){return/^invoiced/i.test(d.stage)&&d.expect&&d.expect<iso()}
@@ -433,7 +495,7 @@ function vPlanner(){const P=plan(),goal=+((D.goals||{}).reels||{}).target||4;
 
 function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  const tone=s=>/^paid$/i.test(s)?"g":/^invoice due/i.test(s)?"":/agreed|invoiced/i.test(s)?"n":"t";
- const order=s=>/^invoice due/i.test(s)?0:/^agreed/i.test(s)?1:/^invoiced/i.test(s)?2:/negotiat|offer|unsigned/i.test(s)?3:/check/i.test(s)?4:/^paid/i.test(s)?5:6;
+ const order=s=>/^invoice due/i.test(s)?0:/^agreed/i.test(s)?1:/^invoiced/i.test(s)?2:/negotiat|offer|unsigned|rate|quote/i.test(s)?3:/check/i.test(s)?4:/^paid/i.test(s)?5:6;
  return `<h1 style="margin:6px 0 4px">Money</h1>
  <div class="tiles"><div class="tile"><b>${money(T.invoice)}</b><span>earned, invoice not sent</span></div><div class="tile"><b>${money(T.agreed)}</b><span>agreed, not made yet</span></div><div class="tile"><b>${money(T.invoiced)}</b><span>invoiced, not paid yet</span></div></div>
  <a class="bigbtn" href="https://docs.google.com/spreadsheets/d/14Ef01BM2_1HRvlY5Fml-lI7X7r3ftHnTPIPwQBljJss/edit" target="_blank" rel="noopener">Open business finances sheet</a>
@@ -443,7 +505,7 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  <div class="row" style="margin-top:10px"><div>${d.next?`<b>Next:</b> ${esc(d.next)}`:""}</div><div class="num" style="margin:0">${d.amount?money(d.amount):esc(d.offer||"")}</div></div>
  ${(()=>{const k=payStep(d.stage);if(k<1||k>3)return"";return `<div class="steps">${PSTEP.map((t,i)=>`<span class="${i<k?"d":i===k?"c":""}">${t}</span>`).join("")}</div>${d.howPaid?`<div class="muted" style="margin-top:6px;font-size:14px">${esc(d.howPaid)}</div>`:""}`})()}
  ${d.note?`<div class="muted" style="margin-top:6px">${esc(d.note)}</div>`:""}${d.edited?`<div class="muted" style="font-size:13px;margin-top:6px">You edited this ${fmtD(d.at)}.</div>`:""}${order(d.stage)<4?emDeal(d.link,((D.today||[]).find(t=>thr(d.link)&&thr(t.link)===thr(d.link))||{}).id):""}
- <div class="links">${(()=>{const k=payStep(d.stage);return k>=1&&k<=3?`<button class="btn p" data-pay="${esc(d.key)}" data-step="${k}">${["","Content done","Invoice sent","Got paid"][k]}</button>`:""})()}<button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></div>`}; const G=[["m-now","Waiting on you",d=>order(d.stage)<=1,true],["m-inv","Invoiced, not paid",d=>order(d.stage)===2,true],["m-talk","In talks",d=>order(d.stage)===3,false],["m-past","Paid and past",d=>order(d.stage)>=4,false]];
+ <div class="links">${(()=>{const k=payStep(d.stage);return k>=1&&k<=3?`${k===2?`<button class="btn p" data-inv="${esc(d.key)}">Make invoice</button>`:""}<button class="btn${k===2?"":" p"}" data-pay="${esc(d.key)}" data-step="${k}">${["","Content done","Invoice sent","Got paid"][k]}</button>${k===1&&+d.amount?`<button class="btn" data-inv="${esc(d.key)}">Make invoice</button>`:""}`:""})()}<button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></div>`}; const G=[["m-now","Waiting on you",d=>order(d.stage)<=1,true],["m-inv","Invoiced, not paid",d=>order(d.stage)===2,true],["m-talk","In talks",d=>order(d.stage)===3,false],["m-past","Paid and past",d=>order(d.stage)>=4,false]];
  const srt=ds.slice().sort((a,b)=>order(a.stage)-order(b.stage));return G.map(([k,t,f,o])=>{const xs=srt.filter(f);return xs.length?fold(k,t,xs.map(card).join(""),xs.length,o):""}).join("")})()}
  <button class="btn" id="addDeal" style="width:100%;margin:0 0 12px">Add a deal</button>
  ${vQuote()}${r.rows?fold("m-rates","Your rates",`<div class="take" style="margin:4px 0 10px"><em>Heads up</em>${esc(r.note)}</div>
@@ -489,7 +551,7 @@ function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  const seg=ig?`<div class="chips seg" style="margin:10px 0 14px">${[["mail","Emails",mailCount()],["comments","Comments",nc],["dms","DMs",nd]].map(([id,l,c])=>`<button class="chip${inboxV===id?" on":""}" data-iv="${id}">${l}${c?` · ${c}`:""}</button>`).join("")}</div>`:`<div style="height:12px"></div>`;
  if(inboxV==="comments")return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vIgComments()}`;
  if(inboxV==="dms")return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vDMs()}`;
- return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vMailTop()}${waiting.length?fold("i-wait2","Deals waiting on you",waiting.map(t=>`<div class="card">${glanceRow(t)}${emDeal(t.link,t.id)}</div>`).join(""),waiting.length,true):""}
+ return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vMailTop()}${waiting.length?fold("i-wait2","Deals waiting on you",waiting.map(t=>`<div class="card">${glanceRow(t)}${emDeal(t.link,t.id)}</div>`).join(""),waiting.length,true):""}${vQuiet(waiting)}
  ${[["reply","Offers worth a reply",true],["gift","Gifted offers",false],["skip","Offers to skip",false]].map(([kd,l,o])=>{const xs=live.filter(i=>i.kind===kd);return xs.length?fold("i-"+kd,l,xs.map(i=>{const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);return `<details class="card offer"${pend.length?" open":""}><summary><div class="row"><h3>${esc(i.brand)}${NEW.has(i.id)?` <span class="pill n">New</span>`:""}</h3><span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span></div>
  <div class="gask" style="margin-top:6px">${esc(i.ask)}</div>
  <div class="muted" style="font-size:13.5px;margin-top:4px">${esc(i.from)} · ${ago===0?"today":ago===1?"1 day ago":ago+" days ago"}</div><div class="hint">${emReady(thr(i.link))?"Reply ready":"My take and actions"}</div></summary>
@@ -510,14 +572,36 @@ const saveEdits=()=>{try{localStorage.setItem("kcc_emedit",JSON.stringify(EDITS)
 let mailAct=async(route,body)=>{try{const r=await fetch(MLFN+"/"+route,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:PASS,t:MAILT,...body})});const j=await r.json();
  if(j.error==="connect"&&route!=="connect"&&MAILT){MAILT="";localStorage.removeItem("kcc_mail")}return j}catch(e){return{ok:false,error:"offline"}}};
 const thr=u=>(/thread-f:(\d+)/.exec(u||"")||[])[1]||"";
-const emR=id=>(((D.emreplies||{}).items)||{})[id]||{};
+// Threads where she wrote last and nobody has answered for a week. Checked a few times a day, kept on this phone.
+let QUIET={at:0,items:[]};try{QUIET=JSON.parse(localStorage.getItem("kcc_quiet")||"null")||QUIET}catch(e){}
+const newer=(a,b)=>{try{return BigInt(a||0)>BigInt(b||0)}catch(e){return true}};
+const lastName=/^\s*(?:hi|hello|hey|good (?:morning|afternoon))\s+([^\n,!.]{2,30})\s*[,!]/i;
+function quietDraft(q){const t=q.text||"",d=dealsAll().find(x=>thr(x.link)===q.id),st=d?d.stage:"",m=lastName.exec(t)||[],nm=/^[A-Z][a-z'-]+(?: [A-Z][a-z'-]+)?$/.test(q.name||"")&&!/team|partner|collab|creator|agency/i.test(q.name)?q.name.split(" ")[0]:"";
+ if(/^(paid|passed)/i.test(st)||/^invoiced/i.test(st)&&d.expect&&d.expect>=iso())return"";
+ if(/not (currently )?accepting any|have to (pass|decline)|going to pass|not interested/i.test(t))return"";
+ const bill=/^invoiced/i.test(st)||/\binvoice\b/i.test(q.subject||"")||/(my|the|an?) invoice\b[^.?!]{0,80}attached|attached[^.?!]{0,40}invoice/i.test(t);
+ if(!bill&&!/\?|let me know|my (current )?rates?\b|hear(ing)? (back )?from you|hearing your|forward to seeing/i.test(t))return"";
+ const mid=bill?"I hope you're doing well! I wanted to follow up on my last email and my invoice. Could you please let me know when I can expect payment, and if you need anything else from me?\n\nThank you so much!"
+  :/^(agreed|invoice due)/i.test(st)?"I hope you're having a great week! I wanted to follow up on my last email and see if you had a chance to look it over. Please let me know if you need any additional information from me.\n\nLooking forward to hearing from you!"
+  :/\brates?\b|\$\s?\d/i.test(t)?"I hope you're having a great week! I'm following up on my previous email regarding my rates. Please let me know if they work for your team or if you need any additional information. If this is beyond your budget, I am open to discussing.\n\nLooking forward to hearing from you!"
+  :/upcoming (campaign|project|collab)|future (campaign|project|partnership|collab)/i.test(t)?"I hope you're having a great week! I wanted to follow up and see if you have any upcoming campaigns that would be a good fit. I would love to work together again!\n\nLooking forward to hearing from you!"
+  :"I hope you're having a great week! I wanted to follow up on my last email and see if you're still interested in working together. Please let me know if you need any additional information from me.\n\nLooking forward to hearing from you!";
+ return `Hi ${m[1]||nm||"there"},\n\n${mid}\n\nBest,\nKatie`}
+function quietR(id){const q=MAILT&&(QUIET.items||[]).find(x=>x.id===id);if(!q||Date.now()-Date.parse(q.at)<7*864e5)return null;const text=quietDraft(q);return text?{text,last:q.last,at:q.at,q}:null}
+const quietList=()=>MAILT?(QUIET.items||[]).filter(q=>emR(q.id).q&&emReady(q.id)):[];
+async function loadQuiet(){if(!MAILT||loadQuiet.on||Date.now()-(QUIET.at||0)<6*36e5||Date.now()-(loadQuiet.try||0)<30*6e4)return;loadQuiet.on=true;loadQuiet.try=Date.now();
+ const j=await mailAct("quiet",{});loadQuiet.on=false;if(!j.ok||!Array.isArray(j.items))return;QUIET={at:Date.now(),items:j.items};try{localStorage.setItem("kcc_quiet",JSON.stringify(QUIET))}catch(e){}
+ if(!D)return;if(busy())render.pending=true;else render()}
+const dropQuiet=()=>{QUIET={at:0,items:[]};loadQuiet.try=0;localStorage.removeItem("kcc_quiet")};
+// The newest one wins: my reply draft, or the follow-up when her own email is the latest in the thread.
+function emR(id){const r=(((D.emreplies||{}).items)||{})[id]||{},q=quietR(id);return q&&(!r.text||newer(q.last,r.last))?q:r}
 const emMark=id=>(notes().em||{})[id]||null;
 // Ready = there is a draft for the newest message and she hasn't sent or skipped it.
 function emReady(id){const r=emR(id),m=emMark(id);return !!(id&&r.text&&!(m&&(!r.last||m.last===r.last||m.at>=(r.at||(D.emreplies||{}).at||""))))}
 function emSet(id,v,last){const n=notes(),m={...(n.em||{})};if(v)m[id]={v,at:new Date().toISOString(),last:last||emR(id).last||""};else delete m[id];
  n.em=Object.fromEntries(Object.entries(m).sort((a,b)=>b[1].at.localeCompare(a[1].at)).slice(0,150));return saveNotes(n)}
 function mailCount(){const ids=new Set();(D.today||[]).forEach(t=>{const i=thr(t.link);if(!isDone(t.id)&&!snoozedUntil(t.id)&&emReady(i))ids.add(i)});
- (D.inbox||[]).forEach(i=>{if(i.kind==="reply"&&!isDone("in-"+slug(i.brand)))ids.add(thr(i.link)||i.brand)});return ids.size}
+ (D.inbox||[]).forEach(i=>{if(i.kind==="reply"&&!isDone("in-"+slug(i.brand)))ids.add(thr(i.link)||i.brand)});quietList().forEach(q=>ids.add(q.id));return ids.size}
 const MAILERR={offline:"You're offline. Your reply is saved here.",login:"Gmail signed this app out. Connect email again.",connect:"Connect email again on this phone.",locked:"Set a passcode on Katie HQ first.",bad:"Your passcode didn't go through. Close the app and open it again. If someone typed it wrong a lot, wait 15 minutes first.",
  gone:"That email isn't in Gmail anymore.",noreply:"This address doesn't take replies. Open the email instead.",blank:"Fill in the part in [brackets] first.",limit:"That's a lot of emails for one day. Send this one from Gmail.",reach:"Couldn't reach Gmail. Try again in a minute.",
  unsure:"Gmail didn't confirm it. Check your Sent folder before you try again."};
@@ -525,20 +609,22 @@ const mailErr=e=>MAILERR[e]||"Gmail didn't take it. Try again.";
 const msgHtml=m=>`<div class="msg${m.me?" me":""}"><div class="row"><b>${m.me?"You":esc(m.name)}</b><span class="muted" style="font-size:13px">${agoTxt(m.at)}</span></div><div class="tx">${esc(m.text||"(No text in this email)")}</div>${(m.files||[]).length?`<div class="muted" style="font-size:13px;margin-top:6px">Attached: ${esc(m.files.join(", "))}</div>`:""}</div>`;
 function threadHtml(T){const ms=T.messages.slice().reverse();return msgHtml(ms[0])+(ms.length>1?`<details class="more"><summary>${ms.length-1} earlier</summary>${ms.slice(1).map(msgHtml).join("")}</details>`:"")}
 const toHtml=T=>`To ${esc(T.to.join(", "))}${T.cc.length?`, cc ${esc(T.cc.join(", "))}`:""}`;
-function emBox(id,item,url){const r=emReady(id)?emR(id):{},T=THREADS[id],txt=id in EDITS?EDITS[id]:r.text||"",u=safeUrl(url);
- return `<div class="em" data-em="${id}" data-emitem="${esc(item||"")}" data-emurl="${esc(u)}">${r.why?`<div class="chkfirst"><b>Check first:</b> ${esc(r.why)}</div>`:""}
+function emBox(id,item,url){const r=emReady(id)?emR(id):{},T=THREADS[id],txt=id in EDITS?EDITS[id]:r.text||"",u=safeUrl(url);if(r.q)item="";// a follow-up never checks off the to-do
+ return `<div class="em" data-em="${id}" data-emitem="${esc(item||"")}" data-emurl="${esc(u)}">${r.q?`<div class="chkfirst">You wrote ${agoTxt(r.q.at)}. No answer since.</div>`:r.why?`<div class="chkfirst"><b>Check first:</b> ${esc(r.why)}</div>`:""}
  <div class="thr">${T&&T.open?threadHtml(T):""}</div>
  <textarea data-etext="${id}" aria-label="Your reply" placeholder="Write your reply" maxlength="8000">${esc(txt)}</textarea><div class="to">${T?toHtml(T):""}</div>
  <div class="links">${MAILT?`<button class="btn p" data-esend>Send reply</button><button class="btn" data-eread>${T&&T.open?"Hide email":"Read email"}</button>`:`<button class="btn p" data-ecopy>Copy and open email</button>`}${emReady(id)?`<button class="btn" data-eskip>Skip</button>`:""}</div></div>`}
 function emFold(url,item){const id=thr(url),m=emMark(id);if(!id)return"";
  if(!emReady(id))return m&&m.v==="r"?`<div class="muted" style="margin-top:8px;font-size:14px">Reply sent ${agoTxt(m.at)}.</div>`:"";
- const key="em-"+id;return `<details class="reply" data-k="${key}"${OPEN[key]?" open":""}><summary>${ico("mail")}Reply ready to send</summary>${emBox(id,item,url)}</details>`}
+ const key="em-"+id;return `<details class="reply" data-k="${key}"${OPEN[key]?" open":""}><summary>${ico("mail")}${emR(id).q?"Follow-up ready to send":"Reply ready to send"}</summary>${emBox(id,item,url)}</details>`}
 // Deal cards: the ready draft when there is one, otherwise the email itself with an empty reply box.
 // Without a draft the to-do may be more than an email (sign, invoice), so sending doesn't check it off.
 function emDeal(url,item){const id=thr(url),m=emMark(id);if(!id)return"";if(emReady(id))return emFold(url,item);const key="em-"+id;
  return `${m&&m.v==="r"?`<div class="muted" style="margin-top:8px;font-size:14px">Reply sent ${agoTxt(m.at)}.</div>`:""}<details class="reply" data-k="${key}" data-emopen="${id}"${OPEN[key]?" open":""}><summary>${ico("mail")}Read or reply</summary>${emBox(id,"",url)}</details>`}
 function vMailTop(){return MAILT?`<div class="muted" style="font-size:13.5px;margin-bottom:10px">I draft your replies. Edit one, then tap Send twice.</div>`
  :`<div class="card"><b>Send email from here</b><div class="muted" style="font-size:14.5px;margin:4px 0 10px">Connect once. Then read and answer brand emails without leaving Katie HQ.</div><button class="btn p" data-mconnect>Connect my email</button></div>`}
+function vQuiet(waiting){const on=new Set(waiting.map(t=>thr(t.link))),xs=quietList().filter(q=>!on.has(q.id));
+ return xs.length?fold("i-quiet","Time to follow up",xs.map(q=>{const d=dealsAll().find(x=>thr(x.link)===q.id);return `<div class="card"><b>${esc(d?d.brand:q.name)}</b><div class="muted" style="font-size:14px;margin-top:2px;overflow-wrap:anywhere">${esc(q.subject)}</div>${emFold("https://mail.google.com/mail/#all/thread-f:"+q.id,"")}</div>`}).join(""),xs.length,true):""}
 function vRecent(){if(!MAILT)return"";const L=RECENT;
  return `<details class="fold" id="recent"${L?" open":""}><summary>All my email</summary><div class="fb">${!L?`<div class="muted" style="padding:8px 4px">Opening your inbox…</div>`:L.error?`<div class="muted" style="padding:8px 4px">${esc(mailErr(L.error))}</div>`:L.items.length?L.items.map(m=>`<button class="mrow${m.unread?" un":""}" data-mopen="${esc(m.id)}"><b>${esc(m.from)}</b><small>${esc(m.subject||"(No subject)")} · ${agoTxt(m.at)}</small></button>`).join(""):`<div class="empty">Your inbox is empty.</div>`}</div></details>`}
 function mailSheet(id){const el=document.createElement("div");el.className="sheet";const url="https://mail.google.com/mail/#all/thread-f:"+id,m=((RECENT||{}).items||[]).find(x=>x.id===id)||{};
@@ -559,7 +645,7 @@ function connectSheet(){const el=document.createElement("div");el.className="she
  document.body.appendChild(el);const g=q=>el.querySelector(q);el.onclick=e=>{if(e.target===el||e.target.id==="mno")el.remove()};
  g("#mgo").onclick=async()=>{const pw=g("#mpw").value.replace(/\s+/g,"");if(!/^[a-z]{16}$/i.test(pw)){g("#mmsg").textContent="It should be 16 letters. Copy it again from Google.";return}
   g("#mgo").disabled=true;g("#mgo").textContent="Connecting…";const j=await mailAct("connect",{pw});
-  if(j.ok){MAILT=j.t;localStorage.setItem("kcc_mail",MAILT);el.remove();render();toast("Email connected.");return}
+  if(j.ok){MAILT=j.t;localStorage.setItem("kcc_mail",MAILT);el.remove();dropQuiet();render();toast("Email connected.");loadQuiet();return}
   g("#mgo").disabled=false;g("#mgo").textContent="Connect";g("#mmsg").textContent=j.error==="login"?"Google didn't accept that code. Make sure you signed in as thekatieyoung, then copy it again.":j.error==="offline"||j.error==="reach"||MAILERR[j.error]?mailErr(j.error):"That didn't work. Try again."}}
 async function emDone(id,item,last,msg){delete EDITS[id];saveEdits();delete THREADS[id];if(item&&!isDone(item))await put("done",{...doneMap(),[item]:iso()});await emSet(id,"r",last);
  const sh=document.querySelector(".sheet");if(sh)sh.remove();render();toast(msg)}
@@ -787,9 +873,9 @@ function settings(){const last=Object.values(UPD).sort().pop()||"";
  <div class="links"><button class="btn" id="refresh">Refresh now</button><button class="btn" id="lock">Lock this phone</button><button class="btn p" id="close">Close</button></div></div>`;
  document.body.appendChild(el);el.onclick=e=>{if(e.target===el||e.target.id==="close")el.remove()};
  const mOn=el.querySelector("#mailOn"),mOff=el.querySelector("#mailOff");if(mOn)mOn.onclick=()=>{el.remove();connectSheet()};
- if(mOff)mOff.onclick=async()=>{if(!armed(mOff,"Tap again to disconnect"))return;const j=await mailAct("disconnect",{});if(!j.ok&&j.error!=="connect"){toast(mailErr(j.error));return}MAILT="";localStorage.removeItem("kcc_mail");RECENT=null;el.remove();render();toast("Email disconnected.")};
+ if(mOff)mOff.onclick=async()=>{if(!armed(mOff,"Tap again to disconnect"))return;const j=await mailAct("disconnect",{});if(!j.ok&&j.error!=="connect"){toast(mailErr(j.error));return}MAILT="";localStorage.removeItem("kcc_mail");RECENT=null;dropQuiet();el.remove();render();toast("Email disconnected.")};
  el.querySelector("#refresh").onclick=async()=>{el.remove();if(await load())toast("Up to date.")};
- el.querySelector("#lock").onclick=()=>{localStorage.removeItem(LK);localStorage.removeItem(LD);PASS="";D=null;el.remove();renderGate("")}}
+ el.querySelector("#lock").onclick=()=>{localStorage.removeItem(LK);localStorage.removeItem(LD);dropQuiet();PASS="";D=null;el.remove();renderGate("")}}
 
 function goalsSheet(){const g=D.goals||{};const el=document.createElement("div");el.className="sheet";
  el.innerHTML=`<div class="pane"><h3>Your goals</h3>
@@ -911,6 +997,7 @@ function render(){if(!D)return;
  $("#syncBtn").onclick=async()=>{$("#syncBtn").textContent="Syncing…";LASTJ="";if(await load())toast(Object.keys(Q).length?"Still syncing.":"Up to date.");else refreshBand()};
  document.querySelectorAll("details[data-k]").forEach(d=>d.addEventListener("toggle",()=>{OPEN[d.dataset.k]=d.open;try{localStorage.setItem("kcc_open",JSON.stringify(OPEN))}catch(e){}}));
  document.querySelectorAll("[data-deal]").forEach(b=>b.onclick=()=>dealSheet(b.dataset.deal));
+ document.querySelectorAll("[data-inv]").forEach(b=>b.onclick=()=>invSheet(b.dataset.inv,b.dataset.tid||""));
  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>payNext(b.dataset.pay,+b.dataset.step));
  document.querySelectorAll("[data-tpay]").forEach(b=>b.onclick=async()=>{const id=b.dataset.tid;if(!isDone(id)){const m={...doneMap(),[id]:iso()};put("done",m)}await payNext(b.dataset.tpay,+b.dataset.step)});
  document.querySelectorAll("[data-qsrc]").forEach(b=>b.onclick=()=>{QS.src=b.dataset.qsrc;saveQS();render()});
@@ -966,12 +1053,13 @@ const IGMSG={connected:"Instagram connected. Your numbers are in.",setup:"Instag
 {const q=new URLSearchParams(location.search).get("ig");if(q){history.replaceState(null,"",location.pathname);setTimeout(()=>{if(q==="connected"){tab="grow";localStorage.setItem(LT,tab);load(true).then(()=>{if(D)render()})}toast(IGMSG[q]||"Instagram: "+q)},600)}}
 const PREVIEW=/[?&]preview\b/.test(location.search);
 {const w=+(new URLSearchParams(location.search).get("w")||0);if(!PREVIEW&&w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}}
-if(PREVIEW){const w=+(new URLSearchParams(location.search).get("w")||0);if(w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}
+if(PREVIEW){QUIET={at:0,items:[]};INV={};setTimeout(loadQuiet);const w=+(new URLSearchParams(location.search).get("w")||0);if(w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}
  PASS="";D=SAMPLE();MAILT=/[?&]mail0\b/.test(location.search)?"":"preview";EDITS={};
  {const old=D.today[3];old.link="https://mail.google.com/#all/thread-f:11111";D.inbox[0].link="https://mail.google.com/#all/thread-f:22222";D.emreplies={at:"2026-12-22T00:00:00Z",items:{11111:{last:"1",why:"Asks once for their real top number.",text:"Hi Maria,\n\nThanks for being upfront about it.\n\nWhat's the most your team could do as a flat fee for one Reel?\n\nBest,\nKatie"},22222:{last:"1",why:"Counters at $800 for both.",text:"Hi Hazel,\n\nFor two videos, my rate is $800 total.\n\nBest,\nKatie"}}};
   D.links=[{t:"Social Media folder",d:"Google Drive",u:"https://drive.google.com/"},{t:"Media kit",d:"Canva",u:"https://www.canva.com/"}];
   mailAct=async(route,b)=>route==="recent"?{ok:true,items:[{id:"33333",from:"Jasmine Wu",subject:"Collaboration opportunity: Grownsy x Katie Young",at:new Date(Date.now()-864e5).toISOString(),unread:true},{id:"22222",from:"Hazel S",subject:"TYMO AIRBEAM 2026 Paid collaboration",at:new Date(Date.now()-2*864e5).toISOString()}]}
    :route==="thread"?{ok:true,subject:"Sample",last:"1",to:["brand@example.com"],cc:[],replied:false,noreply:false,messages:[{me:false,name:"Brand",at:new Date(Date.now()-3*864e5).toISOString(),text:"Hi Katie,\n\nWe love your page!",files:[]},{me:true,name:"Katie",at:new Date(Date.now()-2*864e5).toISOString(),text:"Tell me more!",files:[]},{me:false,name:"Brand",at:new Date(Date.now()-864e5).toISOString(),text:"Our offer is $200 for two videos.",files:["brief.pdf"]}]}
+   :route==="quiet"?{ok:true,items:[{id:"44444",last:"1",at:new Date(Date.now()-17*864e5).toISOString(),name:"Pico",subject:"Paid Collaboration with Yunbaby",text:"Hi Pico,\n\nThanks for reaching out! I'd love to hear more. Looking forward to seeing the product catalog and hearing your ideas!\n\nBest,\nKatie"},{id:"55556",last:"1",at:new Date(Date.now()-18*864e5).toISOString(),name:"Madeline LeBlanc",subject:"Paid Partnership Opportunity x Katie Young",text:"Hi Madeline,\n\nPlease see my rates below: 1 Reel: $1800"},{id:"55557",last:"1",at:new Date(Date.now()-9*864e5).toISOString(),name:"Bryan",subject:"No thanks",text:"Hi Bryan, I am not currently accepting any new partnerships. Let me know!"}]}
    :route==="connect"?{ok:true,t:"preview"}:{ok:true}}
  window.put=put=async(p,d)=>{D[p]=d;render();return true};render();document.title="Katie HQ preview"}
 else if(PASS){if(D)render();load(true)}else renderGate("");
