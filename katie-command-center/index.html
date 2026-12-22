@@ -298,7 +298,10 @@ function saveMine(M){return put("deals_mine",M)}
 // ---------- Invoices: built on this phone in her own layout, then emailed in the deal's thread or saved ----------
 // Address, phone and bank lines stay on this phone only. They never go to the database.
 let INV={};try{INV=JSON.parse(localStorage.getItem("kcc_inv")||"{}")}catch(e){}
-const invBook=()=>({last:531,by:{},...(notes().inv||{})}); // #0531 was the last one she made by hand
+// Fills her details in from the last invoice she emailed, so she never types them. Only fills what's empty.
+async function invFill(){if(!MAILT||(INV.pay&&INV.addr&&INV.phone)||invFill.on)return null;invFill.on=true;const j=await mailAct("mydetails",{});invFill.on=false;const d=j.ok&&j.details;if(!d)return null;
+ INV={phone:INV.phone||d.phone||"",addr:INV.addr||d.addr||"",pay:INV.pay||d.pay||"",from:{no:d.no||"",at:d.at||""}};try{localStorage.setItem("kcc_inv",JSON.stringify(INV))}catch(e){}return INV}
+const invBook=()=>({by:{},...(notes().inv||{}),last:Math.max(531,(notes().inv||{}).last||0,+((INV.from||{}).no)||0)}); // #0531 was the last one she made by hand
 const invNo=key=>(invBook().by[key]||{}).no||String(invBook().last+1).padStart(4,"0");
 function invKeep(key,no){const n=notes(),b=invBook(),x=parseInt(no,10)||0;n.inv={last:Math.max(b.last,x<1e5?x:0),by:{...b.by,[key]:{no,at:iso()}}};return saveNotes(n)}
 const cash=x=>"$"+(+x||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -331,15 +334,18 @@ function invSheet(key,tid){const d=dealsAll().find(x=>x.key===key);if(!d)return;
  el.innerHTML=`<div class="pane"><div class="row"><h3>Invoice for ${esc(d.brand)}</h3><button class="btn" data-x>Close</button></div>
  ${f("vA","Amount ($)",d.amount||"",'inputmode="decimal"')}${f("vT","Bill to",billTo(d),'maxlength="80"')}${f("vW","What it's for",d.what||"",'maxlength="300"')}
  <details class="more"><summary>Number and due date</summary>${f("vN","Invoice number",invNo(key),'maxlength="20"')}${f("vD","Days they have to pay",d.payDays||"",'inputmode="numeric" placeholder="Leave blank if you don\'t know"')}</details>
- <details class="more" id="vMe"${INV.addr||INV.pay?"":" open"}><summary>My details</summary><div class="muted" style="font-size:14px">Fill in once. This stays on your phone.</div>
+ <details class="more" id="vMe"${INV.addr||INV.pay?"":" open"}><summary>My details</summary><div class="muted" id="vHow" style="font-size:14px"></div>
  ${f("vP","Phone",INV.phone||"",'type="tel" autocomplete="tel" maxlength="30"')}${f("vR","Mailing address",INV.addr||"",'autocomplete="street-address" maxlength="120"')}
  <label class="f" for="vB">How they pay you (bank lines, like on your last invoice)</label><textarea id="vB" maxlength="400" autocomplete="off" style="min-height:100px">${esc(INV.pay||"")}</textarea></details>
  ${mail?`<label class="f" for="vM">Email</label><textarea id="vM" maxlength="4000" style="min-height:190px;font-size:16px"></textarea><div class="to muted" id="vTo" style="font-size:13.5px;margin-top:6px">Finding the email…</div>`:""}
  <div class="links">${mail?`<button class="btn p" id="vSend" disabled>Send invoice</button>`:""}<button class="btn${mail?"":" p"}" id="vPdf">${up?"Save PDF to upload":"See or save PDF"}</button></div></div>`;
  document.body.appendChild(el);const g=q=>el.querySelector(q);el.onclick=e=>{if(e.target===el||e.target.closest("[data-x]"))el.remove()};
- const read=()=>{INV={phone:g("#vP").value.trim(),addr:g("#vR").value.trim(),pay:g("#vB").value.trim()};try{localStorage.setItem("kcc_inv",JSON.stringify(INV))}catch(e){}
+ const read=()=>{if(invFill.on){toast("Still getting your details. Try again in a second.");return null}INV={...INV,phone:g("#vP").value.trim(),addr:g("#vR").value.trim(),pay:g("#vB").value.trim()};try{localStorage.setItem("kcc_inv",JSON.stringify(INV))}catch(e){}
   const amount=+g("#vA").value.replace(/[$,\s]/g,""),no=g("#vN").value.replace(/[^\w-]/g,"");if(!(amount>0)){toast("Add the amount.");return null}if(!g("#vT").value.trim()){toast("Add who to bill.");return null}if(!no){toast("Add an invoice number.");return null}
   const days=parseInt(g("#vD").value,10)||0,now=new Date();return{no,amount,to:g("#vT").value.trim(),title:d.brand+" x TheKatieYoung",what:g("#vW").value.trim(),date:longD(now),due:days?longD(new Date(+now+days*864e5)):"",...INV}};
+ const how=()=>{const f=INV.from;g("#vHow").textContent=f?`From your last invoice${f.no?" (#"+f.no+")":""}. Check that it's all still right. It stays on your phone.`:INV.pay?"This stays on your phone.":"Fill in once. This stays on your phone."};how();
+ const need=!(INV.pay&&INV.addr&&INV.phone);if(need&&MAILT){g("#vHow").textContent="Getting these from your last invoice…";const no0=g("#vN").value;
+  invFill().then(r=>{how();if(!r)return;for(const [q,k] of [["#vP","phone"],["#vR","addr"],["#vB","pay"]])if(!g(q).value.trim())g(q).value=r[k];if(g("#vN").value===no0)g("#vN").value=invNo(key)})}
  const name=v=>`thekatieyoung-invoice-${v.no}.pdf`;
  g("#vPdf").onclick=async()=>{const v=read();if(!v)return;const s=invPdf(v),b=Uint8Array.from(s,c=>c.charCodeAt(0)),file=new File([b],name(v),{type:"application/pdf"});invKeep(key,v.no);
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==="AbortError")return}
@@ -1060,6 +1066,7 @@ if(PREVIEW){QUIET={at:0,items:[]};INV={};setTimeout(loadQuiet);const w=+(new URL
   mailAct=async(route,b)=>route==="recent"?{ok:true,items:[{id:"33333",from:"Jasmine Wu",subject:"Collaboration opportunity: Grownsy x Katie Young",at:new Date(Date.now()-864e5).toISOString(),unread:true},{id:"22222",from:"Hazel S",subject:"TYMO AIRBEAM 2026 Paid collaboration",at:new Date(Date.now()-2*864e5).toISOString()}]}
    :route==="thread"?{ok:true,subject:"Sample",last:"1",to:["brand@example.com"],cc:[],replied:false,noreply:false,messages:[{me:false,name:"Brand",at:new Date(Date.now()-3*864e5).toISOString(),text:"Hi Katie,\n\nWe love your page!",files:[]},{me:true,name:"Katie",at:new Date(Date.now()-2*864e5).toISOString(),text:"Tell me more!",files:[]},{me:false,name:"Brand",at:new Date(Date.now()-864e5).toISOString(),text:"Our offer is $200 for two videos.",files:["brief.pdf"]}]}
    :route==="quiet"?{ok:true,items:[{id:"44444",last:"1",at:new Date(Date.now()-17*864e5).toISOString(),name:"Pico",subject:"Paid Collaboration with Yunbaby",text:"Hi Pico,\n\nThanks for reaching out! I'd love to hear more. Looking forward to seeing the product catalog and hearing your ideas!\n\nBest,\nKatie"},{id:"55556",last:"1",at:new Date(Date.now()-18*864e5).toISOString(),name:"Madeline LeBlanc",subject:"Paid Partnership Opportunity x Katie Young",text:"Hi Madeline,\n\nPlease see my rates below: 1 Reel: $1800"},{id:"55557",last:"1",at:new Date(Date.now()-9*864e5).toISOString(),name:"Bryan",subject:"No thanks",text:"Hi Bryan, I am not currently accepting any new partnerships. Let me know!"}]}
+   :route==="mydetails"?{ok:true,details:{no:"0540",at:new Date().toISOString(),phone:"555-000-1111",addr:"1 Sample Rd., Austin, Texas 78700",pay:"Bank: Sample Bank\nAccount Name: Katie Young"}}
    :route==="connect"?{ok:true,t:"preview"}:{ok:true}}
  window.put=put=async(p,d)=>{D[p]=d;render();return true};render();document.title="Katie HQ preview"}
 else if(PASS){if(D)render();load(true)}else renderGate("");
