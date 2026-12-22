@@ -358,7 +358,7 @@ function invSheet(key,tid){const d=dealsAll().find(x=>x.key===key);if(!d)return;
  sd.onclick=async()=>{const v=read();if(!v)return;if(!mt.value.trim()){toast("Write a short note first.");return}
   if(!sd.dataset.armed){armed(sd,`Tap again to send ${cash(v.amount)}`);return}
   clearTimeout(sd._t);sd.disabled=true;sd.textContent="Sending…";const j=await mailAct("send",{id,text:mt.value.trim(),last:T.last,pdf:{name:name(v),data:btoa(invPdf(v))}});
-  if(j.ok){delete THREADS[id];delete EDITS[id];saveEdits();await invKeep(key,v.no);await emSet(id,"r",T.last);if(tid&&!isDone(tid))await put("done",{...doneMap(),[tid]:iso()});el.remove();
+  if(j.ok){delete THREADS[id];emClear(id);await invKeep(key,v.no);await emSet(id,"r",T.last);if(tid&&!isDone(tid))await put("done",{...doneMap(),[tid]:iso()});el.remove();
    const days=parseInt(g("#vD").value,10)||0,x={stage:"Invoiced",invoicedOn:iso(),next:"Wait for payment",amount:v.amount};if(days){x.expect=new Date(Date.now()+days*864e5).toISOString().slice(0,10);x.expectNote="estimate: "+days+" days after invoice"}await dealSet(key,x,"Invoice sent.");return}
   delete sd.dataset.armed;sd.style.background=sd.style.borderColor=sd.style.color="";sd.disabled=false;sd.textContent="Send invoice";
   if(j.error==="newer"||j.error==="replied"){const N=await getThread(id,true);if(!N.error){T=N;const last=N.messages[N.messages.length-1];g("#vTo").innerHTML=toHtml(N)+msgHtml(last)}toast("There's a newer email. Read it, then send.");return}
@@ -576,6 +576,14 @@ let MAILT="";try{MAILT=localStorage.getItem("kcc_mail")||""}catch(e){}
 let EDITS={};try{EDITS=JSON.parse(localStorage.getItem("kcc_emedit")||"{}")}catch(e){}
 const THREADS={};let RECENT=null;
 const saveEdits=()=>{try{localStorage.setItem("kcc_emedit",JSON.stringify(EDITS))}catch(e){}};
+// Yes or No: which of the two drafts she is looking at. The No draft keeps its own edits under id+":n".
+let PICK={};try{PICK=JSON.parse(localStorage.getItem("kcc_empick")||"{}")}catch(e){}
+const savePick=()=>{try{localStorage.setItem("kcc_empick",JSON.stringify(PICK))}catch(e){}};
+const emNo=id=>{const r=emR(id);return !r.q&&r.no&&r.no.text?r.no:null};
+const emSide=id=>emNo(id)&&PICK[id]==="n"?"n":"y";
+const emKey=id=>emSide(id)==="n"?id+":n":id;
+const emDraft=id=>{const r=emR(id);return emSide(id)==="n"?emNo(id):r};
+const emClear=id=>{delete EDITS[id];delete EDITS[id+":n"];delete PICK[id];saveEdits();savePick()};
 let mailAct=async(route,body)=>{try{const r=await fetch(MLFN+"/"+route,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:PASS,t:MAILT,...body})});const j=await r.json();
  if(j.error==="connect"&&route!=="connect"&&MAILT){MAILT="";localStorage.removeItem("kcc_mail")}return j}catch(e){return{ok:false,error:"offline"}}};
 const thr=u=>(/thread-f:(\d+)/.exec(u||"")||[])[1]||"";
@@ -616,14 +624,14 @@ const mailErr=e=>MAILERR[e]||"Gmail didn't take it. Try again.";
 const msgHtml=m=>`<div class="msg${m.me?" me":""}"><div class="row"><b>${m.me?"You":esc(m.name)}</b><span class="muted" style="font-size:13px">${agoTxt(m.at)}</span></div><div class="tx">${esc(m.text||"(No text in this email)")}</div>${(m.files||[]).length?`<div class="muted" style="font-size:13px;margin-top:6px">Attached: ${esc(m.files.join(", "))}</div>`:""}</div>`;
 function threadHtml(T){const ms=T.messages.slice().reverse();return msgHtml(ms[0])+(ms.length>1?`<details class="more"><summary>${ms.length-1} earlier</summary>${ms.slice(1).map(msgHtml).join("")}</details>`:"")}
 const toHtml=T=>`To ${esc(T.to.join(", "))}${T.cc.length?`, cc ${esc(T.cc.join(", "))}`:""}`;
-function emBox(id,item,url){const r=emReady(id)?emR(id):{},T=THREADS[id],txt=id in EDITS?EDITS[id]:r.text||"",u=safeUrl(url);if(r.q)item="";// a follow-up never checks off the to-do
- return `<div class="em" data-em="${id}" data-emitem="${esc(item||"")}" data-emurl="${esc(u)}">${r.q?`<div class="chkfirst">You wrote ${agoTxt(r.q.at)}. No answer since.</div>`:r.why?`<div class="chkfirst"><b>Check first:</b> ${esc(r.why)}</div>`:""}
+function emBox(id,item,url){const ok=emReady(id),r=ok?emR(id):{},no=ok&&emNo(id),k=no?emKey(id):id,d=no?emDraft(id):r,T=THREADS[id],txt=k in EDITS?EDITS[k]:d.text||"",u=safeUrl(url);if(r.q)item="";// a follow-up never checks off the to-do
+ return `<div class="em" data-em="${id}" data-emitem="${esc(item||"")}" data-emurl="${esc(u)}">${no?`<div class="chips seg yn" style="margin:10px 0 0">${[["y","Yes, move forward"],["n","No, decline"]].map(([v,l])=>`<button class="chip${emSide(id)===v?" on":""}" data-eyn="${v}">${l}</button>`).join("")}</div>`:""}${r.q?`<div class="chkfirst">You wrote ${agoTxt(r.q.at)}. No answer since.</div>`:d.why?`<div class="chkfirst"><b>${no?"This draft:":"Check first:"}</b> ${esc(d.why)}</div>`:""}
  <div class="thr">${T&&T.open?threadHtml(T):""}</div>
- <textarea data-etext="${id}" aria-label="Your reply" placeholder="Write your reply" maxlength="8000">${esc(txt)}</textarea><div class="to">${T?toHtml(T):""}</div>
+ <textarea data-etext="${k}" aria-label="Your reply" placeholder="Write your reply" maxlength="8000">${esc(txt)}</textarea><div class="to">${T?toHtml(T):""}</div>
  <div class="links">${MAILT?`<button class="btn p" data-esend>Send reply</button><button class="btn" data-eread>${T&&T.open?"Hide email":"Read email"}</button>`:`<button class="btn p" data-ecopy>Copy and open email</button>`}${emReady(id)?`<button class="btn" data-eskip>Skip</button>`:""}</div></div>`}
 function emFold(url,item){const id=thr(url),m=emMark(id);if(!id)return"";
  if(!emReady(id))return m&&m.v==="r"?`<div class="muted" style="margin-top:8px;font-size:14px">Reply sent ${agoTxt(m.at)}.</div>`:"";
- const key="em-"+id;return `<details class="reply" data-k="${key}"${OPEN[key]?" open":""}><summary>${ico("mail")}${emR(id).q?"Follow-up ready to send":"Reply ready to send"}</summary>${emBox(id,item,url)}</details>`}
+ const key="em-"+id;return `<details class="reply" data-k="${key}"${OPEN[key]?" open":""}><summary>${ico("mail")}${emR(id).q?"Follow-up ready to send":emNo(id)?"Yes or no reply ready":"Reply ready to send"}</summary>${emBox(id,item,url)}</details>`}
 // Deal cards: the ready draft when there is one, otherwise the email itself with an empty reply box.
 // Without a draft the to-do may be more than an email (sign, invoice), so sending doesn't check it off.
 function emDeal(url,item){const id=thr(url),m=emMark(id);if(!id)return"";if(emReady(id))return emFold(url,item);const key="em-"+id;
@@ -654,7 +662,7 @@ function connectSheet(){const el=document.createElement("div");el.className="she
   g("#mgo").disabled=true;g("#mgo").textContent="Connecting…";const j=await mailAct("connect",{pw});
   if(j.ok){MAILT=j.t;localStorage.setItem("kcc_mail",MAILT);el.remove();dropQuiet();render();toast("Email connected.");loadQuiet();return}
   g("#mgo").disabled=false;g("#mgo").textContent="Connect";g("#mmsg").textContent=j.error==="login"?"Google didn't accept that code. Make sure you signed in as thekatieyoung, then copy it again.":j.error==="offline"||j.error==="reach"||MAILERR[j.error]?mailErr(j.error):"That didn't work. Try again."}}
-async function emDone(id,item,last,msg){delete EDITS[id];saveEdits();delete THREADS[id];if(item&&!isDone(item))await put("done",{...doneMap(),[item]:iso()});await emSet(id,"r",last);
+async function emDone(id,item,last,msg){emClear(id);delete THREADS[id];if(item&&!isDone(item))await put("done",{...doneMap(),[item]:iso()});await emSet(id,"r",last);
  const sh=document.querySelector(".sheet");if(sh)sh.remove();render();toast(msg)}
 function bindMail(root){
  root.querySelectorAll("[data-etext]").forEach(t=>t.oninput=()=>{EDITS[t.dataset.etext]=t.value;saveEdits()});
@@ -665,7 +673,11 @@ function bindMail(root){
   const rd=q("[data-eread]");if(rd)rd.onclick=async()=>{const have=THREADS[id];if(have&&have.open){have.open=false;showT(have);return}rd.disabled=true;rd.textContent="Opening…";const T=await getThread(id,true);rd.disabled=false;
    if(T.error){rd.textContent="Read email";toast(mailErr(T.error));if(T.error==="connect")render();return}T.open=true;showT(T)};
   const dt=x.closest("[data-emopen]");if(dt&&rd)dt.addEventListener("toggle",()=>{if(dt.open&&!(THREADS[id]||{}).open)rd.click()});
-  const sk=q("[data-eskip]");if(sk)sk.onclick=async()=>{delete EDITS[id];saveEdits();await emSet(id,"s");const sh=x.closest(".sheet");if(sh)sh.remove();render()};
+  x.querySelectorAll("[data-eyn]").forEach(b=>b.onclick=()=>{if(emSide(id)===b.dataset.eyn)return;PICK[id]=b.dataset.eyn;savePick();
+   const d=emDraft(id),k=emKey(id),ta=q("[data-etext]"),cf=q(".chkfirst");ta.dataset.etext=k;ta.value=k in EDITS?EDITS[k]:d.text||"";
+   x.querySelectorAll("[data-eyn]").forEach(c=>c.classList.toggle("on",c===b));if(cf)cf.innerHTML=d.why?`<b>This draft:</b> ${esc(d.why)}`:"";
+   const sd=q("[data-esend]");if(sd&&sd.dataset.armed){clearTimeout(sd._t);delete sd.dataset.armed;sd.style.background=sd.style.borderColor=sd.style.color="";sd.textContent="Send reply"}});
+  const sk=q("[data-eskip]");if(sk)sk.onclick=async()=>{emClear(id);await emSet(id,"s");const sh=x.closest(".sheet");if(sh)sh.remove();render()};
   const cp=q("[data-ecopy]");if(cp)cp.onclick=async()=>{if(!txt()){toast("Write a reply first.");return}await copyOpen(txt(),x.dataset.emurl);toast("Copied. Paste it into your reply.")};
   const sd=q("[data-esend]");if(sd)sd.onclick=async()=>{if(!txt()){toast("Write a reply first.");return}
    if(!sd.dataset.armed){// First tap: get the newest email, show who it goes to, then ask for the second tap.
@@ -946,7 +958,7 @@ function conSheet(key){const d=dealsAll().find(x=>x.key===key);if(!d)return;cons
   const n=notes();n.con={...(n.con||{}),[key]:{at:iso(),n:r.bad}};n.agreed={...(n.agreed||{}),[key]:{pay:T.pay,videos:T.videos,use:T.use,excl:T.excl,days:T.days}};saveNotes(n);
   const a=q("#cA");if(a)a.onclick=async()=>{const m=`Hi ${base.who||"there"},\n\nThank you so much for sending over the contract! I read through it and had ${asks.length>1?"a few questions":"a quick question"} before I sign.\n\n${asks.map(x=>(asks.length>1?"- ":"")+x).join("\n")}\n\nLooking forward to hearing from you!\n\nBest,\nKatie`;
    if(!(id&&MAILT)){await copyOpen(m,"");toast("Copied. Paste it into your reply.");return}
-   if((EDITS[id]||"").trim()&&EDITS[id]!==m&&!armed(a,"Tap again to replace your draft"))return;EDITS[id]=m;saveEdits();el.remove();render();mailSheet(id,true)};
+   if((EDITS[id]||"").trim()&&EDITS[id]!==m&&!armed(a,"Tap again to replace your draft"))return;EDITS[id]=m;saveEdits();delete PICK[id];savePick();el.remove();render();mailSheet(id,true)};
   if(scroll)R.scrollIntoView({behavior:"smooth",block:"start"})};
  ["#cP","#cV","#cU","#cE","#cD"].forEach(i=>q(i).onchange=()=>show());
  const m=q("#cM");if(m)m.onclick=async()=>{m.disabled=true;wait("Looking in the email…");const j=await hqAct("contract",{id,t:MAILT});m.disabled=false;if(!j.ok){fail(j.error);return}text=j.text;name=j.name||"";show(true)};
@@ -1202,7 +1214,7 @@ const PREVIEW=/[?&]preview\b/.test(location.search);
 {const w=+(new URLSearchParams(location.search).get("w")||0);if(!PREVIEW&&w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}}
 if(PREVIEW){QUIET={at:0,items:[]};INV={};setTimeout(loadQuiet);const w=+(new URLSearchParams(location.search).get("w")||0);if(w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}
  PASS="";D=SAMPLE();MAILT=/[?&]mail0\b/.test(location.search)?"":"preview";EDITS={};
- {const old=D.today[3];old.link="https://mail.google.com/#all/thread-f:11111";D.inbox[0].link="https://mail.google.com/#all/thread-f:22222";D.emreplies={at:"2026-12-22T00:00:00Z",items:{11111:{last:"1",why:"Asks once for their real top number.",text:"Hi Maria,\n\nThanks for being upfront about it.\n\nWhat's the most your team could do as a flat fee for one Reel?\n\nBest,\nKatie"},22222:{last:"1",why:"Counters at $800 for both.",text:"Hi Hazel,\n\nFor two videos, my rate is $800 total.\n\nBest,\nKatie"}}};
+ {const old=D.today[3];old.link="https://mail.google.com/#all/thread-f:11111";D.inbox[0].link="https://mail.google.com/#all/thread-f:22222";D.emreplies={at:"2026-12-22T00:00:00Z",items:{11111:{last:"1",why:"Asks once for their real top number.",text:"Hi Maria,\n\nThanks for being upfront about it.\n\nWhat's the most your team could do as a flat fee for one Reel?\n\nBest,\nKatie"},22222:{last:"1",why:"Counters at $800 for both.",text:"Hi Hazel,\n\nFor two videos, my rate is $800 total.\n\nBest,\nKatie",no:{why:"Declines and leaves the door open.",text:"Hi Hazel,\n\nThank you so much for thinking of me! I'm going to pass on this one, but I'd love to work together in the future.\n\nBest,\nKatie"}}}};
   D.links=[{t:"Social Media folder",d:"Google Drive",u:"https://drive.google.com/"},{t:"Media kit",d:"Canva",u:"https://www.canva.com/"}];
   mailAct=async(route,b)=>route==="recent"?{ok:true,items:[{id:"33333",from:"Jasmine Wu",subject:"Collaboration opportunity: Grownsy x Katie Young",at:new Date(Date.now()-864e5).toISOString(),unread:true},{id:"22222",from:"Hazel S",subject:"TYMO AIRBEAM 2026 Paid collaboration",at:new Date(Date.now()-2*864e5).toISOString()}]}
    :route==="thread"?{ok:true,subject:"Sample",last:"1",to:["brand@example.com"],cc:[],replied:false,noreply:false,messages:[{me:false,name:"Brand",at:new Date(Date.now()-3*864e5).toISOString(),text:"Hi Katie,\n\nWe love your page!",files:[]},{me:true,name:"Katie",at:new Date(Date.now()-2*864e5).toISOString(),text:"Tell me more!",files:[]},{me:false,name:"Brand",at:new Date(Date.now()-864e5).toISOString(),text:"Our offer is $200 for two videos.",files:["brief.pdf"]}]}
