@@ -575,7 +575,7 @@ function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  <div class="links">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}${i.kind!=="skip"&&!emReady(thr(i.link))&&!pend.some(a=>a.kind==="draft")?`<button class="btn" data-ask="draft" data-item="${esc(i.id)}" data-title="${esc("Reply to "+i.brand)}">Draft my reply</button>`:""}
  ${i.kind!=="skip"?(saidBtns(i.link,i.id)||`<button class="btn" data-done="${esc(i.id)}">I replied</button>`):""}<button class="btn" data-ign="${esc(i.id)}">${i.kind==="skip"?"Ignore":"Not for me"}</button></div></details>`}).join(""),xs.length,o):""}).join("")||`<div class="empty"><span class="sc">No new offers</span></div>`}
 
- ${replied.length?fold("i-rep","Replied",replied.map(i=>{const rt=repTag(i.link);return `<div class="row${repCls(rt)}" style="padding:10px 8px;border-top:1px solid var(--line)"><b>${esc(i.brand)}</b><span style="display:flex;gap:6px;align-items:center">${repPill(rt)}${saidBtns(i.link,i.id)}</span></div>`}).join(""),replied.length,false):""}
+ ${replied.length?fold("i-rep","Replied",replied.map(i=>{const rt=repTag(i.link);return `<div class="row${repCls(rt)}" style="padding:10px 8px;border-top:1px solid var(--line);gap:8px;flex-wrap:wrap"><b style="flex:1 1 110px;min-width:0">${esc(i.brand)}</b><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${repPill(rt)}${saidBtns(i.link,i.id)}</span></div>`}).join(""),replied.length,false):""}
  ${handled.length?fold("i-done","Handled",`${handled.map(i=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(i.brand)}</b><div style="margin-top:4px">${statusPill(i.id)}</div></div><button class="btn" ${String(doneMap()[i.id]||"")[0]==="x"?"data-ign":"data-done"}="${esc(i.id)}">Undo</button></div>`).join("")}`,handled.length,false):""}
  ${vRecent()}
  ${typeof D.inboxNote==="string"?`<p class="muted">${esc(D.inboxNote)}</p>`:""}
@@ -627,7 +627,7 @@ const repPill=r=>r?`<span class="rtag ${r[0]}">${r[1]}</span>`:"";
 const repCls=r=>r?" rep-"+r[0]:"";
 // For replies sent outside the app: she marks which answer went out. Undo clears the mark (and the to-do tick it made).
 function saidBtns(link,item){const id=thr(link);if(!id)return"";const a=`data-sid="${esc(id)}" data-sitem="${esc(item||"")}"`;
- return repTag(link)?`<button class="btn" data-said="x" ${a}>Undo reply mark</button>`:`<button class="btn" data-said="y" ${a}>I said yes</button><button class="btn" data-said="n" ${a}>I said no</button>`}
+ return repTag(link)?`<button class="btn" data-said="x" ${a}>Undo</button>`:`<button class="btn" data-said="y" ${a}>I said yes</button><button class="btn" data-said="n" ${a}>I said no</button>`}
 const saidRow=(link,item)=>{const b=saidBtns(link,item);return b?`<div class="links">${b}</div>`:""};
 async function saidSet(id,v,it){if(v==="x"){await emSet(id,null);if(it&&isDone(it)){const m={...doneMap()};delete m[it];await put("done",m)}render();return}
  await emSet(id,"r","",v);if(it&&!isDone(it))await put("done",{...doneMap(),[it]:iso()});render();toast(v==="y"?"Marked Replied YES.":"Marked Replied NO.")}
