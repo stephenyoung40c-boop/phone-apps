@@ -130,6 +130,11 @@ html{overflow-x:hidden}
 .steps{display:flex;gap:4px;margin-top:10px}.steps span{flex:1;font-size:12px;font-weight:600;text-align:center;padding:5px 2px;border-radius:8px;background:var(--sand);color:var(--soft)}.steps span.d{background:rgba(26,127,69,.12);color:var(--sage)}.steps span.c{background:var(--navy);color:#fff}.pill.l{background:#fbe9e7;color:#b3261e}
 .calrow{display:flex;width:100%;align-items:center;gap:10px;padding:12px 4px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.fb>.calrow:first-child{border-top:0}.calrow>span:first-child{flex:1;min-width:0}.calrow small{display:block;color:var(--soft);font-size:13.5px;margin-top:2px}.calrow .amt{font-weight:800;color:var(--rust);font-size:17px}.calrow .ed{font-size:13px;font-weight:700;color:var(--navy);border:1px solid var(--line);border-radius:999px;padding:4px 12px}.bigbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;background:var(--navy);color:#fff!important;font-weight:700;text-decoration:none;margin:4px 0 6px}
 .hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.hub button{border:1px solid var(--line);background:var(--card);border-radius:16px;min-height:72px;padding:8px 4px;text-align:center;color:var(--soft);font-size:13px;font-weight:600;line-height:1.2}.hub b{display:block;font-size:22px;font-weight:800;color:var(--navy);line-height:1.15}.hub button.on{background:var(--tint);border-color:var(--navy)}
+details.cc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:30px}details.cc>summary::-webkit-details-marker{display:none}
+details.cc>summary::after{content:'+';font-size:22px;color:var(--soft);font-weight:400;flex:none}details.cc[open]>summary::after{content:'–'}details.cc[open]>summary{margin-bottom:6px}
+.ccs{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;margin-right:8px}.ccn{font-size:17px;font-weight:700;color:var(--navy);flex:1 1 130px;min-width:0;overflow-wrap:anywhere}
+.rtag{flex:none;font-weight:800;font-size:15px;padding:4px 11px;border-radius:999px;white-space:nowrap}.rtag.y{background:rgba(26,127,69,.14);color:var(--sage)}.rtag.n{background:rgba(179,38,30,.12);color:#b3261e}.rtag.u{background:var(--tint);color:var(--navy)}
+.rep-y{box-shadow:inset 6px 0 0 var(--sage)!important;padding-left:16px!important}.rep-n{box-shadow:inset 6px 0 0 #b3261e!important;padding-left:16px!important}.rep-u{box-shadow:inset 6px 0 0 var(--taupe)!important;padding-left:16px!important}
 .about{font-size:14px;line-height:1.4;color:var(--soft);margin-top:4px}
 .em textarea{min-height:190px;margin-top:8px;font-size:16px;line-height:1.45}.em .to{font-size:13.5px;color:var(--soft);margin-top:8px;overflow-wrap:anywhere}.em .chkfirst{font-size:14.5px;margin-top:8px}
 details.reply{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}details.reply>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;font-weight:700;color:var(--navy);background:var(--tint)}details.reply>summary::-webkit-details-marker{display:none}details.reply>.em{padding:4px 12px 12px}
@@ -279,14 +284,15 @@ function glanceRow(x,id,tabTo){return `<div class="glance"><div class="row"><b>$
 function dealFor(t){const ts=slug(t.deal||t.brand||"");if(!ts)return null;return dealsAll().find(d=>{if(t.deal)return d.key===t.deal;const f=d.key.split("-")[0];return ts.includes(f.length>=4?f:d.key)})||null}
 function todoPay(t){const d=dealFor(t);if(!d)return"";const k=payStep(d.stage);if(k!==2&&k!==3)return"";
  return `<div class="links" style="margin-top:10px">${k===2?`<button class="btn p" data-inv="${esc(d.key)}" data-tid="${esc(t.id)}">Make invoice</button>`:""}<button class="btn${k===2?"":" p"}" data-tpay="${esc(d.key)}" data-step="${k}" data-tid="${esc(t.id)}">${k===2?"Invoice sent":"Got paid"}</button></div>`}
-function vTodo(t,first){const on=isDone(t.id),sn=snoozedUntil(t.id);
- return `<div class="card item${on?" done":""}${first?" next":""}"><button class="chkwrap" data-done="${esc(t.id)}" aria-label="${on?"Mark not done":"Mark done"}"><span class="chk${on?" on":""}"></span></button><div class="it">
+function vTodo(t,first){const on=isDone(t.id),sn=snoozedUntil(t.id),rt=repTag(t.link),ck="c-t-"+t.id;
+ return `<div class="card item${on?" done":""}${first?" next":""}${repCls(rt)}"><button class="chkwrap" data-done="${esc(t.id)}" aria-label="${on?"Mark not done":"Mark done"}"><span class="chk${on?" on":""}"></span></button><div class="it">
  ${first?`<div class="sc" style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Do this next</div>`:""}
- <div class="row"><div class="t">${esc(t.title)}${NEW.has(t.id)&&!on?` <span class="pill n">New</span>`:""}</div>${t.value?`<span class="pill g">${money(t.value)}</span>`:""}</div>
+ <details class="cc" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(t.brand||t.title)}</b>${+t.value?`<span class="pill g">${money(t.value)}</span>`:t.offer?`<span class="pill t">${esc(t.offer)}</span>`:""}${rt?repPill(rt):NEW.has(t.id)&&!on?`<span class="pill n">New</span>`:""}</div></summary>
+ ${t.brand?`<div class="t" style="font-size:16px">${esc(t.title)}</div>`:""}
  ${on?`<div style="margin-top:6px">${statusPill(t.id)}</div>`:sn?`<div class="muted" style="margin-top:4px">Snoozed until ${fmtD(sn)} · <button class="lnk" data-unsnz="${esc(t.id)}">Bring back</button></div>`
  :`${askLine(t)}${statusPill(t.id)}${t.take?`<div class="take"><em>My take</em>${esc(t.take)}</div>`:""}${t.detail?`<details class="more"><summary>Details</summary><div class="d">${esc(t.detail)}</div></details>`:""}
  ${itemAsks(t.id).map(askView).join("")}${todoPay(t)}${todoCon(t)}${emFold(t.link,t.id)}${actRow(t.id,t.title,t.link,!/upload|invoice|sign/i.test(t.title)&&!emReady(thr(t.link)))}`}
- </div></div>`}
+ </details></div></div>`}
 
 const STAGES=["Offer","Negotiating","Contract unsigned","Agreed","Invoice due","Invoiced","Paid","Passed"];
 function mineDeals(){const m=D.deals_mine&&typeof D.deals_mine==="object"&&!Array.isArray(D.deals_mine)?D.deals_mine:{};return{edits:m.edits||{},added:Array.isArray(m.added)?m.added:[],hidden:m.hidden||{}}}
@@ -508,13 +514,13 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  <div class="tiles"><div class="tile"><b>${money(T.invoice)}</b><span>earned, invoice not sent</span></div><div class="tile"><b>${money(T.agreed)}</b><span>agreed, not made yet</span></div><div class="tile"><b>${money(T.invoiced)}</b><span>invoiced, not paid yet</span></div></div>
  <a class="bigbtn" href="https://docs.google.com/spreadsheets/d/14Ef01BM2_1HRvlY5Fml-lI7X7r3ftHnTPIPwQBljJss/edit" target="_blank" rel="noopener">Open business finances sheet</a>
  ${vCalendar(ds)}
-  ${(()=>{const card=d=>{const u=safeUrl(d.link);return `<div class="card"><div class="row"><h3>${esc(d.brand)}</h3>${isLate(d)?`<span class="pill l">Late</span>`:`<span class="pill ${tone(d.stage)}">${esc(d.stage)}</span>`}</div>
- <div class="muted" style="margin-top:4px">${esc(d.what||"")}${d.via?` · ${esc(d.via)}`:""}${d.paidOn?` · paid ${fmtD(d.paidOn)}`:""}</div>
- <div class="row" style="margin-top:10px"><div>${d.next?`<b>Next:</b> ${esc(d.next)}`:""}</div><div class="num" style="margin:0">${d.amount?money(d.amount):esc(d.offer||"")}</div></div>
+  ${(()=>{const card=d=>{const u=safeUrl(d.link),rt=repTag(d.link),ck="c-m-"+d.key;return `<details class="card cc${repCls(rt)}" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(d.brand)}</b>${d.amount?`<span class="pill g">${money(d.amount)}</span>`:d.offer?`<span class="pill t">${esc(d.offer)}</span>`:""}${rt?repPill(rt):isLate(d)?`<span class="pill l">Late</span>`:`<span class="pill ${tone(d.stage)}">${esc(d.stage)}</span>`}</div></summary>
+ <div class="muted">${esc(d.what||"")}${d.via?` · ${esc(d.via)}`:""}${d.paidOn?` · paid ${fmtD(d.paidOn)}`:""}</div>
+ ${d.next?`<div style="margin-top:10px"><b>Next:</b> ${esc(d.next)}</div>`:""}
  ${(()=>{const k=payStep(d.stage);if(k<1||k>3)return"";return `<div class="steps">${PSTEP.map((t,i)=>`<span class="${i<k?"d":i===k?"c":""}">${t}</span>`).join("")}</div>${d.howPaid?`<div class="muted" style="margin-top:6px;font-size:14px">${esc(d.howPaid)}</div>`:""}`})()}
  ${d.note?`<div class="muted" style="margin-top:6px">${esc(d.note)}</div>`:""}${d.edited?`<div class="muted" style="font-size:13px;margin-top:6px">You edited this ${fmtD(d.at)}.</div>`:""}${conNote(d)}${order(d.stage)<4?emDeal(d.link,((D.today||[]).find(t=>thr(d.link)&&thr(t.link)===thr(d.link))||{}).id):""}
- <div class="links">${(()=>{const k=payStep(d.stage);return k>=1&&k<=3?`${k===2?`<button class="btn p" data-inv="${esc(d.key)}">Make invoice</button>`:""}<button class="btn${k===2?"":" p"}" data-pay="${esc(d.key)}" data-step="${k}">${["","Content done","Invoice sent","Got paid"][k]}</button>${k===1&&+d.amount?`<button class="btn" data-inv="${esc(d.key)}">Make invoice</button>`:""}`:""})()}${conBtn(d)}<button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></div>`}; const G=[["m-now","Waiting on you",d=>order(d.stage)<=1,true],["m-inv","Invoiced, not paid",d=>order(d.stage)===2,true],["m-talk","In talks",d=>order(d.stage)===3,false],["m-past","Paid and past",d=>order(d.stage)>=4,false]];
- const srt=ds.slice().sort((a,b)=>order(a.stage)-order(b.stage));return G.map(([k,t,f,o])=>{const xs=srt.filter(f);return xs.length?fold(k,t,xs.map(card).join(""),xs.length,o):""}).join("")})()}
+ <div class="links">${(()=>{const k=payStep(d.stage);return k>=1&&k<=3?`${k===2?`<button class="btn p" data-inv="${esc(d.key)}">Make invoice</button>`:""}<button class="btn${k===2?"":" p"}" data-pay="${esc(d.key)}" data-step="${k}">${["","Content done","Invoice sent","Got paid"][k]}</button>${k===1&&+d.amount?`<button class="btn" data-inv="${esc(d.key)}">Make invoice</button>`:""}`:""})()}${conBtn(d)}<button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></details>`}; const G=[["m-now","Waiting on you",d=>order(d.stage)<=1,true],["m-inv","Invoiced, not paid",d=>order(d.stage)===2,true],["m-talk","In talks",d=>order(d.stage)===3&&!repTag(d.link),false],["m-rep","Replied",d=>order(d.stage)===3&&!!repTag(d.link),false],["m-past","Paid and past",d=>order(d.stage)>=4,false]];
+ const srt=ds.slice().sort((a,b)=>order(a.stage)-order(b.stage)||(repTag(a.link)?1:0)-(repTag(b.link)?1:0));return G.map(([k,t,f,o])=>{const xs=srt.filter(f);return xs.length?fold(k,t,xs.map(card).join(""),xs.length,o):""}).join("")})()}
  <button class="btn" id="addDeal" style="width:100%;margin:0 0 12px">Add a deal</button>
  ${vQuote()}${r.rows?fold("m-rates","Your rates",`<div class="take" style="margin:4px 0 10px"><em>Heads up</em>${esc(r.note)}</div>
  <table><tr><th>Content</th><th class="r">Media kit</th><th class="r">Sheet</th></tr>${r.rows.map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td><td class="r">${esc(x[2])}</td></tr>`).join("")}</table>
@@ -525,7 +531,7 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
 function weekDone(){const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10),m=doneMap(),v=vmap();const ids=new Set();
  for(const id in m)if(m[id]!=="reopen"&&m[id][0]!=="x"&&m[id]>=wk)ids.add(id);for(const id in v)if(v[id].state==="confirmed"&&String(v[id].at||"").slice(0,10)>=wk&&m[id]!=="reopen")ids.add(id);return ids.size}
 function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99));
- const open=all.filter(t=>!isDone(t.id)&&!snoozedUntil(t.id)),snz=all.filter(t=>!isDone(t.id)&&snoozedUntil(t.id)),dn=all.filter(t=>isDone(t.id));
+ const open=all.filter(t=>!isDone(t.id)&&!snoozedUntil(t.id)).sort((a,b)=>(repTag(a.link)?1:0)-(repTag(b.link)?1:0)),snz=all.filter(t=>!isDone(t.id)&&snoozedUntil(t.id)),dn=all.filter(t=>isDone(t.id)&&!repTag(t.link)),rp=all.filter(t=>isDone(t.id)&&repTag(t.link));
  const T=totals(),waiting=T.invoice+T.agreed,wd=weekDone();
  const dl=(D.deadlines||[]).map(x=>({...x,n:daysFrom(x.date)})).filter(x=>x.n===null||x.n>=0).sort((a,b)=>a.n-b.n);
  const mine=Array.isArray(D.mytasks)?D.mytasks:[];
@@ -542,6 +548,7 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  ${dl.length?fold("t-dl","Coming up",`${dl.map(x=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><div style="font-weight:600">${esc(x.what)}</div><div class="muted">${esc(x.note||"")}</div></div><div class="${x.n!==null&&x.n<=2?"soon":"muted"}" style="text-align:right;white-space:nowrap">${fmtD(x.date)}<br><span style="font-size:12px">${x.n===0?"today":x.n===1?"tomorrow":x.n+" days"}</span></div></div>`).join("")}`,dl.length,dl.some(x=>x.n!==null&&x.n<=7)):""}
  ${fold("t-need","Needs you",open.length?open.map((t,i)=>vTodo(t,i===0)).join(""):`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`,open.length,true)}
  ${snz.length?fold("t-snz","Snoozed",snz.map(t=>vTodo(t)).join(""),snz.length,false):""}
+ ${rp.length?fold("t-rep","Replied",rp.map(t=>vTodo(t)).join(""),rp.length,false):""}
  ${dn.length?fold("t-done","Done",dn.map(t=>vTodo(t)).join(""),dn.length,false):""}
  ${fold("t-ask","Ask Claude",`<div class="muted">Tell me what you did or need. I answer ${esc(checks())}.</div>
  <form class="add" id="askForm"><input type="text" id="askIn" placeholder="e.g. I uploaded the HealthyBaby invoice" maxlength="400"><button class="btn p" type="submit">Send</button></form>
@@ -554,20 +561,21 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
 
 
 function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99)).map(i=>({...i,id:"in-"+slug(i.brand)}));
- const live=all.filter(i=>!isDone(i.id)),n=x=>live.filter(i=>i.kind===x).length;const list=live.filter(i=>i.kind===inboxF),handled=all.filter(i=>isDone(i.id));
+ const live=all.filter(i=>!isDone(i.id)),n=x=>live.filter(i=>i.kind===x).length;const list=live.filter(i=>i.kind===inboxF),handled=all.filter(i=>isDone(i.id)&&!repTag(i.link)),replied=all.filter(i=>isDone(i.id)&&repTag(i.link));
  const waiting=(D.today||[]).filter(t=>t.brand&&!isDone(t.id)).sort((a,b)=>(a.rank||99)-(b.rank||99));
  const ig=!!(D.ig||{}).connected,nc=igCount(),nd=dmCount();if(!ig&&inboxV!=="mail")inboxV="mail";
  const seg=ig?`<div class="chips seg" style="margin:10px 0 14px">${[["mail","Emails",mailCount()],["comments","Comments",nc],["dms","DMs",nd]].map(([id,l,c])=>`<button class="chip${inboxV===id?" on":""}" data-iv="${id}">${l}${c?` · ${c}`:""}</button>`).join("")}</div>`:`<div style="height:12px"></div>`;
  if(inboxV==="comments")return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vIgComments()}`;
  if(inboxV==="dms")return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vDMs()}`;
- return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vMailTop()}${waiting.length?fold("i-wait2","Deals waiting on you",waiting.map(t=>`<div class="card">${glanceRow(t)}${emDeal(t.link,t.id)}</div>`).join(""),waiting.length,true):""}${vQuiet(waiting)}
- ${[["reply","Offers worth a reply",true],["gift","Gifted offers",false],["skip","Offers to skip",false]].map(([kd,l,o])=>{const xs=live.filter(i=>i.kind===kd);return xs.length?fold("i-"+kd,l,xs.map(i=>{const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);return `<details class="card offer"${pend.length?" open":""}><summary><div class="row"><h3>${esc(i.brand)}${NEW.has(i.id)?` <span class="pill n">New</span>`:""}</h3><span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span></div>${aboutLine(i)}
+ return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vMailTop()}${waiting.length?fold("i-wait2","Deals waiting on you",waiting.slice().sort((a,b)=>(repTag(a.link)?1:0)-(repTag(b.link)?1:0)).map(t=>{const rt=repTag(t.link),ck="c-w-"+t.id;return `<details class="card cc${repCls(rt)}" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(t.brand||t.title)}</b>${t.offer?`<span class="pill g">${esc(t.offer)}</span>`:+t.value?`<span class="pill g">${money(t.value)}</span>`:""}${repPill(rt)}</div></summary>${aboutLine(t)}<div class="gask">${esc(t.ask||t.title)}</div>${emDeal(t.link,t.id)}</details>`}).join(""),waiting.length,true):""}${vQuiet(waiting)}
+ ${[["reply","Offers worth a reply",true],["gift","Gifted offers",false],["skip","Offers to skip",false]].map(([kd,l,o])=>{const xs=live.filter(i=>i.kind===kd);return xs.length?fold("i-"+kd,l,xs.map(i=>{const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);const rt=repTag(i.link);return `<details class="card offer cc${repCls(rt)}"${pend.length?" open":""}><summary><div class="ccs"><b class="ccn">${esc(i.brand)}</b><span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span>${rt?repPill(rt):emReady(thr(i.link))?`<span class="pill n">Reply ready</span>`:NEW.has(i.id)?`<span class="pill n">New</span>`:""}</div></summary>${aboutLine(i)}
  <div class="gask" style="margin-top:6px">${esc(i.ask)}</div>
- <div class="muted" style="font-size:13.5px;margin-top:4px">${esc(i.from)} · ${ago===0?"today":ago===1?"1 day ago":ago+" days ago"}</div><div class="hint">${emReady(thr(i.link))?"Reply ready":"My take and actions"}</div></summary>
+ <div class="muted" style="font-size:13.5px;margin-top:4px">${esc(i.from)} · ${ago===0?"today":ago===1?"1 day ago":ago+" days ago"}</div>
  <div class="take"><em>My take</em>${esc(i.take)}</div>${statusPill(i.id)}${pend.map(askView).join("")}${emReady(thr(i.link))?emBox(thr(i.link),i.id,u):""}
  <div class="links">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}${i.kind!=="skip"&&!emReady(thr(i.link))&&!pend.some(a=>a.kind==="draft")?`<button class="btn" data-ask="draft" data-item="${esc(i.id)}" data-title="${esc("Reply to "+i.brand)}">Draft my reply</button>`:""}
  ${i.kind!=="skip"?`<button class="btn" data-done="${esc(i.id)}">I replied</button>`:""}<button class="btn" data-ign="${esc(i.id)}">${i.kind==="skip"?"Ignore":"Not for me"}</button></div></details>`}).join(""),xs.length,o):""}).join("")||`<div class="empty"><span class="sc">No new offers</span></div>`}
 
+ ${replied.length?fold("i-rep","Replied",replied.map(i=>{const rt=repTag(i.link);return `<div class="row${repCls(rt)}" style="padding:10px 8px;border-top:1px solid var(--line)"><b>${esc(i.brand)}</b>${repPill(rt)}</div>`}).join(""),replied.length,false):""}
  ${handled.length?fold("i-done","Handled",`${handled.map(i=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(i.brand)}</b><div style="margin-top:4px">${statusPill(i.id)}</div></div><button class="btn" ${String(doneMap()[i.id]||"")[0]==="x"?"data-ign":"data-done"}="${esc(i.id)}">Undo</button></div>`).join("")}`,handled.length,false):""}
  ${vRecent()}
  ${typeof D.inboxNote==="string"?`<p class="muted">${esc(D.inboxNote)}</p>`:""}
@@ -613,9 +621,13 @@ const dropQuiet=()=>{QUIET={at:0,items:[]};loadQuiet.try=0;localStorage.removeIt
 // The newest one wins: my reply draft, or the follow-up when her own email is the latest in the thread.
 function emR(id){const r=(((D.emreplies||{}).items)||{})[id]||{},q=quietR(id);return q&&(!r.text||newer(q.last,r.last))?q:r}
 const emMark=id=>(notes().em||{})[id]||null;
+// Replied tag: she sent a reply from the app and no newer draft waits. side y/n comes from the draft she picked; older sends have none.
+function repTag(link){const id=thr(link),m=id&&emMark(id);if(!m||m.v!=="r"||emReady(id))return null;return m.side==="y"?["y","Replied YES"]:m.side==="n"?["n","Replied NO"]:["u","Replied"]}
+const repPill=r=>r?`<span class="rtag ${r[0]}">${r[1]}</span>`:"";
+const repCls=r=>r?" rep-"+r[0]:"";
 // Ready = there is a draft for the newest message and she hasn't sent or skipped it.
 function emReady(id){const r=emR(id),m=emMark(id);return !!(id&&r.text&&!(m&&(!r.last||m.last===r.last||m.at>=(r.at||(D.emreplies||{}).at||""))))}
-function emSet(id,v,last){const n=notes(),m={...(n.em||{})};if(v)m[id]={v,at:new Date().toISOString(),last:last||emR(id).last||""};else delete m[id];
+function emSet(id,v,last,side){const n=notes(),m={...(n.em||{})};if(v){m[id]={v,at:new Date().toISOString(),last:last||emR(id).last||""};if(side)m[id].side=side}else delete m[id];
  n.em=Object.fromEntries(Object.entries(m).sort((a,b)=>b[1].at.localeCompare(a[1].at)).slice(0,150));return saveNotes(n)}
 function mailCount(){const ids=new Set();(D.today||[]).forEach(t=>{const i=thr(t.link);if(!isDone(t.id)&&!snoozedUntil(t.id)&&emReady(i))ids.add(i)});
  (D.inbox||[]).forEach(i=>{if(i.kind==="reply"&&!isDone("in-"+slug(i.brand)))ids.add(thr(i.link)||i.brand)});quietList().forEach(q=>ids.add(q.id));return ids.size}
@@ -664,7 +676,7 @@ function connectSheet(){const el=document.createElement("div");el.className="she
   g("#mgo").disabled=true;g("#mgo").textContent="Connecting…";const j=await mailAct("connect",{pw});
   if(j.ok){MAILT=j.t;localStorage.setItem("kcc_mail",MAILT);el.remove();dropQuiet();render();toast("Email connected.");loadQuiet();return}
   g("#mgo").disabled=false;g("#mgo").textContent="Connect";g("#mmsg").textContent=j.error==="login"?"Google didn't accept that code. Make sure you signed in as thekatieyoung, then copy it again.":j.error==="offline"||j.error==="reach"||MAILERR[j.error]?mailErr(j.error):"That didn't work. Try again."}}
-async function emDone(id,item,last,msg){emClear(id);delete THREADS[id];if(item&&!isDone(item))await put("done",{...doneMap(),[item]:iso()});await emSet(id,"r",last);
+async function emDone(id,item,last,msg,side){emClear(id);delete THREADS[id];if(item&&!isDone(item))await put("done",{...doneMap(),[item]:iso()});await emSet(id,"r",last,side);
  const sh=document.querySelector(".sheet");if(sh)sh.remove();render();toast(msg)}
 function bindMail(root){
  root.querySelectorAll("[data-etext]").forEach(t=>t.oninput=()=>{EDITS[t.dataset.etext]=t.value;saveEdits()});
@@ -688,8 +700,8 @@ function bindMail(root){
     if(T.noreply||!T.to.length){toast(mailErr("noreply"));return}
     if(seen&&seen!==T.last){T.open=true;showT(T);toast(T.replied?"You already answered this one. Read it before you send.":"They wrote again. Read the new email first.");return}
     showT(T);armed(sd,"Tap again to send");return}
-   const T=THREADS[id];if(!T)return;clearTimeout(sd._t);sd.disabled=true;sd.textContent="Sending…";const j=await mailAct("send",{id,text:txt(),last:T.last});
-   if(j.ok){await emDone(id,item,T.last,"Email sent.");return}
+   const T=THREADS[id];if(!T)return;clearTimeout(sd._t);sd.disabled=true;sd.textContent="Sending…";const side=emNo(id)?emSide(id):"";const j=await mailAct("send",{id,text:txt(),last:T.last});
+   if(j.ok){await emDone(id,item,T.last,"Email sent.",side);return}
    delete sd.dataset.armed;sd.style.background=sd.style.borderColor=sd.style.color="";sd.disabled=false;sd.textContent="Send reply";
    if(j.error==="replied"||j.error==="newer"){const N=await getThread(id,true);if(!N.error){N.open=true;showT(N)}toast(j.error==="replied"?"This one already has your reply.":"They wrote again. Read the new email first.");return}
    toast(mailErr(j.error));if(j.error==="connect")render()}})}
@@ -1216,7 +1228,7 @@ const PREVIEW=/[?&]preview\b/.test(location.search);
 {const w=+(new URLSearchParams(location.search).get("w")||0);if(!PREVIEW&&w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}}
 if(PREVIEW){QUIET={at:0,items:[]};INV={};setTimeout(loadQuiet);const w=+(new URLSearchParams(location.search).get("w")||0);if(w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}
  PASS="";D=SAMPLE();MAILT=/[?&]mail0\b/.test(location.search)?"":"preview";EDITS={};
- {const old=D.today[3];old.link="https://mail.google.com/#all/thread-f:11111";old.about="A calorie and food tracking app. They're offering $60 per Reel.";D.inbox[0].about="Makes the AirBeam hair tool. They're offering a paid collab, amount not stated.";D.inbox[0].link="https://mail.google.com/#all/thread-f:22222";D.emreplies={at:"2026-12-22T00:00:00Z",items:{11111:{last:"1",why:"Asks once for their real top number.",text:"Hi Maria,\n\nThanks for being upfront about it.\n\nWhat's the most your team could do as a flat fee for one Reel?\n\nBest,\nKatie"},22222:{last:"1",why:"Counters at $800 for both.",text:"Hi Hazel,\n\nFor two videos, my rate is $800 total.\n\nBest,\nKatie",no:{why:"Declines and leaves the door open.",text:"Hi Hazel,\n\nThank you so much for thinking of me! I'm going to pass on this one, but I'd love to work together in the future.\n\nBest,\nKatie"}}}};
+ {const old=D.today[3];old.link="https://mail.google.com/#all/thread-f:11111";D.notes={...(D.notes||{}),em:{11111:{v:"r",at:"2026-12-22T01:00:00Z",last:"1",side:"n"}}};old.about="A calorie and food tracking app. They're offering $60 per Reel.";D.inbox[0].about="Makes the AirBeam hair tool. They're offering a paid collab, amount not stated.";D.inbox[0].link="https://mail.google.com/#all/thread-f:22222";D.emreplies={at:"2026-12-22T00:00:00Z",items:{11111:{last:"1",why:"Asks once for their real top number.",text:"Hi Maria,\n\nThanks for being upfront about it.\n\nWhat's the most your team could do as a flat fee for one Reel?\n\nBest,\nKatie"},22222:{last:"1",why:"Counters at $800 for both.",text:"Hi Hazel,\n\nFor two videos, my rate is $800 total.\n\nBest,\nKatie",no:{why:"Declines and leaves the door open.",text:"Hi Hazel,\n\nThank you so much for thinking of me! I'm going to pass on this one, but I'd love to work together in the future.\n\nBest,\nKatie"}}}};
   D.links=[{t:"Social Media folder",d:"Google Drive",u:"https://drive.google.com/"},{t:"Media kit",d:"Canva",u:"https://www.canva.com/"}];
   mailAct=async(route,b)=>route==="recent"?{ok:true,items:[{id:"33333",from:"Jasmine Wu",subject:"Collaboration opportunity: Grownsy x Katie Young",at:new Date(Date.now()-864e5).toISOString(),unread:true},{id:"22222",from:"Hazel S",subject:"TYMO AIRBEAM 2026 Paid collaboration",at:new Date(Date.now()-2*864e5).toISOString()}]}
    :route==="thread"?{ok:true,subject:"Sample",last:"1",to:["brand@example.com"],cc:[],replied:false,noreply:false,messages:[{me:false,name:"Brand",at:new Date(Date.now()-3*864e5).toISOString(),text:"Hi Katie,\n\nWe love your page!",files:[]},{me:true,name:"Katie",at:new Date(Date.now()-2*864e5).toISOString(),text:"Tell me more!",files:[]},{me:false,name:"Brand",at:new Date(Date.now()-864e5).toISOString(),text:"Our offer is $200 for two videos.",files:["brief.pdf"]}]}
