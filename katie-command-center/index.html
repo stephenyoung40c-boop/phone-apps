@@ -139,6 +139,7 @@ details.cc>summary::after{content:'+';font-size:22px;color:var(--soft);font-weig
 .tl-d small{display:block;font-weight:500;color:var(--soft);text-transform:none;letter-spacing:0}
 .tl-row.late .tl-d{color:#b3261e}.tl-row.today .tl-d{color:var(--rust)}
 .tl-b{flex:1;min-width:0}.tl-w{font-weight:600;line-height:1.3}.tl-n{font-size:14px;margin-top:2px}.tl-row.done .tl-w{text-decoration:line-through;color:var(--soft)}
+.card.tlc{padding:12px 14px}.card.tlc .tl-row{border-top:0;padding:0}
 .tl-h{font-size:12px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 0}.tl-h:first-child{margin-top:0}.rtag.u{background:var(--tint);color:var(--navy)}
 .rep-y{box-shadow:inset 6px 0 0 var(--sage)!important;padding-left:16px!important}.rep-n{box-shadow:inset 6px 0 0 #b3261e!important;padding-left:16px!important}.rep-u{box-shadow:inset 6px 0 0 var(--taupe)!important;padding-left:16px!important}
 .about{font-size:14px;line-height:1.4;color:var(--soft);margin-top:4px}
@@ -293,10 +294,11 @@ function glanceRow(x,id,tabTo){return `<div class="glance"><div class="row"><b>$
 function dealFor(t){const ts=slug(t.deal||t.brand||"");if(!ts)return null;return dealsAll().find(d=>{if(t.deal)return d.key===t.deal;const f=d.key.split("-")[0];return ts.includes(f.length>=4?f:d.key)})||null}
 function todoPay(t){const d=dealFor(t);if(!d)return"";const k=payStep(d.stage);if(k!==2&&k!==3)return"";
  return `<div class="links" style="margin-top:10px">${k===2?`<button class="btn p" data-inv="${esc(d.key)}" data-tid="${esc(t.id)}">Make invoice</button>`:""}<button class="btn${k===2?"":" p"}" data-tpay="${esc(d.key)}" data-step="${k}" data-tid="${esc(t.id)}">${k===2?"Invoice sent":"Got paid"}</button></div>`}
-function vTodo(t,first){const on=isDone(t.id),sn=snoozedUntil(t.id),rt=repTag(t.link),ck="c-t-"+t.id;
+function vTodo(t,first,due){const on=isDone(t.id),sn=snoozedUntil(t.id),rt=repTag(t.link),ck="c-t-"+t.id;
  return `<div class="card item${on?" done":""}${first?" next":""}${repCls(rt)}"><button class="chkwrap" data-done="${esc(t.id)}" aria-label="${on?"Mark not done":"Mark done"}"><span class="chk${on?" on":""}"></span></button><div class="it">
  ${first?`<div class="sc" style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Do this next</div>`:""}
- <details class="cc" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(t.brand||t.title)}</b>${+t.value?`<span class="pill g">${money(t.value)}</span>`:t.offer?`<span class="pill t">${esc(t.offer)}</span>`:""}${rt?repPill(rt):NEW.has(t.id)&&!on?`<span class="pill n">New</span>`:""}</div></summary>
+ <details class="cc" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(t.brand||t.title)}</b>${+t.value?`<span class="pill g">${money(t.value)}</span>`:t.offer?`<span class="pill t">${esc(t.offer)}</span>`:""}${due&&!on?`<span class="pill ${due.n<0?"l":"n"}">${due.n<0?"Overdue":due.n===0?"Due today":"Due "+fmtD(due.date)}</span>`:""}${rt?repPill(rt):NEW.has(t.id)&&!on?`<span class="pill n">New</span>`:""}</div></summary>
+ ${due&&!on?`<div class="vnote" style="margin-top:0;margin-bottom:6px"><b>${esc(due.what)}</b> · ${fmtD(due.date)}${due.note?" · "+esc(due.note):""}</div>`:""}
  ${t.brand?`<div class="t" style="font-size:16px">${esc(t.title)}</div>`:""}
  ${on?`<div style="margin-top:6px">${statusPill(t.id)}</div>${saidRow(t.link,t.id)}`:sn?`<div class="muted" style="margin-top:4px">Snoozed until ${fmtD(sn)} · <button class="lnk" data-unsnz="${esc(t.id)}">Bring back</button></div>`
  :`${askLine(t)}${statusPill(t.id)}${t.take?`<div class="take"><em>My take</em>${esc(t.take)}</div>`:""}${t.detail?`<details class="more"><summary>Details</summary><div class="d">${esc(t.detail)}</div></details>`:""}
@@ -529,7 +531,8 @@ function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  ${d.next?`<div style="margin-top:10px"><b>Next:</b> ${esc(d.next)}</div>`:""}
  ${(()=>{const k=payStep(d.stage);if(k<1||k>3)return"";return `<div class="steps">${PSTEP.map((t,i)=>`<span class="${i<k?"d":i===k?"c":""}">${t}</span>`).join("")}</div>${d.howPaid?`<div class="muted" style="margin-top:6px;font-size:14px">${esc(d.howPaid)}</div>`:""}`})()}
  ${d.note?`<div class="muted" style="margin-top:6px">${esc(d.note)}</div>`:""}${d.edited?`<div class="muted" style="font-size:13px;margin-top:6px">You edited this ${fmtD(d.at)}.</div>`:""}${conNote(d)}${order(d.stage)<4?emDeal(d.link,((D.today||[]).find(t=>thr(d.link)&&thr(t.link)===thr(d.link))||{}).id):""}
- <div class="links">${(()=>{const k=payStep(d.stage);return k>=1&&k<=3?`${k===2?`<button class="btn p" data-inv="${esc(d.key)}">Make invoice</button>`:""}<button class="btn${k===2?"":" p"}" data-pay="${esc(d.key)}" data-step="${k}">${["","Content done","Invoice sent","Got paid"][k]}</button>${k===1&&+d.amount?`<button class="btn" data-inv="${esc(d.key)}">Make invoice</button>`:""}`:""})()}${conBtn(d)}${order(d.stage)<4?saidBtns(d.link,""):""}<button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></details>`}; const G=[["m-now","Waiting on you",d=>order(d.stage)<=1,true],["m-inv","Invoiced, not paid",d=>order(d.stage)===2,true],["m-talk","In talks",d=>order(d.stage)===3&&!repTag(d.link),false],["m-rep","Replied",d=>order(d.stage)===3&&!!repTag(d.link),false],["m-past","Paid and past",d=>order(d.stage)>=4,false]];
+ <div class="links">${(()=>{const k=payStep(d.stage);return k>=1&&k<=3?`${k===2?`<button class="btn p" data-inv="${esc(d.key)}">Make invoice</button>`:""}<button class="btn${k===2?"":" p"}" data-pay="${esc(d.key)}" data-step="${k}">${["","Content done","Invoice sent","Got paid"][k]}</button>${k===1&&+d.amount?`<button class="btn" data-inv="${esc(d.key)}">Make invoice</button>`:""}`:""})()}${conBtn(d)}${order(d.stage)<4?saidBtns(d.link,""):""}<button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></details>`}; const lane=d=>{const o=order(d.stage),sd=repSide(d.link),w=/^wait/i.test(String(d.next||"").trim());if(o>=4||sd==="n")return"done";if(o===2||sd==="y"||sd==="u"||w)return"wait";return"turn"};
+ const G=[["m-now","Your turn",d=>lane(d)==="turn",true],["m-wait","Waiting on them",d=>lane(d)==="wait",true],["m-past","Done",d=>lane(d)==="done",false]];
  const srt=ds.slice().sort((a,b)=>order(a.stage)-order(b.stage)||(repTag(a.link)?1:0)-(repTag(b.link)?1:0));return G.map(([k,t,f,o])=>{const xs=srt.filter(f);return xs.length?fold(k,t,xs.map(card).join(""),xs.length,o):""}).join("")})()}
  <button class="btn" id="addDeal" style="width:100%;margin:0 0 12px">Add a deal</button>
  ${vQuote()}${r.rows?fold("m-rates","Your rates",`<div class="take" style="margin:4px 0 10px"><em>Heads up</em>${esc(r.note)}</div>
@@ -544,20 +547,42 @@ function weekDone(){const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,
 // Overdue and today first. A deadline she ticks leaves the list after today; ticked today it stays crossed out so she can undo it.
 function nextItems(){const L=[],t0=iso(),dm=doneMap();
  (D.deadlines||[]).forEach(x=>{if(!x.date)return;const id=x.id||"dl-"+slug(x.what)+"-"+x.date,dn=isDone(id);
-  if(dn&&String(dm[id]||"").slice(0,10)!==t0)return;L.push({id,date:x.date,what:x.what,note:x.note||"",link:x.link||"",tick:true,dn})});
+  if(dn&&String(dm[id]||"").slice(0,10)!==t0)return;L.push({id,date:x.date,what:x.what,note:x.note||"",link:x.link||"",item:x.item||"",brand:x.brand||"",tick:true,dn})});
  dealsAll().forEach(d=>{if(/^invoiced/i.test(d.stage||"")&&d.expect)L.push({date:d.expect,what:"Payment from "+d.brand,note:money(d.amount)+(d.expectNote&&!/^you set/i.test(d.expectNote)?" · estimate":""),deal:d.key,pay:true})});
  plan().forEach(p=>{if(p.status==="posted")return;
   if(p.sched&&p.sched.at){L.push({date:isoD(new Date(p.sched.at)),what:"Posts to Instagram: "+p.title,note:"Scheduled for "+whenTxt(p.sched.at)});return}
   const n=daysFrom(p.date);if(n!==null&&n>=0&&n<=7)L.push({date:p.date,what:"Post: "+p.title,note:p.status==="filmed"?"Filmed and ready":"Planned Reel"})});
  return L.map(x=>({...x,n:daysFrom(x.date)})).filter(x=>x.n!==null).sort((a,b)=>a.n-b.n||(a.tick?0:1)-(b.tick?0:1))}
-function vNext(){const L=nextItems(),late=L.filter(x=>x.n<0&&!x.dn),now=L.filter(x=>x.n===0||(x.n<0&&x.dn)),wk=L.filter(x=>x.n>0&&x.n<=7),later=L.filter(x=>x.n>7);
- const wd=x=>new Date(pd(x.date)).toLocaleDateString("en-US",{weekday:"short"});
- const lab=x=>x.n<0?`${x.pay?"Late":"Overdue"}<small>${fmtD(x.date)}</small>`:x.n===0?`Today<small>${fmtD(x.date)}</small>`:x.n===1?`Tomorrow<small>${fmtD(x.date)}</small>`:`${wd(x)}<small>${fmtD(x.date)}</small>`;
- const row=(x,i)=>`<div class="tl-row${i===0?" first":""}${x.n<0&&!x.dn?" late":x.n===0?" today":""}${x.dn?" done":""}"><div class="tl-d">${lab(x)}</div><div class="tl-b"><div class="tl-w">${esc(x.what)}</div>${x.note?`<div class="muted tl-n">${esc(x.note)}</div>`:""}${x.link&&/^https:\/\/mail\.google\.com\//.test(x.link)?`<a class="lnk" href="${esc(x.link)}" target="_blank" rel="noopener">Open email</a>`:""}${x.deal?`<button class="lnk" data-deal="${esc(x.deal)}">Details</button>`:""}</div>${x.tick?`<button class="chkwrap" data-done="${esc(x.id)}" aria-label="${x.dn?"Mark not done":"Mark done"}"><span class="chk${x.dn?" on":""}"></span></button>`:""}</div>`;
- const inner=L.length?[...late,...now,...wk].map(row).join("")+(later.length?fold("t-next-later","Later",later.map(row).join(""),later.length,false):""):`<div class="muted">Nothing with a date yet. Brand due dates show up here as I find them in your email.</div>`;
- return fold("t-next","What's next",inner,late.length+now.filter(x=>!x.dn).length||null,true)}
+// Today is one list in three parts: Your turn, Waiting on them, Done. A brand due date that belongs to a Today card shows on that card instead of on its own line.
+const waitAsk=t=>/^(nothing to do|wait)/i.test(String(t.ask||"").trim());
+const repSide=link=>{const r=repTag(link);return r?r[0]:""};
+function dueCard(x){const wd=new Date(pd(x.date)).toLocaleDateString("en-US",{weekday:"short"});
+ const lab=x.n<0?`${x.pay?"Late":"Overdue"}<small>${fmtD(x.date)}</small>`:x.n===0?`Today<small>${fmtD(x.date)}</small>`:x.n===1?`Tomorrow<small>${fmtD(x.date)}</small>`:`${wd}<small>${fmtD(x.date)}</small>`;
+ return `<div class="card tlc"><div class="tl-row${x.n<0&&!x.dn?" late":x.n===0?" today":""}${x.dn?" done":""}"><div class="tl-d">${lab}</div><div class="tl-b"><div class="tl-w">${esc(x.what)}</div>${x.note?`<div class="muted tl-n">${esc(x.note)}</div>`:""}${x.link&&/^https:\/\/mail\.google\.com\//.test(x.link)?`<a class="lnk" href="${esc(x.link)}" target="_blank" rel="noopener">Open email</a>`:""}${x.deal?`<button class="lnk" data-deal="${esc(x.deal)}">Details</button>`:""}</div>${x.tick?`<button class="chkwrap" data-done="${esc(x.id)}" aria-label="${x.dn?"Mark not done":"Mark done"}"><span class="chk${x.dn?" on":""}"></span></button>`:""}</div></div>`}
+let TOOL="";
+function vTools(mine,general){const L=(Array.isArray(D.links)?D.links:[]).filter(x=>safeUrl(x.u)),left=mine.filter(m=>!m.done).length;
+ const b=(k,l)=>`<button class="chip${TOOL===k?" on":""}" data-tool="${k}">${l}</button>`;
+ const panel=TOOL==="ask"?`<h3 style="margin-bottom:6px">Ask Claude</h3><div class="muted">Tell me what you did or need. I answer ${esc(checks())}.</div>
+ <form class="add" id="askForm"><input type="text" id="askIn" placeholder="e.g. I uploaded the HealthyBaby invoice" maxlength="400"><button class="btn p" type="submit">Send</button></form>
+ ${general.slice(0,2).map(askView).join("")}${general.length>2?fold("t-asks","Earlier answers",general.slice(2).map(askView).join(""),general.length-2,false):""}`
+ :TOOL==="mine"?`<h3 style="margin-bottom:6px">My list</h3>${mine.length?mine.map((m,i)=>`<div class="item${m.done?" done":""}" style="padding:4px 0"><button class="chkwrap" data-mine="${i}" aria-label="Mark done"><span class="chk${m.done?" on":""}"></span></button><div class="it" style="padding-top:8px"><div class="t" style="font-weight:500">${esc(m.t)}</div></div></div>`).join(""):`<div class="muted">Anything else on your mind goes here.</div>`}
+ <form class="add" id="addMine"><input type="text" id="mineIn" placeholder="Add a to-do" maxlength="140"><button class="btn p" type="submit">Add</button></form>
+ ${mine.some(m=>m.done)?`<button class="btn" id="clearMine" style="margin-top:10px">Clear finished</button>`:""}`
+ :TOOL==="files"&&L.length?`<h3 style="margin-bottom:6px">My files</h3>${L.map(x=>`<a class="flink" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}<span>${esc(x.d||"")}</span></a>`).join("")}`:"";
+ return `<div class="chips">${b("ask","Ask Claude"+(general.length?" · "+general.length:""))}${b("mine","My list"+(left?" · "+left:""))}${L.length?b("files","My files"):""}</div>${panel?`<div class="card" style="margin-bottom:12px">${panel}</div>`:""}`}
 function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99));
- const open=all.filter(t=>!isDone(t.id)&&!snoozedUntil(t.id)).sort((a,b)=>(repTag(a.link)?1:0)-(repTag(b.link)?1:0)),snz=all.filter(t=>!isDone(t.id)&&snoozedUntil(t.id)),dn=all.filter(t=>isDone(t.id)&&!repTag(t.link)),rp=all.filter(t=>isDone(t.id)&&repTag(t.link));
+ const live=t=>!isDone(t.id)&&!snoozedUntil(t.id);
+ const open=all.filter(t=>live(t)&&!waitAsk(t)),snz=all.filter(t=>!isDone(t.id)&&snoozedUntil(t.id));
+ const waitC=all.filter(t=>(live(t)&&waitAsk(t))||(isDone(t.id)&&/[yu]/.test(repSide(t.link)||"-")));
+ const dn=all.filter(t=>isDone(t.id)&&!/[yu]/.test(repSide(t.link)||"-"));
+ const NX=nextItems(),cardFor=x=>x.tick?all.find(t=>x.item?t.id===x.item:x.brand&&t.brand&&(slug(t.brand).startsWith(slug(x.brand))||slug(x.brand).startsWith(slug(t.brand)))):null;
+ const due={};NX.forEach(x=>{const t=cardFor(x);if(t&&!x.dn&&(!due[t.id]||x.n<due[t.id].n))due[t.id]=x});
+ const rows=NX.filter(x=>!cardFor(x)),payRows=rows.filter(x=>x.pay),myRows=rows.filter(x=>!x.pay);
+ const E=[...open.map(t=>({t,n:due[t.id]?due[t.id].n:null,r:t.rank||99})),...myRows.map(x=>({x,n:x.n,r:0}))];
+ const eNow=E.filter(e=>e.n!==null&&e.n<=0).sort((a,b)=>a.n-b.n),eUnd=E.filter(e=>e.n===null).sort((a,b)=>a.r-b.r),eSoon=E.filter(e=>e.n>0&&e.n<=7).sort((a,b)=>a.n-b.n),eLater=E.filter(e=>e.n>7).sort((a,b)=>a.n-b.n);
+ const firstCard=[...eNow,...eUnd,...eSoon].find(e=>e.t);const showE=e=>e.t?vTodo(e.t,e===firstCard,due[e.t.id]):dueCard(e.x);
+ const yourN=open.length+myRows.filter(x=>x.n<=7&&!x.dn).length;
+ const W=[...waitC.map(t=>({t,n:due[t.id]?due[t.id].n:999})),...payRows.map(x=>({x,n:x.n}))].sort((a,b)=>a.n-b.n);
  const T=totals(),waiting=T.invoice+T.agreed,wd=weekDone();
  const mine=Array.isArray(D.mytasks)?D.mytasks:[];
  const ch=D.changes&&Array.isArray(D.changes.items)?D.changes:null;const chFresh=ch&&ch.items.length&&(Date.now()-new Date(ch.asOf||0))<40*36e5;
@@ -565,43 +590,37 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Hi":"Good evening";
  const last=(D.meta||{}).lastRefresh;
  return `<div style="margin:6px 0 16px"><div class="sc" style="font-size:20px;line-height:1.2">${greet},</div><h1>Katie</h1></div>
- <div class="hero"><div class="big">${money(waiting)}</div><p>${open.length?`waiting on you, plus ${open.length} thing${open.length>1?"s":""} only you can do`:"waiting on you. Nothing else needs you right now."}</p>
+ <div class="hero"><div class="big">${money(waiting)}</div><p>${yourN?`waiting on you, plus ${yourN} thing${yourN>1?"s":""} only you can do`:"waiting on you. Nothing else needs you right now."}</p>
  ${wd?`<p style="margin-top:8px;color:var(--gold);font-weight:700">${wd} knocked out this week</p>`:""}</div>
- ${vNext()}
  ${vHub()}
+ ${vTools(mine,general)}
  ${vAlerts()}
  ${chFresh?fold("t-chg","Since yesterday",ch.items.slice(0,5).map(x=>`<div class="chg ${esc(x.kind||"")}">${esc(x.text)}</div>`).join(""),Math.min(5,ch.items.length),false):""}
- ${fold("t-need","Needs you",open.length?open.map((t,i)=>vTodo(t,i===0)).join(""):`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`,open.length,true)}
- ${snz.length?fold("t-snz","Snoozed",snz.map(t=>vTodo(t)).join(""),snz.length,false):""}
- ${rp.length?fold("t-rep","Replied",rp.map(t=>vTodo(t)).join(""),rp.length,false):""}
+ ${fold("t-need","Your turn",[...eNow,...eUnd,...eSoon].map(showE).join("")+(eLater.length?fold("t-later","Later",eLater.map(showE).join(""),eLater.length,false):"")+(snz.length?fold("t-snz","Snoozed",snz.map(t=>vTodo(t)).join(""),snz.length,false):"")||`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`,yourN||null,true)}
+ ${W.length?fold("t-wait","Waiting on them",W.map(e=>e.t?vTodo(e.t,false,due[e.t.id]):dueCard(e.x)).join(""),W.length,false):""}
  ${dn.length?fold("t-done","Done",dn.map(t=>vTodo(t)).join(""),dn.length,false):""}
- ${fold("t-ask","Ask Claude",`<div class="muted">Tell me what you did or need. I answer ${esc(checks())}.</div>
- <form class="add" id="askForm"><input type="text" id="askIn" placeholder="e.g. I uploaded the HealthyBaby invoice" maxlength="400"><button class="btn p" type="submit">Send</button></form>
- ${general.slice(0,2).map(askView).join("")}${general.length>2?fold("t-asks","Earlier answers",general.slice(2).map(askView).join(""),general.length-2,false):""}`,general.length||null,false)}
- ${fold("t-mine","My list",`${mine.length?mine.map((m,i)=>`<div class="item${m.done?" done":""}" style="padding:4px 0"><button class="chkwrap" data-mine="${i}" aria-label="Mark done"><span class="chk${m.done?" on":""}"></span></button><div class="it" style="padding-top:8px"><div class="t" style="font-weight:500">${esc(m.t)}</div></div></div>`).join(""):`<div class="muted">Anything else on your mind goes here.</div>`}
- <form class="add" id="addMine"><input type="text" id="mineIn" placeholder="Add a to-do" maxlength="140"><button class="btn p" type="submit">Add</button></form>
- ${mine.some(m=>m.done)?`<button class="btn" id="clearMine" style="margin-top:10px">Clear finished</button>`:""}`,mine.filter(m=>!m.done).length,true)}
- ${vLinks()}
  ${last?`<p class="muted" style="text-align:center;font-size:12.5px">Claude last checked your email ${new Date(last).toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"})}.</p>`:""}`}
 
 
-function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99)).map(i=>({...i,id:"in-"+slug(i.brand)}));
- const live=all.filter(i=>!isDone(i.id)),n=x=>live.filter(i=>i.kind===x).length;const list=live.filter(i=>i.kind===inboxF),handled=all.filter(i=>isDone(i.id)&&!repTag(i.link)),replied=all.filter(i=>isDone(i.id)&&repTag(i.link));
- const waiting=(D.today||[]).filter(t=>t.brand&&!isDone(t.id)).sort((a,b)=>(a.rank||99)-(b.rank||99));
- const ig=!!(D.ig||{}).connected,nc=igCount(),nd=dmCount();if(!ig&&inboxV!=="mail")inboxV="mail";
- const seg=ig?`<div class="chips seg" style="margin:10px 0 14px">${[["mail","Emails",mailCount()],["comments","Comments",nc],["dms","DMs",nd]].map(([id,l,c])=>`<button class="chip${inboxV===id?" on":""}" data-iv="${id}">${l}${c?` · ${c}`:""}</button>`).join("")}</div>`:`<div style="height:12px"></div>`;
- if(inboxV==="comments")return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vIgComments()}`;
- if(inboxV==="dms")return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vDMs()}`;
- return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vMailTop()}${waiting.length?fold("i-wait2","Deals waiting on you",waiting.slice().sort((a,b)=>(repTag(a.link)?1:0)-(repTag(b.link)?1:0)).map(t=>{const rt=repTag(t.link),ck="c-w-"+t.id;return `<details class="card cc${repCls(rt)}" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(t.brand||t.title)}</b>${t.offer?`<span class="pill g">${esc(t.offer)}</span>`:+t.value?`<span class="pill g">${money(t.value)}</span>`:""}${repPill(rt)}</div></summary>${aboutLine(t)}<div class="gask">${esc(t.ask||t.title)}</div>${emDeal(t.link,t.id)}${saidRow(t.link,t.id)}</details>`}).join(""),waiting.length,true):""}${vQuiet(waiting)}
- ${[["reply","Offers worth a reply",true],["gift","Gifted offers",false],["skip","Offers to skip",false]].map(([kd,l,o])=>{const xs=live.filter(i=>i.kind===kd);return xs.length?fold("i-"+kd,l,xs.map(i=>{const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);const rt=repTag(i.link);return `<details class="card offer cc${repCls(rt)}"${pend.length?" open":""}><summary><div class="ccs"><b class="ccn">${esc(i.brand)}</b><span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span>${rt?repPill(rt):emReady(thr(i.link))?`<span class="pill n">Reply ready</span>`:NEW.has(i.id)?`<span class="pill n">New</span>`:""}</div></summary>${aboutLine(i)}
+function offerCard(i){const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);const rt=repTag(i.link);return `<details class="card offer cc${repCls(rt)}"${pend.length?" open":""}><summary><div class="ccs"><b class="ccn">${esc(i.brand)}</b><span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span>${rt?repPill(rt):emReady(thr(i.link))?`<span class="pill n">Reply ready</span>`:NEW.has(i.id)?`<span class="pill n">New</span>`:""}</div></summary>${aboutLine(i)}
  <div class="gask" style="margin-top:6px">${esc(i.ask)}</div>
  <div class="muted" style="font-size:13.5px;margin-top:4px">${esc(i.from)} · ${ago===0?"today":ago===1?"1 day ago":ago+" days ago"}</div>
  <div class="take"><em>My take</em>${esc(i.take)}</div>${statusPill(i.id)}${pend.map(askView).join("")}${emReady(thr(i.link))?emBox(thr(i.link),i.id,u):""}
  <div class="links">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}${i.kind!=="skip"&&!emReady(thr(i.link))&&!pend.some(a=>a.kind==="draft")?`<button class="btn" data-ask="draft" data-item="${esc(i.id)}" data-title="${esc("Reply to "+i.brand)}">Draft my reply</button>`:""}
- ${i.kind!=="skip"?(saidBtns(i.link,i.id)||`<button class="btn" data-done="${esc(i.id)}">I replied</button>`):""}<button class="btn" data-ign="${esc(i.id)}">${i.kind==="skip"?"Ignore":"Not for me"}</button></div></details>`}).join(""),xs.length,o):""}).join("")||`<div class="empty"><span class="sc">No new offers</span></div>`}
-
- ${replied.length?fold("i-rep","Replied",replied.map(i=>{const rt=repTag(i.link);return `<div class="row${repCls(rt)}" style="padding:10px 8px;border-top:1px solid var(--line);gap:8px;flex-wrap:wrap"><b style="flex:1 1 110px;min-width:0">${esc(i.brand)}</b><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${repPill(rt)}${saidBtns(i.link,i.id)}</span></div>`}).join(""),replied.length,false):""}
- ${handled.length?fold("i-done","Handled",`${handled.map(i=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(i.brand)}</b><div style="margin-top:4px">${statusPill(i.id)}</div></div><button class="btn" ${String(doneMap()[i.id]||"")[0]==="x"?"data-ign":"data-done"}="${esc(i.id)}">Undo</button></div>`).join("")}`,handled.length,false):""}
+ ${i.kind!=="skip"?(saidBtns(i.link,i.id)||`<button class="btn" data-done="${esc(i.id)}">I replied</button>`):""}<button class="btn" data-ign="${esc(i.id)}">${i.kind==="skip"?"Ignore":"Not for me"}</button></div></details>`}
+function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99)).map(i=>({...i,id:"in-"+slug(i.brand)}));
+ const live=all.filter(i=>!isDone(i.id)),n=x=>live.filter(i=>i.kind===x).length;const list=live.filter(i=>i.kind===inboxF),handled=all.filter(i=>isDone(i.id)&&!repTag(i.link)),replied=all.filter(i=>isDone(i.id)&&repTag(i.link));
+ const waiting=(D.today||[]).filter(t=>t.brand&&!isDone(t.id)).sort((a,b)=>(a.rank||99)-(b.rank||99));const OFFER_REPLY=live.filter(i=>i.kind==="reply").map(offerCard);
+ const ig=!!(D.ig||{}).connected,nc=igCount(),nd=dmCount();if(!ig&&inboxV!=="mail")inboxV="mail";
+ const seg=ig?`<div class="chips seg" style="margin:10px 0 14px">${[["mail","Emails",mailCount()],["comments","Comments",nc],["dms","DMs",nd]].map(([id,l,c])=>`<button class="chip${inboxV===id?" on":""}" data-iv="${id}">${l}${c?` · ${c}`:""}</button>`).join("")}</div>`:`<div style="height:12px"></div>`;
+ if(inboxV==="comments")return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vIgComments()}`;
+ if(inboxV==="dms")return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vDMs()}`;
+ return `<h1 style="margin:6px 0 4px">Inbox</h1>${seg}${vMailTop()}${(()=>{const fu=quietCards(waiting);return fold("i-turn","Your turn",(OFFER_REPLY.length?OFFER_REPLY.join(""):"")+(fu.length?`<div class="tl-h" style="margin:14px 0 6px">Time to follow up</div>${fu.join("")}`:"")||`<div class="empty"><span class="sc">No new offers</span></div>`,OFFER_REPLY.length+fu.length||null,true)})()}
+ ${[["gift","Gifted offers",false],["skip","Offers to skip",false]].map(([kd,l,o])=>{const xs=live.filter(i=>i.kind===kd);return xs.length?fold("i-"+kd,l,xs.map(i=>offerCard(i)).join(""),xs.length,o):""}).join("")}
+ ${(()=>{const W=replied.filter(i=>/[yu]/.test(repSide(i.link))),Dn=[...replied.filter(i=>repSide(i.link)==="n"),...handled];
+  const rrow=i=>{const rt=repTag(i.link);return `<div class="row${repCls(rt)}" style="padding:10px 8px;border-top:1px solid var(--line);gap:8px;flex-wrap:wrap"><b style="flex:1 1 110px;min-width:0">${esc(i.brand)}</b><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${repPill(rt)}${saidBtns(i.link,i.id)}</span></div>`};
+  const hrow=i=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(i.brand)}</b><div style="margin-top:4px">${statusPill(i.id)}</div></div><button class="btn" ${String(doneMap()[i.id]||"")[0]==="x"?"data-ign":"data-done"}="${esc(i.id)}">Undo</button></div>`;
+  return (W.length?fold("i-wait","Waiting on them",W.map(rrow).join(""),W.length,false):"")+(Dn.length?fold("i-done","Done",Dn.map(i=>repTag(i.link)?rrow(i):hrow(i)).join(""),Dn.length,false):"")})()}
  ${vRecent()}
  ${typeof D.inboxNote==="string"?`<p class="muted">${esc(D.inboxNote)}</p>`:""}
  `}
@@ -683,8 +702,8 @@ function emDeal(url,item){const id=thr(url),m=emMark(id);if(!id)return"";if(emRe
  return `${m&&m.v==="r"?`<div class="muted" style="margin-top:8px;font-size:14px">Reply sent ${agoTxt(m.at)}.</div>`:""}<details class="reply" data-k="${key}" data-emopen="${id}"${OPEN[key]?" open":""}><summary>${ico("mail")}Read or reply</summary>${emBox(id,"",url)}</details>`}
 function vMailTop(){return MAILT?`<div class="muted" style="font-size:13.5px;margin-bottom:10px">I draft your replies. Edit one, then tap Send twice.</div>`
  :`<div class="card"><b>Send email from here</b><div class="muted" style="font-size:14.5px;margin:4px 0 10px">Connect once. Then read and answer brand emails without leaving Katie HQ.</div><button class="btn p" data-mconnect>Connect my email</button></div>`}
-function vQuiet(waiting){const on=new Set(waiting.map(t=>thr(t.link))),xs=quietList().filter(q=>!on.has(q.id));
- return xs.length?fold("i-quiet","Time to follow up",xs.map(q=>{const d=dealsAll().find(x=>thr(x.link)===q.id);return `<div class="card"><b>${esc(d?d.brand:q.name)}</b><div class="muted" style="font-size:14px;margin-top:2px;overflow-wrap:anywhere">${esc(q.subject)}</div>${emFold("https://mail.google.com/mail/#all/thread-f:"+q.id,"")}</div>`}).join(""),xs.length,true):""}
+function quietCards(waiting){const on=new Set(waiting.map(t=>thr(t.link))),xs=quietList().filter(q=>!on.has(q.id));
+ return xs.map(q=>{const d=dealsAll().find(x=>thr(x.link)===q.id);return `<div class="card"><b>${esc(d?d.brand:q.name)}</b><div class="muted" style="font-size:14px;margin-top:2px;overflow-wrap:anywhere">${esc(q.subject)}</div>${emFold("https://mail.google.com/mail/#all/thread-f:"+q.id,"")}</div>`})}
 function vRecent(){if(!MAILT)return"";const L=RECENT;
  return `<details class="fold" id="recent"${L?" open":""}><summary>All my email</summary><div class="fb">${!L?`<div class="muted" style="padding:8px 4px">Opening your inbox…</div>`:L.error?`<div class="muted" style="padding:8px 4px">${esc(mailErr(L.error))}</div>`:L.items.length?L.items.map(m=>`<button class="mrow${m.unread?" un":""}" data-mopen="${esc(m.id)}"><b>${esc(m.from)}</b><small>${esc(m.subject||"(No subject)")} · ${agoTxt(m.at)}</small></button>`).join(""):`<div class="empty">Your inbox is empty.</div>`}</div></details>`}
 function mailSheet(id,plain){const el=document.createElement("div");el.className="sheet";const url="https://mail.google.com/mail/#all/thread-f:"+id,m=((RECENT||{}).items||[]).find(x=>x.id===id)||{};
@@ -1177,6 +1196,7 @@ function render(){if(!D)return;
  window.scrollTo(0,y);
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;localStorage.setItem(LT,tab);render()});
  document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>{if(isDone(b.dataset.done)&&!tap2(b,"Tap again to undo"))return;toggleDone(b.dataset.done)});
+ document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{TOOL=TOOL===b.dataset.tool?"":b.dataset.tool;render()});
  document.querySelectorAll("[data-said]").forEach(b=>b.onclick=()=>(b.dataset.said==="x"&&!tap2(b,"Tap again to undo"))||saidSet(b.dataset.sid,b.dataset.said,b.dataset.sitem));
  document.querySelectorAll("[data-ign]").forEach(b=>b.onclick=()=>{if(doneMap()[b.dataset.ign]&&!tap2(b,"Tap again to undo"))return;ignore(b.dataset.ign)});
  document.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>{b.disabled=true;ask(b.dataset.ask,b.dataset.item,b.dataset.title,"")});
