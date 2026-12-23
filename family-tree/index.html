@@ -298,10 +298,10 @@ function time(){const E=D.events.filter(e=>side==="all"||e.s===side),yr=v=>+Stri
 
 /* ---------- places ---------- */
 const DEG=Math.PI/180,proj=(la,lo)=>[MAP.t[0]+MAP.s*lo*DEG,MAP.t[1]-MAP.s*Math.log(Math.tan(Math.PI/4+la*DEG/2))];
-function places(on){const id=Object.keys(D.places),no=k=>id.indexOf(k)+1,xy=k=>proj(D.places[k].lat,D.places[k].lon),pos={};
+function places(on){const id=(D.po||[]).filter(k=>D.places[k]).concat(Object.keys(D.places).filter(k=>!(D.po||[]).includes(k))),no=k=>id.indexOf(k)+1,xy=k=>proj(D.places[k].lat,D.places[k].lon),pos={};
   id.forEach(k=>{let[x,y]=xy(k);for(let t=0;t<12;t++){const c=Object.values(pos).find(q=>Math.hypot(q[0]-x,q[1]-y)<44);if(!c)break;const a=Math.atan2(y-c[1],(x-c[0])||1);x=c[0]+Math.cos(a)*46;y=c[1]+Math.sin(a)*46}pos[k]=[x,y]});
   $("#places .wrap").innerHTML=`<h1>Places</h1><svg class="map" viewBox="0 0 ${MAP.W} ${MAP.H}" role="group" aria-label="Map of family places"><path class="land" d="${MAP.land}"/><path class="st" d="${MAP.lines}"/>
-  ${D.moves.map(m=>m.c.slice(1).map((c,j)=>{const a=pos[m.c[j]],b=pos[c],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1];return`<path class="mv" style="stroke:${col(m.line)}" d="M${a.map(n=>n.toFixed(0))}Q${(mx+dy*.16).toFixed(0)},${(my-dx*.16).toFixed(0)} ${b.map(n=>n.toFixed(0))}"/>`}).join("")).join("")}
+  ${D.moves.map(m=>m.c.slice(1).map((c,j)=>{const a=pos[m.c[j]],b=pos[c],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=(b[0]-a[0])*(m.b||1),dy=(b[1]-a[1])*(m.b||1);return`<path class="mv" style="stroke:${col(m.line)}" d="M${a.map(n=>n.toFixed(0))}Q${(mx+dy*.16).toFixed(0)},${(my-dx*.16).toFixed(0)} ${b.map(n=>n.toFixed(0))}"/>`}).join("")).join("")}
   ${id.map(k=>`<g class="pin ${D.places[k].lead?"lead":""} ${on===k?"on":""}" data-pl="${esc(k)}" tabindex="0" role="button" aria-label="${esc(D.places[k].n)}"><circle cx="${pos[k][0].toFixed(0)}" cy="${pos[k][1].toFixed(0)}" r="21"/><text x="${pos[k][0].toFixed(0)}" y="${(pos[k][1]+7.5).toFixed(0)}">${no(k)}</text></g>`).join("")}</svg>
   <div class="keys">${[...new Map(D.moves.map(m=>[m.line,m])).values()].map(m=>`<span><i style="border-color:${col(m.line)}"></i>${esc(D.moves.filter(q=>q.line===m.line).map(q=>q.t).join(", "))}</span>`).join("")}</div>
   ${id.map(k=>{const p=D.places[k];return`<section class="pl ${p.lead?"lead":""} ${on===k?"on":""}" id="pl-${esc(k)}"><span class="no">${no(k)}</span><div><h3>${esc(p.n)}</h3><p>${esc(p.t)}</p>${chips(p.p,"sm")}</div></section>`}).join("")}`}
@@ -312,7 +312,7 @@ function summary(){const n=depth(tree(D.root)),born=Object.values(P).filter(p=>/
   <h2 class="sec" style="margin-top:0!important">How far each line goes</h2>${D.lines.map(l=>`<div class="ln"><h3>${esc(l.t)}<em>${esc(l.back)}</em></h3><p>${esc(l.who)}. ${esc(l.conf)}.</p><div class="gens" role="img" aria-label="${l.g} generations">${Array.from({length:7},(_,j)=>`<i ${j<l.g?`style="background:${col(l.line)}"`:""}></i>`).join("")}</div></div>`).join("")}
   <h2 class="sec">What would extend it</h2><ul class="ask">${D.asks.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>
   <h2 class="sec">How sure each link is</h2><div class="leg"><div>${conf("confirmed")}<span>A record or a close family member says it directly.</span></div><div>${conf("likely")}<span>The names, ages and places fit, but no single record proves it.</span></div><div>${conf("unproven")}<span>A family memory or clue with no record yet.</span></div></div>
-  <h2 class="sec">Sources</h2><div class="srcs">${Object.values(D.sources).map(s=>`<div><b>${safe(s.u)?`<a class="sr" style="font-size:16px" href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t)}</a>`:esc(s.t)}</b><span>${esc(s.k)}. ${esc(s.d)}</span></div>`).join("")}</div>
+  <h2 class="sec">Sources</h2><div class="srcs">${[...new Set([...(D.so||[]),...Object.keys(D.sources)])].map(k=>D.sources[k]).filter(Boolean).map(s=>`<div><b>${safe(s.u)?`<a class="sr" style="font-size:16px" href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t)}</a>`:esc(s.t)}</b><span>${esc(s.k)}. ${esc(s.d)}</span></div>`).join("")}</div>
   <p style="margin:28px 0 0"><button class="btn" id="lock">Lock this phone</button></p>`}
 
 /* ---------- search ---------- */
