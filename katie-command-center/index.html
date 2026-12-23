@@ -81,7 +81,7 @@ textarea{min-height:120px;resize:vertical}
 label.f{display:block;font-size:13px;color:var(--soft);margin:10px 0 4px}
 .add{display:flex;gap:8px;margin-top:10px}.add input{flex:1}
 nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
+nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
 nav button{border:0;background:transparent;min-height:58px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--soft);position:relative}
 nav button.on{color:var(--navy)}nav button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
 nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--rust);color:#fff;font-size:10px;border-radius:999px;padding:0 5px;min-width:16px;line-height:16px}
@@ -129,7 +129,8 @@ button:disabled{opacity:.5}
 html{overflow-x:hidden}
 .steps{display:flex;gap:4px;margin-top:10px}.steps span{flex:1;font-size:12px;font-weight:600;text-align:center;padding:5px 2px;border-radius:8px;background:var(--sand);color:var(--soft)}.steps span.d{background:rgba(26,127,69,.12);color:var(--sage)}.steps span.c{background:var(--navy);color:#fff}.pill.l{background:#fbe9e7;color:#b3261e}
 .calrow{display:flex;width:100%;align-items:center;gap:10px;padding:12px 4px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.fb>.calrow:first-child{border-top:0}.calrow>span:first-child{flex:1;min-width:0}.calrow small{display:block;color:var(--soft);font-size:13.5px;margin-top:2px}.calrow .amt{font-weight:800;color:var(--rust);font-size:17px}.calrow .ed{font-size:13px;font-weight:700;color:var(--navy);border:1px solid var(--line);border-radius:999px;padding:4px 12px}.bigbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;background:var(--navy);color:#fff!important;font-weight:700;text-decoration:none;margin:4px 0 6px}
-.hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.hub button{border:1px solid var(--line);background:var(--card);border-radius:16px;min-height:72px;padding:8px 4px;text-align:center;color:var(--soft);font-size:13px;font-weight:600;line-height:1.2}.hub b{display:block;font-size:22px;font-weight:800;color:var(--navy);line-height:1.15}.hub button.on{background:var(--tint);border-color:var(--navy)}
+.hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.hub button{border:1px solid var(--line);background:var(--card);border-radius:16px;min-height:72px;padding:8px 4px;text-align:center;color:var(--soft);font-size:13px;font-weight:600;line-height:1.2}.hub b{display:block;font-size:22px;font-weight:800;color:var(--navy);line-height:1.15}.hub6{gap:6px}.hub6 button{min-height:62px;font-size:11.5px;border-radius:14px;padding:6px 2px}.hub6 b{font-size:19px}.hub6 b .i{width:20px;height:20px;margin:1px auto 0;display:block;color:var(--navy)}
+.hub button.on{background:var(--tint);border-color:var(--navy)}
 details.cc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:30px}details.cc>summary::-webkit-details-marker{display:none}
 details.cc>summary::after{content:'+';font-size:22px;color:var(--soft);font-weight:400;flex:none}details.cc[open]>summary::after{content:'–'}details.cc[open]>summary{margin-bottom:6px}
 .ccs{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;margin-right:8px}.ccn{font-size:17px;font-weight:700;color:var(--navy);flex:1 1 130px;min-width:0;overflow-wrap:anywhere}
@@ -140,6 +141,7 @@ details.cc>summary::after{content:'+';font-size:22px;color:var(--soft);font-weig
 .tl-row.late .tl-d{color:#b3261e}.tl-row.today .tl-d{color:var(--rust)}
 .tl-b{flex:1;min-width:0}.tl-w{font-weight:600;line-height:1.3}.tl-n{font-size:14px;margin-top:2px}.tl-row.done .tl-w{text-decoration:line-through;color:var(--soft)}
 .card.tlc{padding:12px 14px}.card.tlc .tl-row{border-top:0;padding:0}
+.cca{font-size:14px;color:var(--ink);margin-top:4px;line-height:1.35;font-weight:500}.cca small{color:var(--soft);font-weight:500}
 .tl-h{font-size:12px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 0}.tl-h:first-child{margin-top:0}.rtag.u{background:var(--tint);color:var(--navy)}
 .rep-y{box-shadow:inset 6px 0 0 var(--sage)!important;padding-left:16px!important}.rep-n{box-shadow:inset 6px 0 0 #b3261e!important;padding-left:16px!important}.rep-u{box-shadow:inset 6px 0 0 var(--taupe)!important;padding-left:16px!important}
 .about{font-size:14px;line-height:1.4;color:var(--soft);margin-top:4px}
@@ -159,7 +161,7 @@ const SB="https://mazzewarqaggymzjbnll.supabase.co",SBK="eyJhbGciOiJIUzI1NiIsInR
 const LK="kcc_pass",LD="kcc_data",LT="kcc_tab";
 const MUSE_Q="List every Instagram post and Reel I shared in the last 7 days. Put each post on its own line in exactly this format, with no table, no bullets and nothing else:\nPOST | date (MM/DD/YYYY) | Reel, Carousel or Photo | first 5 words of the caption | views | reach | likes | comments | saves | shares | follows | average watch time in seconds | percent of views from non-followers | profile visits | link clicks\nThen put each Story I shared in the last 7 days on its own line in exactly this format:\nSTORY | date (MM/DD/YYYY) | views | link taps | replies\nThen add one line about my growth:\nGROWTH | followers gained in the last 7 days | followers lost in the last 7 days | my best days to post | my best hours to post\nThen add one last line:\nACCOUNT | today's date (MM/DD/YYYY) | followers | reach last 7 days | reach last 30 days\nUse full numbers (12400, not 12.4K) and write 0 for any number you don't have.";
 const AUD_Q="Describe my Instagram audience for the last 30 days. Put each fact on its own line in exactly this format, with no table, no bullets and nothing else:\nAGE | age range | percent of my audience\n(one AGE line for each age range)\nGENDER | percent women | percent men\nCITY | city | percent of my audience\n(one CITY line for each of my top 5 cities)\nCOUNTRY | country | percent of my audience\n(one COUNTRY line for each of my top 5 countries)\nWrite percents as plain numbers (34, not 34%) and write 0 for anything you don't have.";
-let PASS="",D=null,UPD={},tab="today",inboxF="reply",ideaF="content";
+let MUSE=false;let PASS="",D=null,UPD={},tab="today",inboxF="reply",ideaF="content",postF="plan";
 try{PASS=localStorage.getItem(LK)||"";const c=JSON.parse(localStorage.getItem(LD)||"null");if(c){D=c.data;UPD=c.updated||{}}tab=localStorage.getItem(LT)||"today"}catch(e){}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -279,7 +281,7 @@ function syncLabel(){if(Object.keys(Q).length)return navigator.onLine===false?["
 function header(){const [l,c]=syncLabel();return `<div class="top" style="display:none"></div>`}
 function band(){const [l,c]=syncLabel();return `<div class="band"><div class="in"><span class="brand">The Katie Young</span><span style="display:flex;align-items:center;gap:4px"><button class="sync ${c}" id="syncBtn">${l}</button><button class="icon-btn" id="find" aria-label="Search">${ico("search")}</button><button class="icon-btn" id="gear" aria-label="Settings">${ico("gear")}</button></span></div></div>`}
 function openToday(){return (D.today||[]).filter(t=>!isDone(t.id)&&!snoozedUntil(t.id))}
-function nav(){const open=openToday().length,mail=mailCount()+igCount()+dmCount();const tabs=[["today","Today"],["money","Money"],["inbox","Inbox"],["posts","Posts"],["ideas","Ideas"],["grow","Grow"],["pitch","Pitch"]];
+function nav(){const open=openToday().length,mail=mailCount()+igCount()+dmCount();const tabs=[["today","Today"],["money","Money"],["inbox","Inbox"],["posts","Posts"],["grow","Grow"],["pitch","Pitch"]];
  return `<nav><div class="in">${tabs.map(([id,l])=>`<button data-tab="${id}" class="${tab===id?"on":""}" aria-label="${l}">${ico(id)}${l}${id==="today"&&open?`<span class="badge">${open}</span>`:id==="inbox"&&mail?`<span class="badge">${mail>99?"99+":mail}</span>`:""}</button>`).join("")}</div></nav>`}
 
 function actRow(id,title,link,draftable){const u=safeUrl(link),pend=itemAsks(id);const hasDraft=pend.some(a=>a.kind==="draft"),hasDecide=pend.some(a=>a.kind==="decide");
@@ -298,9 +300,9 @@ function todoPay(t){const d=dealFor(t);if(!d)return"";const k=payStep(d.stage);i
 function vTodo(t,first,due){const on=isDone(t.id),sn=snoozedUntil(t.id),rt=repTag(t.link),ck="c-t-"+t.id;
  return `<div class="card item${on?" done":""}${first?" next":""}${repCls(rt)}"><button class="chkwrap" data-done="${esc(t.id)}" aria-label="${on?"Mark not done":"Mark done"}"><span class="chk${on?" on":""}"></span></button><div class="it">
  ${first?`<div class="sc" style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Do this next</div>`:""}
- <details class="cc" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(t.brand||t.title)}</b>${+t.value?`<span class="pill g">${money(t.value)}</span>`:t.offer?`<span class="pill t">${esc(t.offer)}</span>`:""}${due&&!on?`<span class="pill ${due.n<0?"l":"n"}">${due.n<0?"Overdue":due.n===0?"Due today":"Due "+fmtD(due.date)}</span>`:""}${rt?repPill(rt):NEW.has(t.id)&&!on?`<span class="pill n">New</span>`:""}</div></summary>
+ <details class="cc" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(t.brand||t.title)}</b>${+t.value?`<span class="pill g">${money(t.value)}</span>`:t.offer?`<span class="pill t">${esc(t.offer)}</span>`:""}${due&&!on?`<span class="pill ${due.n<0?"l":"n"}">${due.n<0?"Overdue":due.n===0?"Due today":"Due "+fmtD(due.date)}</span>`:""}${rt?repPill(rt):NEW.has(t.id)&&!on?`<span class="pill n">New</span>`:""}</div>${t.brand&&t.title&&!on?`<div class="cca">${esc(t.title)}</div>`:""}</summary>
  ${due&&!on?`<div class="vnote" style="margin-top:0;margin-bottom:6px"><b>${esc(due.what)}</b> · ${fmtD(due.date)}${due.note?" · "+esc(due.note):""}</div>`:""}
- ${t.brand?`<div class="t" style="font-size:16px">${esc(t.title)}</div>`:""}
+ ${t.brand&&on?`<div class="t" style="font-size:16px">${esc(t.title)}</div>`:""}
  ${on?`<div style="margin-top:6px">${statusPill(t.id)}</div>${saidRow(t.link,t.id)}`:sn?`<div class="muted" style="margin-top:4px">Snoozed until ${fmtD(sn)} · <button class="lnk" data-unsnz="${esc(t.id)}">Bring back</button></div>`
  :`${askLine(t)}${statusPill(t.id)}${t.take?`<div class="take"><em>My take</em>${esc(t.take)}</div>`:""}${t.detail?`<details class="more"><summary>Details</summary><div class="d">${esc(t.detail)}</div></details>`:""}
  ${itemAsks(t.id).map(askView).join("")}${todoPay(t)}${todoCon(t)}${emFold(t.link,t.id)}${saidRow(t.link,t.id)}${actRow(t.id,t.title,t.link,!/upload|invoice|sign/i.test(t.title)&&!emReady(thr(t.link)))}`}
@@ -422,6 +424,10 @@ function dealSheet(key){const d=key?dealsAll().find(x=>x.key===key):null;const i
 /* ---------- Money calendar ---------- */
 const ym=s=>String(s||"").slice(0,7);
 const monthName=k=>{const [y,m]=k.split("-");return new Date(+y,m-1,1).toLocaleDateString("en-US",{month:"long",year:"numeric"})};
+function vGoalCard(ds){const goal=+((D.goals||{}).income||{}).target||0,now=ym(iso());if(!goal)return"";
+ const paid=ds.filter(d=>/^paid$/i.test(d.stage)&&d.paidOn&&ym(d.paidOn)===now).reduce((a,d)=>a+(+d.amount||0),0);
+ const thisExp=ds.filter(d=>!/^paid$|passed|check/i.test(d.stage)&&d.expect&&ym(d.expect)===now).reduce((a,d)=>a+(+d.amount||0),0),pct=Math.min(100,Math.round((paid+thisExp)/goal*100));
+ return `<div class="card"><div class="row"><div><b>${monthName(now)}</b><div class="muted" style="font-size:13.5px">${money(paid)} paid${thisExp?` + ${money(thisExp)} expected`:""} of your ${money(goal)} goal</div></div><div class="num" style="margin:0">${pct}%</div></div><div class="bar"><i style="width:${pct}%;background:var(--sage)"></i></div></div>`}
 function vCalendar(ds){const goal=+((D.goals||{}).income||{}).target||0,now=ym(iso());
  const paid=ds.filter(d=>/^paid$/i.test(d.stage)&&d.paidOn&&ym(d.paidOn)===now).reduce((a,d)=>a+(+d.amount||0),0);
  const coming=ds.filter(d=>!/^paid$|passed|check/i.test(d.stage)&&+d.amount>0);
@@ -522,18 +528,18 @@ function vPlanner(){const P=plan(),goal=+((D.goals||{}).reels||{}).target||4;
 
 function vMoney(){const T=totals(),r=D.rates||{};const ds=dealsAll();
  const tone=s=>/^paid$/i.test(s)?"g":/^invoice due/i.test(s)?"":/agreed|invoiced/i.test(s)?"n":"t";
+ const lane=d=>{const o=order(d.stage),sd=repSide(d.link),w=/^wait/i.test(String(d.next||"").trim());if(o>=4||sd==="n")return"done";if(o===2||sd==="y"||sd==="u"||w)return"wait";return"turn"};
  const order=s=>/^invoice due/i.test(s)?0:/^agreed/i.test(s)?1:/^invoiced/i.test(s)?2:/negotiat|offer|unsigned|rate|quote/i.test(s)?3:/check/i.test(s)?4:/^paid/i.test(s)?5:6;
  return `<h1 style="margin:6px 0 4px">Money</h1>
  <div class="tiles"><div class="tile"><b>${money(T.invoice)}</b><span>earned, invoice not sent</span></div><div class="tile"><b>${money(T.agreed)}</b><span>agreed, not made yet</span></div><div class="tile"><b>${money(T.invoiced)}</b><span>invoiced, not paid yet</span></div></div>
  <a class="bigbtn" href="https://docs.google.com/spreadsheets/d/14Ef01BM2_1HRvlY5Fml-lI7X7r3ftHnTPIPwQBljJss/edit" target="_blank" rel="noopener">Open business finances sheet</a>
- ${vCalendar(ds)}
-  ${(()=>{const card=d=>{const u=safeUrl(d.link),rt=repTag(d.link),ck="c-m-"+d.key;return `<details class="card cc${repCls(rt)}" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(d.brand)}</b>${d.amount?`<span class="pill g">${money(d.amount)}</span>`:d.offer?`<span class="pill t">${esc(d.offer)}</span>`:""}${rt?repPill(rt):isLate(d)?`<span class="pill l">Late</span>`:`<span class="pill ${tone(d.stage)}">${esc(d.stage)}</span>`}</div></summary>
+ ${vGoalCard(ds)}
+  ${(()=>{const card=d=>{const u=safeUrl(d.link),rt=repTag(d.link),ck="c-m-"+d.key;return `<details class="card cc${repCls(rt)}" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(d.brand)}</b>${d.amount?`<span class="pill g">${money(d.amount)}</span>`:d.offer?`<span class="pill t">${esc(d.offer)}</span>`:""}${rt?repPill(rt):isLate(d)?`<span class="pill l">Late</span>`:`<span class="pill ${tone(d.stage)}">${esc(d.stage)}</span>`}</div>${(()=>{const du=lane(d)!=="done"?dueByBrand(d.brand):null,pay=d.expect&&!/^paid|passed/i.test(d.stage)?`Pays ${fmtD(d.expect)}${d.expectNote&&!/^you set/i.test(d.expectNote)?" (estimate)":""}`:"";const nx=lane(d)!=="done"&&d.next?d.next:"";const bits=[du?(du.n<0?"Overdue: ":du.n===0?"Due today: ":"Due "+fmtD(du.date)+": ")+du.what:"",nx,pay].filter(Boolean);return bits.length?`<div class="cca">${esc(bits[0])}${bits.slice(1).map(x=>`<small> · ${esc(x)}</small>`).join("")}</div>`:""})()}</summary>
  <div class="muted">${esc(d.what||"")}${d.via?` · ${esc(d.via)}`:""}${d.paidOn?` · paid ${fmtD(d.paidOn)}`:""}</div>
- ${d.next?`<div style="margin-top:10px"><b>Next:</b> ${esc(d.next)}</div>`:""}
+ 
  ${(()=>{const k=payStep(d.stage);if(k<1||k>3)return"";return `<div class="steps">${PSTEP.map((t,i)=>`<span class="${i<k?"d":i===k?"c":""}">${t}</span>`).join("")}</div>${d.howPaid?`<div class="muted" style="margin-top:6px;font-size:14px">${esc(d.howPaid)}</div>`:""}`})()}
  ${d.note?`<div class="muted" style="margin-top:6px">${esc(d.note)}</div>`:""}${d.edited?`<div class="muted" style="font-size:13px;margin-top:6px">You edited this ${fmtD(d.at)}.</div>`:""}${conNote(d)}${order(d.stage)<4?emDeal(d.link,((D.today||[]).find(t=>thr(d.link)&&thr(t.link)===thr(d.link))||{}).id):""}
- <div class="links">${(()=>{const k=payStep(d.stage);return k>=1&&k<=3?`${k===2?`<button class="btn p" data-inv="${esc(d.key)}">Make invoice</button>`:""}<button class="btn${k===2?"":" p"}" data-pay="${esc(d.key)}" data-step="${k}">${["","Content done","Invoice sent","Got paid"][k]}</button>${k===1&&+d.amount?`<button class="btn" data-inv="${esc(d.key)}">Make invoice</button>`:""}`:""})()}${conBtn(d)}${order(d.stage)<4?saidBtns(d.link,""):""}<button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></details>`}; const lane=d=>{const o=order(d.stage),sd=repSide(d.link),w=/^wait/i.test(String(d.next||"").trim());if(o>=4||sd==="n")return"done";if(o===2||sd==="y"||sd==="u"||w)return"wait";return"turn"};
- const G=[["m-now","Your turn",d=>lane(d)==="turn",true],["m-wait","Waiting on them",d=>lane(d)==="wait",true],["m-past","Done",d=>lane(d)==="done",false]];
+ <div class="links">${(()=>{const k=payStep(d.stage);return k>=1&&k<=3?`${k===2?`<button class="btn p" data-inv="${esc(d.key)}">Make invoice</button>`:""}<button class="btn${k===2?"":" p"}" data-pay="${esc(d.key)}" data-step="${k}">${["","Content done","Invoice sent","Got paid"][k]}</button>${k===1&&+d.amount?`<button class="btn" data-inv="${esc(d.key)}">Make invoice</button>`:""}`:""})()}${conBtn(d)}${order(d.stage)<4?saidBtns(d.link,""):""}<button class="btn" data-deal="${esc(d.key)}">Edit</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}</div></details>`};  const G=[["m-now","Your turn",d=>lane(d)==="turn",true],["m-wait","Waiting on them",d=>lane(d)==="wait",true],["m-past","Done",d=>lane(d)==="done",false]];
  const srt=ds.slice().sort((a,b)=>order(a.stage)-order(b.stage)||(repTag(a.link)?1:0)-(repTag(b.link)?1:0));return G.map(([k,t,f,o])=>{const xs=srt.filter(f);return xs.length?fold(k,t,xs.map(card).join(""),xs.length,o):""}).join("")})()}
  <button class="btn" id="addDeal" style="width:100%;margin:0 0 12px">Add a deal</button>
  ${vQuote()}${r.rows?fold("m-rates","Your rates",`<div class="take" style="margin:4px 0 10px"><em>Heads up</em>${esc(r.note)}</div>
@@ -546,13 +552,15 @@ function weekDone(){const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,
  for(const id in m)if(m[id]!=="reopen"&&m[id][0]!=="x"&&m[id]>=wk)ids.add(id);for(const id in v)if(v[id].state==="confirmed"&&String(v[id].at||"").slice(0,10)>=wk&&m[id]!=="reopen")ids.add(id);return ids.size}
 // What's next: one dated list from brand deadlines (row deadlines), payment dates, and planned or scheduled posts.
 // Overdue and today first. A deadline she ticks leaves the list after today; ticked today it stays crossed out so she can undo it.
+function dueByBrand(b){const sb=slug(b);if(!sb)return null;return nextItems().filter(x=>x.tick&&!x.dn&&x.brand&&(sb.startsWith(slug(x.brand))||slug(x.brand).startsWith(sb)))[0]||null}
 function nextItems(){const L=[],t0=iso(),dm=doneMap();
  (D.deadlines||[]).forEach(x=>{if(!x.date)return;const id=x.id||"dl-"+slug(x.what)+"-"+x.date,dn=isDone(id);
   if(dn&&String(dm[id]||"").slice(0,10)!==t0)return;L.push({id,date:x.date,what:x.what,note:x.note||"",link:x.link||"",item:x.item||"",brand:x.brand||"",tick:true,dn})});
  dealsAll().forEach(d=>{if(/^invoiced/i.test(d.stage||"")&&d.expect)L.push({date:d.expect,what:"Payment from "+d.brand,note:money(d.amount)+(d.expectNote&&!/^you set/i.test(d.expectNote)?" · estimate":""),deal:d.key,pay:true})});
  return L.map(x=>({...x,n:daysFrom(x.date)})).filter(x=>x.n!==null).sort((a,b)=>a.n-b.n||(a.tick?0:1)-(b.tick?0:1))}
 // Today is one list in three parts: Your turn, Waiting on them, Done. A brand due date that belongs to a Today card shows on that card instead of on its own line.
-const waitAsk=t=>/^(nothing to do|wait)/i.test(String(t.ask||"").trim());
+const waitAsk=t=>/^(nothing to do[;,.]?\s*)?wait/i.test(String(t.ask||"").trim());
+const closedAsk=t=>/^nothing to do\.?$/i.test(String(t.ask||"").trim());
 const repSide=link=>{const r=repTag(link);return r?r[0]:""};
 function dueCard(x){const wd=new Date(pd(x.date)).toLocaleDateString("en-US",{weekday:"short"});
  const lab=x.n<0?`${x.pay?"Late":"Overdue"}<small>${fmtD(x.date)}</small>`:x.n===0?`Today<small>${fmtD(x.date)}</small>`:x.n===1?`Tomorrow<small>${fmtD(x.date)}</small>`:`${wd}<small>${fmtD(x.date)}</small>`;
@@ -567,10 +575,13 @@ function vTools(mine,general){const L=(Array.isArray(D.links)?D.links:[]).filter
  <form class="add" id="addMine"><input type="text" id="mineIn" placeholder="Add a to-do" maxlength="140"><button class="btn p" type="submit">Add</button></form>
  ${mine.some(m=>m.done)?`<button class="btn" id="clearMine" style="margin-top:10px">Clear finished</button>`:""}`
  :TOOL==="files"&&L.length?`<h3 style="margin-bottom:6px">My files</h3>${L.map(x=>`<a class="flink" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}<span>${esc(x.d||"")}</span></a>`).join("")}`:"";
- return `<div class="chips">${b("ask","Ask Claude"+(general.length?" · "+general.length:""))}${b("mine","My list"+(left?" · "+left:""))}${L.length?b("files","My files"):""}</div>${panel?`<div class="card" style="margin-bottom:12px">${panel}</div>`:""}`}
+ const e=mailCount(),c=igCount(),dm=dmCount(),ig=!!(D.ig||{}).connected;
+ const h=(go,v,l,on)=>`<button data-hub="${go}" class="${on?"on":""}"><b>${v}</b>${l}</button>`,tl=(k,v,l)=>`<button data-tool="${k}" class="${TOOL===k?"on":""}"><b>${v}</b>${l}</button>`;
+ const tiles=[h("mail",e,"Emails",e),...(ig?[h("comments",c,"Comments",c),h("dms",dm,"DMs",dm)]:[]),tl("ask",general.length||ico("pitch"),"Ask"),tl("mine",left||ico("today"),"My list"),...(L.length?[tl("files",ico("ideas"),"Files")]:[])];
+ return `<div class="hub hub6" style="grid-template-columns:repeat(${tiles.length},minmax(0,1fr))">${tiles.join("")}</div>${panel?`<div class="card" style="margin-bottom:12px">${panel}</div>`:""}`}
 function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99));
  // A reply tag decides the lane: Replied YES waits on the brand, Replied NO is done.
- const lane=t=>{const sd=repSide(t.link);if(sd==="n")return"done";if(sd)return"wait";if(isDone(t.id))return"done";if(snoozedUntil(t.id))return"snz";return waitAsk(t)?"wait":"turn"};
+ const lane=t=>{const sd=repSide(t.link);if(sd==="n")return"done";if(sd)return"wait";if(isDone(t.id))return"done";if(snoozedUntil(t.id))return"snz";return closedAsk(t)?"done":waitAsk(t)?"wait":"turn"};
  const open=all.filter(t=>lane(t)==="turn"),snz=all.filter(t=>lane(t)==="snz"),waitC=all.filter(t=>lane(t)==="wait"),dn=all.filter(t=>lane(t)==="done");
  const NX=nextItems(),cardFor=x=>x.tick?all.find(t=>x.item?t.id===x.item:x.brand&&t.brand&&(slug(t.brand).startsWith(slug(x.brand))||slug(x.brand).startsWith(slug(t.brand)))):null;
  const due={};NX.forEach(x=>{const t=cardFor(x);if(t&&!x.dn&&(!due[t.id]||x.n<due[t.id].n))due[t.id]=x});
@@ -589,13 +600,10 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  return `<div style="margin:6px 0 16px"><div class="sc" style="font-size:20px;line-height:1.2">${greet},</div><h1>Katie</h1></div>
  <div class="hero"><div class="big">${money(waiting)}</div><p>${T.invoice&&T.agreed?`${money(T.invoice)} to invoice · ${money(T.agreed)} in agreed deals still to film`:T.invoice?"earned, invoice not sent yet":"in agreed deals still to film"}</p>
  <p style="margin-top:8px;color:var(--gold);font-weight:700">${yourN?`${yourN} to-do${yourN>1?"s":""} for Katie`:"Nothing on your list"}${wd?` · ${wd} done this week`:""}</p></div>
- ${vHub()}
  ${vTools(mine,general)}
  ${fold("t-need","Your turn",[...eNow,...eUnd,...eSoon].map(showE).join("")+(eLater.length?fold("t-later","Later",eLater.map(showE).join(""),eLater.length,false):"")+(snz.length?fold("t-snz","Snoozed",snz.map(t=>vTodo(t)).join(""),snz.length,false):"")||`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`,yourN||null,true)}
  ${W.length?fold("t-wait","Waiting on them",W.map(e=>e.t?vTodo(e.t,false,due[e.t.id]):dueCard(e.x)).join(""),W.length,false):""}
  ${dn.length?fold("t-done","Done",dn.map(t=>vTodo(t)).join(""),dn.length,false):""}
- ${chFresh?fold("t-chg","Since yesterday",ch.items.slice(0,5).map(x=>`<div class="chg ${esc(x.kind||"")}">${esc(x.text)}</div>`).join(""),Math.min(5,ch.items.length),false):""}
- ${vAlerts()}
  ${last?`<p class="muted" style="text-align:center;font-size:12.5px">Claude last checked your email ${new Date(last).toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"})}.</p>`:""}`}
 
 
@@ -766,9 +774,9 @@ function searchAll(q){const w=q.toLowerCase().split(/\s+/).filter(Boolean);if(!w
  (D.today||[]).forEach(t=>add("To do",t.title,t.offer,T("today"),[t.brand,t.ask,t.detail].join(" ")));
  dealsAll().forEach(d=>add("Deal",d.brand,[d.stage,d.amount?money(d.amount):""].filter(Boolean).join(" · "),T("money"),[d.what,d.next,d.via,d.note].join(" ")));
  (D.inbox||[]).forEach(i=>add("Email",i.brand,i.ask,()=>{tab="inbox";inboxV="mail"},[i.from,i.offer].join(" ")));
- plan().forEach(p=>add("Planned Reel",p.title,fmtD(p.date),()=>{tab="posts"},p.pillar));
- (D.ideas||[]).forEach(x=>add("Idea",x.idea,x.hook,()=>{tab="ideas";ideaF="content"},[x.pillar,x.format].join(" ")));
- (D.series||[]).forEach(x=>add("Series",x.name,x.cadence,()=>{tab="ideas";ideaF="series"},[x.format,x.why].join(" ")));
+ plan().forEach(p=>add("Planned Reel",p.title,fmtD(p.date),()=>{tab="posts";postF="plan"},p.pillar));
+ (D.ideas||[]).forEach(x=>add("Idea",x.idea,x.hook,()=>{tab="posts";postF="ideas"},[x.pillar,x.format].join(" ")));
+ (D.series||[]).forEach(x=>add("Series",x.name,x.cadence,()=>{tab="posts";postF="series"},[x.format,x.why].join(" ")));
  (D.pitch||[]).forEach(x=>add("Pitch",x.brand,x.next,T("pitch"),[x.cat,x.why].join(" ")));
  ((D.igcomments||{}).items||[]).filter(c=>!igc()[c.id]).forEach(c=>add("Comment",c.user?"@"+c.user:"Comment",c.text,()=>{tab="inbox";inboxV="comments"},c.post));
  (D.links||[]).forEach(x=>add("File",x.t,x.d,()=>{window.open(safeUrl(x.u),"_blank","noopener");return true}));return out.slice(0,40)}
@@ -847,6 +855,12 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  const byType={};uniq.forEach(p=>{const t=p.type||"Other";(byType[t]=byType[t]||[]).push(p)});
  const lastAcc=ents.length?ents[ents.length-1].account:null;
  const ck=D.checklist||[],ckDone=ck.filter(c=>doneMap()[c.id]).length;
+ const moreX=[vAudience(),vComments(uniq),uniq.length?fold("g-top","Top posts by views",`<table style="margin-top:8px"><tr><th>Post</th><th class="r">Views</th><th class="r">Saves+shares /1K</th></tr>${top.map(p=>`<tr><td>${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${esc(p.type)}</div>${p.id&&((D.insights||{}).perPost||{})[p.id]?`<div style="font-size:13px;margin-top:4px">${esc(D.insights.perPost[p.id])}</div>`:""}</td><td class="r">${k(p.views||0)}</td><td class="r">${ss(p).toFixed(1)}</td></tr>`).join("")}</table>
+ <table style="margin-top:14px"><tr><th>Format</th><th class="r">Posts</th><th class="r">Avg views</th></tr>${Object.entries(byType).map(([t,a])=>`<tr><td>${esc(t)}</td><td class="r">${a.length}</td><td class="r">${k(a.reduce((x,p)=>x+(p.views||0),0)/a.length)}</td></tr>`).join("")}</table>
+ <p class="muted" style="margin:10px 0 0">Saves and shares per 1,000 views shows which posts people value enough to keep or send.</p>`,null,false):"",s.pillars?`${fold("g-pil","Your 3 pillars",`${s.pillars.map((p,i)=>`<div class="pillar"><span class="num">${i+1}</span><b>${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,s.pillars.length,false)}
+ ${(s.notYet||[]).length?fold("g-not","Pillars to hold off on",`${(s.notYet||[]).map(p=>`<div class="pillar"><b style="font-size:17px">${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,(s.notYet||[]).length,false):""}`:"",s.headline?fold("g-take","Honest take",`<div class="take" style="margin:6px 0 0;font-size:16px">${esc(s.headline)}</div>
+ <table style="margin-top:12px">${(s.evidence||[]).map(e=>`<tr><td>${esc(e[0])}</td><td class="r">${esc(e[1])}</td></tr>`).join("")}</table><p class="muted" style="margin:8px 0 0">${esc(s.evidenceNote||"")}</p>`,null,false):"",ck.length?`${fold("g-ck","Ready for management",`<div class="row"><div class="muted">${ckDone} of ${ck.length} done</div><div class="muted">${Math.round(ckDone/ck.length*100)}%</div></div><div class="bar" style="margin-bottom:8px"><i style="width:${ckDone/ck.length*100}%;background:var(--sage)"></i></div>
+ ${ck.map(c=>{const on=!!doneMap()[c.id];return `<div class="item${on?" done":""}" style="padding:6px 0;border-top:1px solid var(--line)"><button class="chkwrap" data-done="${esc(c.id)}" aria-label="Mark done"><span class="chk${on?" on":""}"></span></button><div class="it" style="padding-top:6px"><div class="t" style="font-weight:500">${esc(c.t)}</div>${c.n&&!on?`<div class="d" style="margin-top:2px">${esc(c.n)}</div>`:""}</div></div>`}).join("")}`,`${ckDone}/${ck.length}`,false)}`:""].join("");
  return `<h1 style="margin:6px 0 4px">Grow</h1>
  <div class="hero" style="margin-top:14px"><div class="row"><div><div class="big">${k(F.f)}</div><p>followers${F.at?` · ${fmtD(F.at)}`:""}</p></div>${ft?`<div style="text-align:right"><div class="sc" style="font-size:14px">goal</div><b style="font-weight:800;font-size:24px;color:var(--navy)">${k(ft)}</b><div class="muted" style="font-size:12px">by ${fmtD((g.followers||{}).by)}</div></div>`:""}</div>${ft?`<div class="bar"><i style="width:${pct}%"></i></div>`:""}</div>
  ${vIg()}
@@ -854,20 +868,10 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  <div class="tiles">${lastAcc?`<div class="tile"><b>${k(lastAcc.reach30||0)}</b><span>30-day reach</span></div><div class="tile"><b>${k(lastAcc.reach7||0)}</b><span>7-day reach</span></div>`:`<div class="tile"><b>–</b><span>30-day reach</span></div><div class="tile"><b>–</b><span>7-day reach</span></div>`}${(D.igstats||{}).profileViews7?`<div class="tile"><b>${k(D.igstats.profileViews7)}</b><span>7-day visits</span></div>`:""}</div>
  ${g.note&&g.suggested&&!igOn()?`<p class="muted" style="margin:0 0 6px">${esc(g.note)}</p>`:""}${igOn()?"":`<button class="btn" id="editGoals">Change goals</button>`}
  ${vPulse(uniq)}
- ${vAudience()}
- ${vComments(uniq)}
+ ${s.pillars?fold("g-do","Do this",`<ul style="margin:8px 0 0;padding-left:18px">${(s.moves||[]).map(m=>`<li style="margin:6px 0">${esc(m)}</li>`).join("")}</ul>`,(s.moves||[]).length,true):""}
+ ${moreX?fold("g-more","Details",moreX,null,false):""}
 
- ${uniq.length?fold("g-top","Top posts by views",`<table style="margin-top:8px"><tr><th>Post</th><th class="r">Views</th><th class="r">Saves+shares /1K</th></tr>${top.map(p=>`<tr><td>${esc(p.caption)}<div class="muted" style="font-size:12px">${esc(p.date)} · ${esc(p.type)}</div>${p.id&&((D.insights||{}).perPost||{})[p.id]?`<div style="font-size:13px;margin-top:4px">${esc(D.insights.perPost[p.id])}</div>`:""}</td><td class="r">${k(p.views||0)}</td><td class="r">${ss(p).toFixed(1)}</td></tr>`).join("")}</table>
- <table style="margin-top:14px"><tr><th>Format</th><th class="r">Posts</th><th class="r">Avg views</th></tr>${Object.entries(byType).map(([t,a])=>`<tr><td>${esc(t)}</td><td class="r">${a.length}</td><td class="r">${k(a.reduce((x,p)=>x+(p.views||0),0)/a.length)}</td></tr>`).join("")}</table>
- <p class="muted" style="margin:10px 0 0">Saves and shares per 1,000 views shows which posts people value enough to keep or send.</p>`,null,false):""}
- ${s.pillars?`${fold("g-pil","Your 3 pillars",`${s.pillars.map((p,i)=>`<div class="pillar"><span class="num">${i+1}</span><b>${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,s.pillars.length,false)}
- ${(s.notYet||[]).length?fold("g-not","Pillars to hold off on",`${(s.notYet||[]).map(p=>`<div class="pillar"><b style="font-size:17px">${esc(p.name)}</b><div class="muted" style="margin-top:4px">${esc(p.why)}</div></div>`).join("")}`,(s.notYet||[]).length,false):""}
- ${fold("g-do","Do this",`<ul style="margin:8px 0 0;padding-left:18px">${(s.moves||[]).map(m=>`<li style="margin:6px 0">${esc(m)}</li>`).join("")}</ul>`,(s.moves||[]).length,true)}`:""}
- ${s.headline?fold("g-take","Honest take",`<div class="take" style="margin:6px 0 0;font-size:16px">${esc(s.headline)}</div>
- <table style="margin-top:12px">${(s.evidence||[]).map(e=>`<tr><td>${esc(e[0])}</td><td class="r">${esc(e[1])}</td></tr>`).join("")}</table><p class="muted" style="margin:8px 0 0">${esc(s.evidenceNote||"")}</p>`,null,false):""}
- ${ck.length?`${fold("g-ck","Ready for management",`<div class="row"><div class="muted">${ckDone} of ${ck.length} done</div><div class="muted">${Math.round(ckDone/ck.length*100)}%</div></div><div class="bar" style="margin-bottom:8px"><i style="width:${ckDone/ck.length*100}%;background:var(--sage)"></i></div>
- ${ck.map(c=>{const on=!!doneMap()[c.id];return `<div class="item${on?" done":""}" style="padding:6px 0;border-top:1px solid var(--line)"><button class="chkwrap" data-done="${esc(c.id)}" aria-label="Mark done"><span class="chk${on?" on":""}"></span></button><div class="it" style="padding-top:6px"><div class="t" style="font-weight:500">${esc(c.t)}</div>${c.n&&!on?`<div class="d" style="margin-top:2px">${esc(c.n)}</div>`:""}</div></div>`}).join("")}`,`${ckDone}/${ck.length}`,false)}`:""}
- ${igOn()?`<details class="fold" data-k="g-backup"${OPEN["g-backup"]?" open":""}><summary>Backup: add numbers from Muse</summary><div class="fb"><p class="muted" style="margin:6px 0">Only needed if Instagram stops sending numbers.</p>`:""}
+ ${igOn()&&!MUSE?"":` ${igOn()?`<details class="fold" data-k="g-backup"${OPEN["g-backup"]?" open":""}><summary>Backup: add numbers from Muse</summary><div class="fb"><p class="muted" style="margin:6px 0">Only needed if Instagram stops sending numbers.</p>`:""}
  <details class="fold" data-k="g-muse"${("g-muse" in OPEN?OPEN["g-muse"]:!ents.length&&!igOn())?" open":""}><summary>${igOn()?"This week's numbers":"Add this week's numbers from Muse"}</summary><div class="fb">
  <ol class="muted" style="padding-left:18px;margin:10px 0"><li>Copy the question and send it to Muse in Instagram.</li><li>Copy Muse's whole answer and paste it below.</li></ol>
  <button class="btn" id="copyQ">Copy the Muse question</button>
@@ -879,7 +883,7 @@ function vGrow(){const g=D.goals||{},s=D.strategy||{},F=latestFollowers();const 
  <button class="btn" id="copyAQ">Copy the audience question</button>
  <textarea id="audIn" placeholder="Paste Muse's audience answer here" style="margin-top:10px"></textarea>
  <button class="btn p" id="audPaste" style="margin-top:10px;width:100%">Save audience</button>
- <div class="muted" style="margin-top:8px">${a?`Last saved ${fmtD(a.date)}.`:"Nothing saved yet."}</div></div></details>`})()}${igOn()?"</div></details>":""}`}
+ <div class="muted" style="margin-top:8px">${a?`Last saved ${fmtD(a.date)}.`:"Nothing saved yet."}</div></div></details>`})()}${igOn()?"</div></details>":""}`}`}
 
 const pkey=p=>p.date+"|"+p.caption;
 function pillarNames(){const ps=((D.strategy||{}).pillars||[]).map(p=>p.name);return ps.length?ps:["Mom + army wife life","Fitness journey","Social media growth"]}
@@ -929,13 +933,15 @@ function vReport(uniq){const st=D.stats||{},pur=st.purpose||{},cl=(D.reports&&ty
   <div class="muted" style="font-size:13px;margin-top:8px">${nums.map(([a,b])=>`${b} ${a}`).join(" · ")}</div>
   ${J?`<div style="margin-top:10px"><span class="pill ${J.score}">${esc(J.verdict)}</span></div><div class="take"><em>Plain English</em>${esc(c&&c.verdict?c.verdict:J.line+(J.pattern?" "+J.pattern:""))}${c&&c.next?`<br><b>Next:</b> ${esc(c.next)}`:""}</div>`:""}</div>`}).join(""),null,false)}${guide}`}
 // Posts: the content planner and scheduled posts live here only, so Today stays brand and money work.
-function vPosts(){return `<h1 style="margin:6px 0 4px">Posts</h1>${vPlanner()}`}
-function vIdeas(){const ideas=D.ideas||[],series=D.series||[];
+function vPosts(){const ideas=D.ideas||[],series=D.series||[];
+ const chip=(id,l,n)=>`<button class="chip${postF===id?" on":""}" data-pf2="${id}">${l} · ${n}</button>`;
+ return `<h1 style="margin:6px 0 4px">Posts</h1><div class="chips" style="margin-top:12px">${chip("plan","Planned",plan().filter(p=>p.status!=="posted").length)}${chip("ideas","Ideas",ideas.length)}${chip("series","Series",series.length)}</div>
+ ${postF==="plan"?vPlanner():(ideaF=postF==="series"?"series":"content",vIdeas(true))}`}
+function vIdeas(inPosts){const ideas=D.ideas||[],series=D.series||[];
  const names=pillarNames(),groups=[...names,...[...new Set(ideas.map(x=>x.pillar))].filter(n=>!names.includes(n))];
  const chip=(id,l,n)=>`<button class="chip${ideaF===id?" on":""}" data-idf="${id}">${l} · ${n}</button>`;
  const card=x=>{const id="idea-"+(x.id||x.idea),on=!!doneMap()[id];return `<div class="card item${on?" done":""}"><button class="chkwrap" data-done="${esc(id)}" aria-label="Mark posted"><span class="chk${on?" on":""}"></span></button><div class="it"><div class="row"><div class="t">${esc(x.idea)}</div>${x.tag?`<span class="pill${/ask/i.test(x.tag)?" n":/helpful/i.test(x.tag)?" g":""}">${esc(x.tag)}</span>`:""}</div>${on?"":`<div class="take" style="font-style:normal">“${esc(x.hook)}”</div><div class="d">${esc(x.format||"")}</div>${x.why?`<div class="muted" style="font-size:13px;margin-top:6px">${esc(x.why)}</div>`:""}${x.money?`<div class="muted" style="font-size:13px;margin-top:4px">Money angle: ${esc(x.money)}</div>`:""}${plan().some(p=>p.idea===id)?`<div class="muted" style="font-size:13px;margin-top:6px">On your plan</div>`:`<div class="links"><button class="btn" data-planidea="${esc(id)}">Plan it</button></div>`}`}</div></div>`};
- return `<h1 style="margin:6px 0 4px">Ideas</h1>
- <div class="chips" style="margin-top:12px">${chip("content","Ideas",ideas.length)}${chip("series","Series",series.length)}</div>
+ return `${inPosts?"":`<h1 style="margin:6px 0 4px">Ideas</h1><div class="chips" style="margin-top:12px">${chip("content","Ideas",ideas.length)}${chip("series","Series",series.length)}</div>`}
  ${ideaF!=="series"?`${groups.map(g=>{const xs=ideas.filter(x=>x.pillar===g);return xs.length?fold("id-"+slug(g),esc(g),xs.map(card).join(""),xs.filter(x=>!doneMap()["idea-"+(x.id||x.idea)]).length,g===groups[0]):""}).join("")}${vOutliers()}`
  :`<p class="muted" style="margin-top:0">For the 9 months Stephen is deployed.</p>${series.map(x=>`<details class="card offer"><summary><div class="row"><h3>${esc(x.name)}</h3><span class="pill t">${esc(x.cadence)}</span></div><div class="muted" style="margin-top:4px">${esc(x.pillar)}</div><div class="hint">Show more</div></summary><div><div class="muted" style="margin-top:4px">${esc(x.format)}</div><div style="margin-top:8px;font-size:14.5px">${esc(x.why)}</div>${(x.episodes||[]).length?`<ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px">${x.episodes.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:""}</div></details>`).join("")}${typeof D.seriesNote==="string"?`<div class="card"><div class="take" style="margin:0"><em>Safety</em>${esc(D.seriesNote.replace(/^Safety note while he's gone: /,""))}</div></div>`:""}`}`}
 
@@ -1052,7 +1058,7 @@ async function alertsKeep(){if(!AL.on||!canPush()||Date.now()-AL.on<20*36e5||ale
 const vAlerts=()=>!AL.on&&!AL.no&&canPush()?`<div class="card"><b>Get alerts on this phone</b><div class="muted" style="font-size:14.5px;margin:4px 0 10px">A ping when a paid offer lands, a deadline is close or a brand pays.</div><div class="links"><button class="btn p" data-alon>Turn on alerts</button><button class="btn" data-alno>Not now</button></div></div>`:"";
 const alertLine=()=>!canPush()?"open Katie HQ from your Home Screen to turn them on.":AL.on?`on for this phone. <button class="lnk" id="alOff">Turn off</button>`:`off on this phone. <button class="lnk" id="alOn">Turn on</button>`;
 // Where a tapped alert lands.
-function goTo(g){if(!D||!g)return;const id=(/^mail-(\d{5,20})$/.exec(g)||[])[1];document.querySelectorAll(".sheet").forEach(x=>x.remove());tab=id?"inbox":["today","money","inbox","posts","pitch"].includes(g)?g:"today";if(tab==="inbox"){inboxV="mail";localStorage.setItem("kcc_iv",inboxV)}
+function goTo(g){if(!D||!g)return;const id=(/^mail-(\d{5,20})$/.exec(g)||[])[1];document.querySelectorAll(".sheet").forEach(x=>x.remove());tab=id?"inbox":g==="ideas"?(postF="ideas","posts"):["today","money","inbox","posts","grow","pitch"].includes(g)?g:"today";if(tab==="inbox"){inboxV="mail";localStorage.setItem("kcc_iv",inboxV)}
  localStorage.setItem(LT,tab);render();window.scrollTo(0,0);load(true);if(id&&MAILT)mailSheet(id)}
 
 // ---------- Pitches: she edits, then taps Send twice ----------
@@ -1090,11 +1096,13 @@ function settings(){const last=Object.values(UPD).sort().pop()||"";
  <p class="muted">Lost your passcode? Ask Claude to reset it. Nothing here gets erased.</p>
  <p class="muted">Email: ${MAILT?`connected on this phone. <button class="lnk" id="mailOff">Disconnect</button>`:`not connected on this phone. <button class="lnk" id="mailOn">Connect</button>`}</p>
  <p class="muted">Alerts: ${alertLine()}</p>
+ ${igOn()?`<p class="muted">Instagram numbers come in on their own. <button class="lnk" id="museGo">Add numbers from Muse instead</button></p>`:""}
  <div class="links"><button class="btn" id="refresh">Refresh now</button><button class="btn" id="lock">Lock this phone</button><button class="btn p" id="close">Close</button></div></div>`;
  document.body.appendChild(el);el.onclick=e=>{if(e.target===el||e.target.id==="close")el.remove()};
  const mOn=el.querySelector("#mailOn"),mOff=el.querySelector("#mailOff");if(mOn)mOn.onclick=()=>{el.remove();connectSheet()};
  if(mOff)mOff.onclick=async()=>{if(!armed(mOff,"Tap again to disconnect"))return;const j=await mailAct("disconnect",{});if(!j.ok&&j.error!=="connect"){toast(mailErr(j.error));return}MAILT="";localStorage.removeItem("kcc_mail");RECENT=null;dropQuiet();el.remove();render();toast("Email disconnected.")};
  const aOn=el.querySelector("#alOn"),aOff=el.querySelector("#alOff");if(aOn)aOn.onclick=()=>alertsOn(aOn);if(aOff)aOff.onclick=()=>alertsOff(aOff);
+ const mg=el.querySelector("#museGo");if(mg)mg.onclick=()=>{el.remove();MUSE=true;tab="grow";OPEN["g-backup"]=true;render();setTimeout(()=>{const m=document.querySelector("[data-k=g-backup]");if(m)m.scrollIntoView({behavior:"smooth"})},50)};
  el.querySelector("#refresh").onclick=async()=>{el.remove();if(await load())toast("Up to date.")};
  el.querySelector("#lock").onclick=()=>{localStorage.removeItem(LK);localStorage.removeItem(LD);dropQuiet();PASS="";D=null;el.remove();renderGate("")}}
 
@@ -1189,7 +1197,8 @@ async function saveAudience(){const txt=$("#audIn").value;const a={date:iso(),ag
 
 
 function render(){if(!D)return;
- const views={today:vToday,money:vMoney,inbox:vInbox,posts:vPosts,ideas:vIdeas,grow:vGrow,pitch:vPitch};if(!views[tab])tab="today";
+ if(tab==="ideas"){tab="posts";postF="ideas"}
+ const views={today:vToday,money:vMoney,inbox:vInbox,posts:vPosts,grow:vGrow,pitch:vPitch};if(!views[tab])tab="today";
  const y=tab===render.last?window.scrollY:0;render.last=tab;
  render.pending=false;document.getElementById("app").innerHTML=`${band()}<div class="wrap">${views[tab]()}</div>${nav()}`;
  window.scrollTo(0,y);
@@ -1207,6 +1216,7 @@ function render(){if(!D)return;
  document.querySelectorAll("[data-iv]").forEach(b=>b.onclick=()=>{inboxV=b.dataset.iv;localStorage.setItem("kcc_iv",inboxV);render()});
  document.querySelectorAll("[data-if]").forEach(b=>b.onclick=()=>{inboxF=b.dataset.if;render()});
  document.querySelectorAll("[data-idf]").forEach(b=>b.onclick=()=>{ideaF=b.dataset.idf;render()});
+ document.querySelectorAll("[data-pf2]").forEach(b=>b.onclick=()=>{postF=b.dataset.pf2;render()});
  document.querySelectorAll("[data-purpose]").forEach(sel=>sel.onchange=()=>{const st={...(D.stats||{})};st.purpose={...(st.purpose||{}),[sel.dataset.purpose]:sel.value};put("stats",st);render()});
  document.querySelectorAll("[data-tag]").forEach(sel=>sel.onchange=()=>{if(!sel.value)return;const st={...(D.stats||{})};st.tags={...(st.tags||{}),[sel.dataset.tag]:sel.value};put("stats",st);render()});
  document.querySelectorAll("[data-mine]").forEach(b=>b.onclick=()=>{const m=(D.mytasks||[]).slice();const i=+b.dataset.mine;if(m[i]&&m[i].done&&!tap2(b,"Tap again to undo"))return;m[i]={...m[i],done:!m[i].done};put("mytasks",m);render()});
@@ -1218,7 +1228,7 @@ function render(){if(!D)return;
  document.querySelectorAll("[data-con]").forEach(b=>b.onclick=()=>conSheet(b.dataset.con));
  document.querySelectorAll("[data-alon]").forEach(b=>b.onclick=()=>alertsOn(b));
  document.querySelectorAll("[data-alno]").forEach(b=>b.onclick=()=>{saveAL({no:1});render();toast("You can turn them on in Settings.")});
- document.querySelectorAll("[data-hub]").forEach(b=>b.onclick=()=>{const g=b.dataset.hub;if(g==="plan"){tab="posts"}else{tab="inbox";inboxV=g;localStorage.setItem("kcc_iv",g)}localStorage.setItem(LT,tab);render();window.scrollTo(0,0)});
+ document.querySelectorAll("[data-hub]").forEach(b=>b.onclick=()=>{const g=b.dataset.hub;if(g==="plan"){tab="posts";postF="plan"}else{tab="inbox";inboxV=g;localStorage.setItem("kcc_iv",g)}localStorage.setItem(LT,tab);render();window.scrollTo(0,0)});
  {const rc=$("#recent");if(rc)rc.addEventListener("toggle",()=>{if(rc.open&&!RECENT)loadRecent();else if(!rc.open)RECENT=null})}
  $("#syncBtn").onclick=async()=>{$("#syncBtn").textContent="Syncing…";LASTJ="";if(await load())toast(Object.keys(Q).length?"Still syncing.":"Up to date.");else refreshBand()};
  document.querySelectorAll("details[data-k]").forEach(d=>d.addEventListener("toggle",()=>{OPEN[d.dataset.k]=d.open;try{localStorage.setItem("kcc_open",JSON.stringify(OPEN))}catch(e){}}));
