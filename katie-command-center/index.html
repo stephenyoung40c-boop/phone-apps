@@ -404,8 +404,8 @@ function dealSheet(key){const d=key?dealsAll().find(x=>x.key===key):null;const i
   else{M.edits={...M.edits,[key]:f};done(M,"Saved.")}};
  if(!isNew){
   g("#dPaidNow").onclick=()=>{const M=mineDeals();const f={stage:"Paid",paidOn:iso(),at:iso(),next:""};if(d.mine)M.added=M.added.map(x=>x.key===key?{...x,...f}:x);else M.edits={...M.edits,[key]:{...(M.edits[key]||{}),...f}};done(M,"Marked paid.")};
-  const r=g("#dReset");if(r)r.onclick=()=>{const M=mineDeals();const e={...M.edits};delete e[key];M.edits=e;done(M,"Back to Claude's version.")};
-  g("#dHide").onclick=()=>{const M=mineDeals();if(d.mine)M.added=M.added.filter(x=>x.key!==key);else M.hidden={...M.hidden,[key]:iso()};done(M,"Removed.")};}
+  const r=g("#dReset");if(r)r.onclick=()=>{if(!tap2(r,"Tap again to undo"))return;const M=mineDeals();const e={...M.edits};delete e[key];M.edits=e;done(M,"Back to Claude's version.")};
+  g("#dHide").onclick=()=>{if(!tap2(g("#dHide"),"Tap again to remove"))return;const M=mineDeals();if(d.mine)M.added=M.added.filter(x=>x.key!==key);else M.hidden={...M.hidden,[key]:iso()};done(M,"Removed.")};}
 }
 /* ---------- Money calendar ---------- */
 const ym=s=>String(s||"").slice(0,7);
@@ -466,6 +466,7 @@ function schedSheet(id){const p=plan().find(x=>x.id===id);if(!p)return;const cap
  el.querySelector("#sgo").onclick=async()=>{const f=el.querySelector("#sf").files[0],sp=el.querySelector("#sp"),go=el.querySelector("#sgo");
   if(!f){toast("Pick the Reel or photo first.");return}
   const at=new Date(el.querySelector("#sd").value+"T"+(el.querySelector("#st").value||"19:00"));if(!(at>Date.now()+60e3)){toast("Pick a time later than now.");return}
+  if(!armed(go,"Tap again to schedule"))return;clearTimeout(go._t);
   let blob=f,ext,type;
   if(/^image\//.test(f.type)){try{const j=await toJpeg(f);blob=j.blob;if(!j.ratioOk)toast("Instagram may crop this photo. 4:5 to 1.91:1 posts as is.")}catch(e){toast("That photo couldn't be read. Try a JPEG.");return}ext="jpg";type="image/jpeg"}
   else if(/quicktime/.test(f.type)||/\.mov$/i.test(f.name)){ext="mov";type="video/quicktime"}else{ext="mp4";type="video/mp4"}
@@ -475,7 +476,7 @@ function schedSheet(id){const p=plan().find(x=>x.id===id);if(!p)return;const cap
    await putFile(j.upload,blob,type,pc=>{sp.textContent="Uploading "+pc+"%"});
    const sched={path:j.path,url:j.url,type:ext==="jpg"?"photo":"reel",caption:el.querySelector("#sc").value.trim(),at:at.toISOString(),ok:true,set:new Date().toISOString()};
    savePlan(plan().map(x=>x.id===id?{...x,sched,date:isoD(at)}:x));el.remove();toast("Scheduled for "+whenTxt(at)+".")}
-  catch(e){go.disabled=false;go.textContent="Schedule it";toast(e.message==="offline"?"Offline. Try again on Wi-Fi.":"The upload didn't finish. Try again.")}}}
+  catch(e){go.disabled=false;delete go.dataset.armed;go.style.background=go.style.borderColor=go.style.color="";go.textContent="Schedule it";toast(e.message==="offline"?"Offline. Try again on Wi-Fi.":"The upload didn't finish. Try again.")}}}
 async function schedCancel(id){const p=plan().find(x=>x.id===id);if(!p||!p.sched)return;const path=p.sched.path;savePlan(plan().map(x=>{if(x.id!==id)return x;const y={...x};delete y.sched;return y}));
  try{await fetch(IGFN+"/unschedule",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:PASS,path})})}catch(e){}toast("Unscheduled.")}
 
@@ -778,6 +779,9 @@ function vDMs(){const M=D.igdms;if(!M||!(D.ig||{}).connected)return"";const H=ig
 // Two taps to send or hide: the first tap asks, the second does it (Stephen, Dec 19).
 function armed(b,ask){if(b.dataset.armed)return true;const was=b.textContent;b.dataset.armed="1";b.textContent=ask;b.style.background="var(--rust)";b.style.borderColor="var(--rust)";b.style.color="#fff";
  clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.armed;b.textContent=was;b.style.background=b.style.borderColor=b.style.color=""},5000);return false}
+// Two taps for anything that undoes or removes: the first tap asks, the second does it. Checkboxes get a rust ring and a toast.
+function tap2(b,ask){if(!b.classList.contains("chkwrap"))return armed(b,ask);if(b.dataset.armed)return true;b.dataset.armed="1";b.style.outline="3px solid var(--rust)";b.style.outlineOffset="2px";b.style.borderRadius="10px";toast(ask);
+ clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.armed;b.style.outline=""},5000);return false}
 async function igAct(route,body){try{const r=await fetch(IGFN+"/"+route,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:PASS,...body})});return await r.json()}catch(e){return{ok:false,error:"offline"}}}
 async function copyOpen(text,url){try{await navigator.clipboard.writeText(text)}catch(e){}if(url)window.open(url,"_blank","noopener")}
 
@@ -1148,12 +1152,12 @@ function render(){if(!D)return;
  render.pending=false;document.getElementById("app").innerHTML=`${band()}<div class="wrap">${views[tab]()}</div>${nav()}`;
  window.scrollTo(0,y);
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;localStorage.setItem(LT,tab);render()});
- document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>toggleDone(b.dataset.done));
- document.querySelectorAll("[data-said]").forEach(b=>b.onclick=()=>saidSet(b.dataset.sid,b.dataset.said,b.dataset.sitem));
- document.querySelectorAll("[data-ign]").forEach(b=>b.onclick=()=>ignore(b.dataset.ign));
+ document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>{if(isDone(b.dataset.done)&&!tap2(b,"Tap again to undo"))return;toggleDone(b.dataset.done)});
+ document.querySelectorAll("[data-said]").forEach(b=>b.onclick=()=>(b.dataset.said==="x"&&!tap2(b,"Tap again to undo"))||saidSet(b.dataset.sid,b.dataset.said,b.dataset.sitem));
+ document.querySelectorAll("[data-ign]").forEach(b=>b.onclick=()=>{if(doneMap()[b.dataset.ign]&&!tap2(b,"Tap again to undo"))return;ignore(b.dataset.ign)});
  document.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>{b.disabled=true;ask(b.dataset.ask,b.dataset.item,b.dataset.title,"")});
  document.querySelectorAll("[data-snz]").forEach(b=>b.onclick=()=>snooze(b.dataset.snz,+b.dataset.days));
- document.querySelectorAll("[data-unsnz]").forEach(b=>b.onclick=()=>unsnooze(b.dataset.unsnz));
+ document.querySelectorAll("[data-unsnz]").forEach(b=>b.onclick=()=>{if(!tap2(b,"Tap again to bring back"))return;unsnooze(b.dataset.unsnz)});
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeAsk(b.dataset.close));
  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const r=answers()[b.dataset.copy]||{};try{await navigator.clipboard.writeText(r.draft||"");toast("Copied. Paste it into your reply.")}catch(e){toast("Press and hold the text to copy it.")}});
  const af=$("#askForm");if(af)af.onsubmit=e=>{e.preventDefault();const v=$("#askIn").value.trim();if(!v)return;ask("note","","",v)};
@@ -1162,7 +1166,7 @@ function render(){if(!D)return;
  document.querySelectorAll("[data-idf]").forEach(b=>b.onclick=()=>{ideaF=b.dataset.idf;render()});
  document.querySelectorAll("[data-purpose]").forEach(sel=>sel.onchange=()=>{const st={...(D.stats||{})};st.purpose={...(st.purpose||{}),[sel.dataset.purpose]:sel.value};put("stats",st);render()});
  document.querySelectorAll("[data-tag]").forEach(sel=>sel.onchange=()=>{if(!sel.value)return;const st={...(D.stats||{})};st.tags={...(st.tags||{}),[sel.dataset.tag]:sel.value};put("stats",st);render()});
- document.querySelectorAll("[data-mine]").forEach(b=>b.onclick=()=>{const m=(D.mytasks||[]).slice();const i=+b.dataset.mine;m[i]={...m[i],done:!m[i].done};put("mytasks",m);render()});
+ document.querySelectorAll("[data-mine]").forEach(b=>b.onclick=()=>{const m=(D.mytasks||[]).slice();const i=+b.dataset.mine;if(m[i]&&m[i].done&&!tap2(b,"Tap again to undo"))return;m[i]={...m[i],done:!m[i].done};put("mytasks",m);render()});
  const am=$("#addMine");if(am)am.onsubmit=e=>{e.preventDefault();const v=$("#mineIn").value.trim();if(!v)return;const m=Array.isArray(D.mytasks)?D.mytasks.slice():[];m.push({t:v,done:false,at:new Date().toISOString().slice(0,10)});put("mytasks",m);render()};
  const cm=$("#clearMine");if(cm)cm.onclick=()=>{put("mytasks",(D.mytasks||[]).filter(m=>!m.done));render()};
  $("#gear").onclick=settings;
@@ -1186,12 +1190,12 @@ function render(){if(!D)return;
  const qc=$("#qCopy");if(qc)qc.onclick=async()=>{try{await navigator.clipboard.writeText(quoteCalc().text);toast("Copied. Paste it into your reply.")}catch(e){toast("Press and hold the quote to copy it.")}};
  const qx=$("#qClear");if(qx)qx.onclick=()=>{QS={src:QS.src,qty:{},add:{},m:1};saveQS();render()};
  const pf=$("#planForm");if(pf)pf.onsubmit=e=>{e.preventDefault();const t=$("#plT").value.trim();if(!t){toast("Add what the Reel is.");return}addPlan(t,$("#plP").value,$("#plD").value)};
- document.querySelectorAll("[data-pst]").forEach(b=>b.onclick=()=>{const s2=b.dataset.s;savePlan(plan().map(p=>p.id===b.dataset.pst?{...p,status:s2,postedOn:s2==="posted"?iso():undefined}:p));if(s2==="posted")toast("Nice. Logged as posted.")});
+ document.querySelectorAll("[data-pst]").forEach(b=>b.onclick=()=>{const s2=b.dataset.s;if(s2==="filmed"&&(plan().find(p=>p.id===b.dataset.pst)||{}).status==="posted"&&!tap2(b,"Tap again to undo"))return;savePlan(plan().map(p=>p.id===b.dataset.pst?{...p,status:s2,postedOn:s2==="posted"?iso():undefined}:p));if(s2==="posted")toast("Nice. Logged as posted.")});
  document.querySelectorAll("[data-psched]").forEach(b=>b.onclick=()=>schedSheet(b.dataset.psched));
- document.querySelectorAll("[data-schcancel]").forEach(b=>b.onclick=()=>schedCancel(b.dataset.schcancel));
+ document.querySelectorAll("[data-schcancel]").forEach(b=>b.onclick=()=>tap2(b,"Tap again to unschedule")&&schedCancel(b.dataset.schcancel));
  document.querySelectorAll("[data-schcopy]").forEach(b=>b.onclick=async()=>{const p=plan().find(x=>x.id===b.dataset.schcopy);try{await navigator.clipboard.writeText((p&&p.sched&&p.sched.caption)||"");toast("Caption copied.")}catch(e){toast("Press and hold the caption to copy it.")}});
  document.querySelectorAll("[data-pmove]").forEach(b=>b.onclick=()=>savePlan(plan().map(p=>{if(p.id!==b.dataset.pmove)return p;const d=pd(p.date);d.setDate(d.getDate()+1);return{...p,date:isoD(d)}})));
- document.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>savePlan(plan().filter(p=>p.id!==b.dataset.pdel)));
+ document.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>tap2(b,"Tap again to remove")&&savePlan(plan().filter(p=>p.id!==b.dataset.pdel)));
  document.querySelectorAll("[data-planidea]").forEach(b=>b.onclick=()=>{const x=(D.ideas||[]).find(i=>"idea-"+(i.id||i.idea)===b.dataset.planidea);if(x)addPlan(x.idea,x.pillar,null,b.dataset.planidea)});
  const ad=$("#addDeal");if(ad)ad.onclick=()=>dealSheet(null);
  const eg=$("#editGoals");if(eg)eg.onclick=goalsSheet;
