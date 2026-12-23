@@ -144,7 +144,7 @@ header .lede{color:var(--ink2);opacity:1}
 <section class="band" style="padding-bottom:4px"><div class="wrap"><details class="dnbox" id="dnbox"><summary><h2 class="dn">Do next</h2><span class="dnleft" id="dnleft"></span></summary>
 <ul class="tdl" id="tdl"></ul>
 <form class="tadd" id="tadd" autocomplete="off"><input id="tnew" placeholder="Add a to-do" aria-label="Add a to-do" enterkeyhint="done"><button type="submit">Add</button></form>
-<div class="tfoot"><button type="button" id="tclr">Remove checked</button><button type="button" id="trst">Start over</button><span>Saved on this phone</span></div>
+<div class="tfoot"><button type="button" id="tclr">Remove checked</button><button type="button" id="trst">Start over</button><span>Checks show on both phones</span></div>
 </details></div></section>
 <section class="band" style="padding-top:4px"><div class="wrap stack" id="live"><p style="color:var(--ink2)">Loading. If this stays, open it once with a connection.</p></div></section>
 <section class="band"><div class="wrap"><footer><p>After Feb 3, everything lives in <a href="https://charleston-life.vercel.app">Charleston Life</a>. Prices are as listed online and change. No passwords or account numbers live here.</p><p id="upd" style="opacity:.7"></p></footer></div></section>
@@ -156,7 +156,7 @@ document.getElementById("c2").textContent=left("2027-02-03");
 for(const li of document.querySelectorAll("#tl li")){const[y,m,d]=li.dataset.d.split("-").map(Number);if(new Date(y,m-1,d)<t)li.classList.add("past")}}
 </script>
 <script>
-(()=>{const SB="https://mazzewarqaggymzjbnll.supabase.co",SBK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1henpld2FycWFnZ3ltempibmxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2MjQ2MjgsImV4cCI6MjA5OTIwMDYyOH0.azsdRl514nmyO5z7i1H7gJ1fvn8rFSVuI7URjn11SJE",CK="otd-live-v1";
+(()=>{const SB="https://mazzewarqaggymzjbnll.supabase.co",SBK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1henpld2FycWFnZ3ltempibmxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2MjQ2MjgsImV4cCI6MjA5OTIwMDYyOH0.azsdRl514nmyO5z7i1H7gJ1fvn8rFSVuI7URjn11SJE",CK="otd-live-v1";window.__OTDSB={u:SB,k:SBK};
 const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const okHref=h=>/^(tel:|https:)/.test(h);
 const day=864e5,n0=new Date(),today=new Date(n0.getFullYear(),n0.getMonth(),n0.getDate());
@@ -177,18 +177,24 @@ const render=(c,at)=>{if(c)up(c);const box=document.getElementById("live");if(!b
  const u=document.getElementById("upd");if(u&&at){const d=new Date(at);u.textContent="Updated "+d.toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}};
 let cached=null;try{cached=JSON.parse(localStorage.getItem(CK))}catch(_){}
 if(cached&&cached.content){window.__OTD=cached.content;document.addEventListener("DOMContentLoaded",()=>render(cached.content,cached.at))}
-const pull=()=>fetch(SB+"/rest/v1/app_content?app=eq.out-the-door&select=content,updated_at",{headers:{apikey:SBK,Authorization:"Bearer "+SBK},cache:"no-store"})
+const pull=async()=>{if(window.otdPush)await window.otdPush();return fetch(SB+"/rest/v1/app_content?app=eq.out-the-door&select=content,updated_at",{headers:{apikey:SBK,Authorization:"Bearer "+SBK},cache:"no-store"})
  .then(r=>r.ok?r.json():Promise.reject(r.status)).then(rows=>{const row=rows&&rows[0];if(!row)return;
-  if(cached&&cached.at===row.updated_at){render(row.content,row.updated_at);return}
+  if(cached&&cached.at===row.updated_at){render(row.content,row.updated_at);if(window.otdTodos)window.otdTodos(row.content.todos);return}
   cached={content:row.content,at:row.updated_at};try{localStorage.setItem(CK,JSON.stringify(cached))}catch(_){}
-  window.__OTD=row.content;render(row.content,row.updated_at);if(window.otdTodos)window.otdTodos(row.content.todos)}).catch(()=>{});
+  window.__OTD=row.content;render(row.content,row.updated_at);if(window.otdTodos)window.otdTodos(row.content.todos)}).catch(()=>{})};
 addEventListener("load",pull);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()});
 })();
 </script>
 <script>
 (()=>{const KEY="otd-donext-v1",DEF0=[];let DEF=(window.__OTD&&Array.isArray(window.__OTD.todos))?window.__OTD.todos:DEF0;const $=i=>document.getElementById(i);
 const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(_){}const had=Array.isArray(L);if(!had)L=DEF.map(x=>({...x}));else L=L.map(x=>{const n=DEF.find(y=>y.id===x.id);return n?{...x,t:n.t,d:n.d,b:n.b,due:n.due,done:x.done||!!n.done}:x});
+// Listed to-dos follow the shared list in Supabase; P holds taps not saved there yet (e.g. offline)
+const PK=KEY+"_pending";let P={};try{P=JSON.parse(localStorage.getItem(PK))||{}}catch(_){}
+const saveP=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(_){}};
+let busy=null;
+const push=()=>busy||(busy=(async()=>{for(const id of Object.keys(P)){const v=P[id];try{const q=await fetch(window.__OTDSB.u+"/rest/v1/rpc/otd_check",{method:"POST",headers:{apikey:window.__OTDSB.k,Authorization:"Bearer "+window.__OTDSB.k,"Content-Type":"application/json"},body:JSON.stringify({p_id:id,p_done:v})});if(!q.ok)break;if(P[id]===v)delete P[id];saveP()}catch(_){break}}})().finally(()=>{busy=null}));
+window.otdPush=push;
+let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(_){}const had=Array.isArray(L);if(!had)L=DEF.map(x=>({...x}));else L=L.map(x=>{const n=DEF.find(y=>y.id===x.id);return n?{...x,t:n.t,d:n.d,b:n.b,due:n.due,done:n.id in P?P[n.id]:!!n.done}:x});
 const SK=KEY+"_seen";let S;try{S=JSON.parse(localStorage.getItem(SK))}catch(_){}if(!Array.isArray(S))S=had?L.map(x=>x.id).concat(["o1","o2","o3","o4","o5","d1","d2","d3","d4","d5","d6"]):[];
 DEF.forEach(d=>{if(!S.includes(d.id)&&!L.some(x=>x.id===d.id))L.push({...d})});S=[...new Set(S.concat(DEF.map(x=>x.id)))];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(L));localStorage.setItem(SK,JSON.stringify(S))}catch(_){}};save();
@@ -197,12 +203,12 @@ function draw(){const open=L.filter(x=>!x.done).length;const b=$("dnleft");b.tex
  const now=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());const late=x=>!x.done&&x.due&&x.due<now;
  const sorted=[...L.filter(x=>!x.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")),...L.filter(x=>x.done)];
  $("tdl").innerHTML=sorted.length?sorted.map(x=>`<li class="${x.done?"done":""}" data-id="${e(x.id)}"><label><input type="checkbox" ${x.done?"checked":""} aria-label="Done: ${e(x.t)}"><span><b>${e(x.t)}</b>${late(x)?'<small style="color:#b50909;font-weight:700">Past due. Check it off if it\'s done.</small>':""}${x.d?`<small>${e(x.d)}</small>`:""}</span></label><button class="x" type="button" aria-label="Remove ${e(x.t)}">&times;</button>${(x.b||[]).length?`<div class="tbtns">${x.b.filter(y=>okHref(y[1])).map(y=>`<a href="${e(y[1])}"${y[1].startsWith("https:")?' target="_blank" rel="noopener"':""}>${e(y[0])}</a>`).join("")}</div>`:""}</li>`).join(""):'<li class="tempty" style="display:block">Nothing left. Add one below.</li>'}
-$("tdl").addEventListener("change",ev=>{const li=ev.target.closest("li");if(!li)return;const x=L.find(y=>y.id===li.dataset.id);if(x){x.done=ev.target.checked;save();setTimeout(draw,250)}});
+$("tdl").addEventListener("change",ev=>{const li=ev.target.closest("li");if(!li)return;const x=L.find(y=>y.id===li.dataset.id);if(x){x.done=ev.target.checked;save();if(DEF.some(d=>d.id===x.id)){P[x.id]=x.done;saveP();push()}setTimeout(draw,250)}});
 $("tdl").addEventListener("click",ev=>{const btn=ev.target.closest(".x");if(!btn)return;const li=btn.closest("li");L=L.filter(y=>y.id!==li.dataset.id);save();draw()});
 $("tadd").addEventListener("submit",ev=>{ev.preventDefault();const v=$("tnew").value.trim();if(!v)return;L.unshift({id:"u"+Date.now(),t:v.slice(0,140)});$("tnew").value="";save();draw()});
 $("tclr").addEventListener("click",()=>{L=L.filter(x=>!x.done);save();draw()});
-$("trst").addEventListener("click",()=>{if(confirm("Put the original list back? Your own items and checkmarks will be cleared.")){L=DEF.map(x=>({...x}));save();draw()}});
-window.otdTodos=nd=>{if(!Array.isArray(nd))return;DEF=nd;L=L.map(x=>{const n=DEF.find(y=>y.id===x.id);return n?{...x,t:n.t,d:n.d,b:n.b,due:n.due,done:x.done||!!n.done}:x});DEF.forEach(d=>{if(!S.includes(d.id)&&!L.some(x=>x.id===d.id))L.push({...d})});S=[...new Set(S.concat(DEF.map(x=>x.id)))];save();draw()};
+$("trst").addEventListener("click",()=>{if(confirm("Put the shared list back? Items you added on this phone will be cleared.")){L=DEF.map(x=>({...x}));save();draw()}});
+window.otdTodos=nd=>{if(!Array.isArray(nd))return;DEF=nd;L=L.map(x=>{const n=DEF.find(y=>y.id===x.id);return n?{...x,t:n.t,d:n.d,b:n.b,due:n.due,done:n.id in P?P[n.id]:!!n.done}:x});DEF.forEach(d=>{if(!S.includes(d.id)&&!L.some(x=>x.id===d.id))L.push({...d})});S=[...new Set(S.concat(DEF.map(x=>x.id)))];save();draw()};
 draw()})();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 </script>
