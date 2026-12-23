@@ -208,7 +208,7 @@ function SAMPLE(){const t=(id,r,title,brand,ask,offer,value)=>({id,rank:r,title,
  today:[t("a",1,"Upload your HealthyBaby invoice","momfluence (HealthyBaby)","Upload your invoice now that the campaign is done","$760",760),t("b",2,"Send J.L. Childress the no-text video, then the invoice","momfluence (J.L. Childress)","Send a version with no text on screen, then the invoice","$475",475),t("c",3,"Answer Allara's question","Allara Health","Do you need care with Allara before you start the videos?","$2,500 for 2 Reels",2500),t("d",4,"Decide on MyFitnessPal","MyFitnessPal","Would a flat $60 per Reel work for you?","$60 per Reel",0),t("e",5,"Sign or turn down Aviron","Aviron","Sign the creator contract in DocuSign","Gifted rower + commission",0)],
  inbox:[{brand:"TYMO Beauty",kind:"reply",date:"2026-12-18",from:"Hazel",ask:"Paid collab for their AirBeam hair tool",take:"Ask for their budget.",offer:"Paid, amount not stated"},{brand:"Bear for Baby",kind:"reply",date:"2026-10-29",from:"Olivia",ask:"Paid post plus product",take:"Counter or pass.",offer:"$100 plus product"}],
  deals:[{brand:"HealthyBaby Q4",stage:"Invoice due",amount:760,what:"Q4 content",next:"Upload invoice",expect:"2027-02-15",expectNote:"estimate"},{brand:"Allara Health",stage:"Agreed",amount:2500,what:"2 IG Reels, 30 days paid usage each",next:"Answer her Dec 16 question, then concept"},{brand:"Sam's Club Enfamil",stage:"Paid? Check",amount:2750,what:"2025 campaign",next:"Confirm it was paid"}],
- deadlines:[{date:"2027-01-15",what:"Estimated tax payment",note:"Check with your CPA."},{id:"dl-sample-concept",date:new Date().toISOString().slice(0,10),what:"Allara: first Reel concept due",note:"Submit it on their form.",link:"https://mail.google.com/mail/#all/thread-f:1"},{date:"2026-12-20",what:"Sample brand: draft due",note:"Overdue example."}],changes:{asOf:new Date().toISOString(),items:[{text:"TYMO Beauty asked about a paid collab.",kind:"new"}]},
+ deadlines:[{date:"2027-01-15",what:"Estimated tax payment",note:"Check with your CPA."},{id:"dl-sample-concept",date:new Date().toISOString().slice(0,10),what:"Allara: first Reel concept due",note:"Submit it on their form.",brand:"Allara Health",link:"https://mail.google.com/mail/#all/thread-f:1"},{date:"2026-12-20",what:"Sample brand: draft due",note:"Overdue example."}],changes:{asOf:new Date().toISOString(),items:[{text:"TYMO Beauty asked about a paid collab.",kind:"new"}]},
  verify:{a:{state:"open",note:"No upload confirmation in your email yet."}},rates:{rows:[["Instagram Reel","$2,000","$1,500"]],addons:[["Usage, 30 days","30%"]],note:"Pick one set."},
  goals:{followers:{target:55000,by:"2027-06-30"},income:{target:4000,label:"brand income a month"},reels:{target:4}},stats:{entries:[{at:"2026-12-19",account:{date:"2026-12-19",followers:46100,reach7:52000,reach30:210000},posts:[{date:"2026-12-16",type:"Reel",caption:"Bedtime solo",views:18000,comments:120,saves:300,shares:90,follows:40}],stories:[{date:"2026-12-18",views:2100,taps:35,replies:6},{date:"2026-12-17",views:1900,taps:0,replies:3}],growth:{gained:320,lost:85,days:"Sunday and Tuesday",hours:"7 to 9 PM"}}],audience:{date:"2026-12-19",women:88,men:12,ages:[["18-24",14],["25-34",52],["35-44",24],["45+",10]],cities:[["Houston",5],["Dallas",4],["Austin",3]],countries:[["United States",91],["Canada",3]]}},notes:{plan:[{id:"p1",title:"Bedtime solo during a deployment",pillar:"Mom + army wife life",date:"2026-12-21",status:"filmed"},{id:"p2",title:"Nap-time workout",pillar:"Fitness journey",date:"2026-12-23",status:"planned"}]},strategy:{pillars:[{name:"Mom + army wife life",why:"w"}],moves:["Ask a real question"]},
  ideas:[{id:"i1",pillar:"Mom + army wife life",idea:"Bedtime solo during a deployment",hook:"Army moms, how do you do bedtime alone?",tag:"Ask the community",format:"Talking head"}],
@@ -571,10 +571,9 @@ function vTools(mine,general){const L=(Array.isArray(D.links)?D.links:[]).filter
  :TOOL==="files"&&L.length?`<h3 style="margin-bottom:6px">My files</h3>${L.map(x=>`<a class="flink" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}<span>${esc(x.d||"")}</span></a>`).join("")}`:"";
  return `<div class="chips">${b("ask","Ask Claude"+(general.length?" · "+general.length:""))}${b("mine","My list"+(left?" · "+left:""))}${L.length?b("files","My files"):""}</div>${panel?`<div class="card" style="margin-bottom:12px">${panel}</div>`:""}`}
 function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99));
- const live=t=>!isDone(t.id)&&!snoozedUntil(t.id);
- const open=all.filter(t=>live(t)&&!waitAsk(t)),snz=all.filter(t=>!isDone(t.id)&&snoozedUntil(t.id));
- const waitC=all.filter(t=>(live(t)&&waitAsk(t))||(isDone(t.id)&&/[yu]/.test(repSide(t.link)||"-")));
- const dn=all.filter(t=>isDone(t.id)&&!/[yu]/.test(repSide(t.link)||"-"));
+ // A reply tag decides the lane: Replied YES waits on the brand, Replied NO is done.
+ const lane=t=>{const sd=repSide(t.link);if(sd==="n")return"done";if(sd)return"wait";if(isDone(t.id))return"done";if(snoozedUntil(t.id))return"snz";return waitAsk(t)?"wait":"turn"};
+ const open=all.filter(t=>lane(t)==="turn"),snz=all.filter(t=>lane(t)==="snz"),waitC=all.filter(t=>lane(t)==="wait"),dn=all.filter(t=>lane(t)==="done");
  const NX=nextItems(),cardFor=x=>x.tick?all.find(t=>x.item?t.id===x.item:x.brand&&t.brand&&(slug(t.brand).startsWith(slug(x.brand))||slug(x.brand).startsWith(slug(t.brand)))):null;
  const due={};NX.forEach(x=>{const t=cardFor(x);if(t&&!x.dn&&(!due[t.id]||x.n<due[t.id].n))due[t.id]=x});
  const rows=NX.filter(x=>!cardFor(x)),payRows=rows.filter(x=>x.pay),myRows=rows.filter(x=>!x.pay);
@@ -594,11 +593,11 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  ${wd?`<p style="margin-top:8px;color:var(--gold);font-weight:700">${wd} knocked out this week</p>`:""}</div>
  ${vHub()}
  ${vTools(mine,general)}
- ${vAlerts()}
- ${chFresh?fold("t-chg","Since yesterday",ch.items.slice(0,5).map(x=>`<div class="chg ${esc(x.kind||"")}">${esc(x.text)}</div>`).join(""),Math.min(5,ch.items.length),false):""}
  ${fold("t-need","Your turn",[...eNow,...eUnd,...eSoon].map(showE).join("")+(eLater.length?fold("t-later","Later",eLater.map(showE).join(""),eLater.length,false):"")+(snz.length?fold("t-snz","Snoozed",snz.map(t=>vTodo(t)).join(""),snz.length,false):"")||`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`,yourN||null,true)}
  ${W.length?fold("t-wait","Waiting on them",W.map(e=>e.t?vTodo(e.t,false,due[e.t.id]):dueCard(e.x)).join(""),W.length,false):""}
  ${dn.length?fold("t-done","Done",dn.map(t=>vTodo(t)).join(""),dn.length,false):""}
+ ${chFresh?fold("t-chg","Since yesterday",ch.items.slice(0,5).map(x=>`<div class="chg ${esc(x.kind||"")}">${esc(x.text)}</div>`).join(""),Math.min(5,ch.items.length),false):""}
+ ${vAlerts()}
  ${last?`<p class="muted" style="text-align:center;font-size:12.5px">Claude last checked your email ${new Date(last).toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"})}.</p>`:""}`}
 
 
