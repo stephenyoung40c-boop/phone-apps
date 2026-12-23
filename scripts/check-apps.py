@@ -10,7 +10,7 @@ import pathlib, re, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 APPS = ["out-the-door", "poland-lift", "charleston-life", "dads-bedtime-library",
-        "bride-workout-plan", "mission-control", "katie-command-center"]
+        "bride-workout-plan", "mission-control", "katie-command-center", "family-tree"]
 THEME_SYNCED = [a for a in APPS if a != "mission-control"]  # Mission Control is the reference, not synced
 
 def theme_block(text):
