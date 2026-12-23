@@ -230,13 +230,16 @@ const vmap=()=>D.verify&&typeof D.verify==="object"?D.verify:{};
 const notes=()=>{const n=D.notes&&typeof D.notes==="object"&&!Array.isArray(D.notes)?D.notes:{};return{...n,snooze:n.snooze||{},asks:Array.isArray(n.asks)?n.asks:[]}};
 const answers=()=>D.answers&&typeof D.answers==="object"?D.answers:{};
 const iso=()=>new Date().toISOString().slice(0,10);
+// Ticks save the exact time, so an email check only judges ticks made before it ran. Older ticks saved a date only and count from the end of that day.
+const stamp=()=>new Date().toISOString();
+const tickAt=m=>/T/.test(m)?Date.parse(m):Date.parse(m+"T23:59:59Z");
 const checks=()=>(D.meta||{}).checks||"every morning";
 // Done = she ticked it, or her email shows it done. "reopen" means she un-ticked something the email had confirmed.
 function isDone(id){const m=doneMap()[id];if(m==="reopen")return false;return !!m||vmap()[id]?.state==="confirmed"}
 function snoozedUntil(id){const s=notes().snooze[id];return s&&daysFrom(s)>0?s:""}
 function toggleDone(id){const m={...doneMap()};
  if(isDone(id)){if(vmap()[id]?.state==="confirmed")m[id]="reopen";else delete m[id]}
- else{m[id]=iso();toast(vmap()[id]?.state==="confirmed"?"Done.":"Done. I'll check your email to confirm.")}
+ else{m[id]=stamp();toast(vmap()[id]?.state==="confirmed"?"Done.":"Done. I'll check your email to confirm.")}
  put("done",m);render()}
 function saveNotes(n){const cut=new Date(Date.now()-30*864e5).toISOString();n.asks=n.asks.filter(a=>!a.closed||a.at>cut).slice(-80);
  for(const k in n.snooze)if(daysFrom(n.snooze[k])<=0)delete n.snooze[k];return put("notes",n)}
@@ -259,7 +262,7 @@ function statusPill(id){const v=vmap()[id],m=doneMap()[id];
  if(typeof m==="string"&&m[0]==="x")return `<span class="pill t">Not for you</span>`;
  if(!isDone(id))return v&&v.state==="open"&&v.note?`<div class="vnote">${esc(v.note)}</div>`:"";
  if(v&&v.state==="confirmed")return `<span class="pill g" title="${esc(v.note||"")}">${m&&m!=="reopen"?"Confirmed in email":"Done, seen in email"}</span>`;
- if(v&&v.at&&String(v.at).slice(0,10)>=m)return `<span class="pill">${v.state==="unclear"?"Can't see this in email":"Not in email yet"}</span>`;
+ if(v&&v.at&&Date.parse(v.at)>tickAt(m))return `<span class="pill">${v.state==="unclear"?"Can't tell from your email":"Not found in your email yet"}</span>`;
  return `<span class="pill t">Checking email</span>`}
 const slug=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 let NEW=new Set();
@@ -372,7 +375,7 @@ function invSheet(key,tid){const d=dealsAll().find(x=>x.key===key);if(!d)return;
  sd.onclick=async()=>{const v=read();if(!v)return;if(!mt.value.trim()){toast("Write a short note first.");return}
   if(!sd.dataset.armed){armed(sd,`Tap again to send ${cash(v.amount)}`);return}
   clearTimeout(sd._t);sd.disabled=true;sd.textContent="Sending…";const j=await mailAct("send",{id,text:mt.value.trim(),last:T.last,pdf:{name:name(v),data:btoa(invPdf(v))}});
-  if(j.ok){delete THREADS[id];emClear(id);await invKeep(key,v.no);await emSet(id,"r",T.last);if(tid&&!isDone(tid))await put("done",{...doneMap(),[tid]:iso()});el.remove();
+  if(j.ok){delete THREADS[id];emClear(id);await invKeep(key,v.no);await emSet(id,"r",T.last);if(tid&&!isDone(tid))await put("done",{...doneMap(),[tid]:stamp()});el.remove();
    const days=parseInt(g("#vD").value,10)||0,x={stage:"Invoiced",invoicedOn:iso(),next:"Wait for payment",amount:v.amount};if(days){x.expect=new Date(Date.now()+days*864e5).toISOString().slice(0,10);x.expectNote="estimate: "+days+" days after invoice"}await dealSet(key,x,"Invoice sent.");return}
   delete sd.dataset.armed;sd.style.background=sd.style.borderColor=sd.style.color="";sd.disabled=false;sd.textContent="Send invoice";
   if(j.error==="newer"||j.error==="replied"){const N=await getThread(id,true);if(!N.error){T=N;const last=N.messages[N.messages.length-1];g("#vTo").innerHTML=toHtml(N)+msgHtml(last)}toast("There's a newer email. Read it, then send.");return}
@@ -652,7 +655,7 @@ function saidBtns(link,item){const id=thr(link);if(!id)return"";const a=`data-si
  return repTag(link)?`<button class="btn" data-said="x" ${a}>Undo</button>`:`<button class="btn" data-said="y" ${a}>I said yes</button><button class="btn" data-said="n" ${a}>I said no</button>`}
 const saidRow=(link,item)=>{const b=saidBtns(link,item);return b?`<div class="links">${b}</div>`:""};
 async function saidSet(id,v,it){if(v==="x"){await emSet(id,null);if(it&&isDone(it)){const m={...doneMap()};delete m[it];await put("done",m)}render();return}
- await emSet(id,"r","",v);if(it&&!isDone(it))await put("done",{...doneMap(),[it]:iso()});render();toast(v==="y"?"Marked Replied YES.":"Marked Replied NO.")}
+ await emSet(id,"r","",v);if(it&&!isDone(it))await put("done",{...doneMap(),[it]:stamp()});render();toast(v==="y"?"Marked Replied YES.":"Marked Replied NO.")}
 // Ready = there is a draft for the newest message and she hasn't sent or skipped it.
 function emReady(id){const r=emR(id),m=emMark(id);return !!(id&&r.text&&!(m&&(!r.last||m.last===r.last||m.at>=(r.at||(D.emreplies||{}).at||""))))}
 function emSet(id,v,last,side){const n=notes(),m={...(n.em||{})};if(v){m[id]={v,at:new Date().toISOString(),last:last||emR(id).last||""};if(side)m[id].side=side}else delete m[id];
@@ -704,7 +707,7 @@ function connectSheet(){const el=document.createElement("div");el.className="she
   g("#mgo").disabled=true;g("#mgo").textContent="Connecting…";const j=await mailAct("connect",{pw});
   if(j.ok){MAILT=j.t;localStorage.setItem("kcc_mail",MAILT);el.remove();dropQuiet();render();toast("Email connected.");loadQuiet();return}
   g("#mgo").disabled=false;g("#mgo").textContent="Connect";g("#mmsg").textContent=j.error==="login"?"Google didn't accept that code. Make sure you signed in as thekatieyoung, then copy it again.":j.error==="offline"||j.error==="reach"||MAILERR[j.error]?mailErr(j.error):"That didn't work. Try again."}}
-async function emDone(id,item,last,msg,side){emClear(id);delete THREADS[id];if(item&&!isDone(item))await put("done",{...doneMap(),[item]:iso()});await emSet(id,"r",last,side);
+async function emDone(id,item,last,msg,side){emClear(id);delete THREADS[id];if(item&&!isDone(item))await put("done",{...doneMap(),[item]:stamp()});await emSet(id,"r",last,side);
  const sh=document.querySelector(".sheet");if(sh)sh.remove();render();toast(msg)}
 function bindMail(root){
  root.querySelectorAll("[data-etext]").forEach(t=>t.oninput=()=>{EDITS[t.dataset.etext]=t.value;saveEdits()});
@@ -1051,7 +1054,7 @@ function bindPitch(){document.querySelectorAll("[data-pit]").forEach(x=>{const b
   if(!b.dataset.armed){b.style.overflowWrap="anywhere";armed(b,"Tap again to send to "+to);return}
   clearTimeout(b._t);b.disabled=true;b.textContent="Sending…";const j=await hqAct("pitch",{t:MAILT,brand,to,subject,text});
   if(!j.ok){unarm(b,"Send pitch");toast(PITERR[j.error]||mailErr(j.error));return}
-  delete PED[brand];savePED();const n=notes();n.pit={...(n.pit||{}),[brand]:{to,at:new Date().toISOString()}};await saveNotes(n);await put("done",{...doneMap(),["p-"+brand]:iso()});render();toast("Pitch sent.")}})}
+  delete PED[brand];savePED();const n=notes();n.pit={...(n.pit||{}),[brand]:{to,at:new Date().toISOString()}};await saveNotes(n);await put("done",{...doneMap(),["p-"+brand]:stamp()});render();toast("Pitch sent.")}})}
 
 function vPitch(){const p=D.pitch||[];
  return `<h1 style="margin:6px 0 4px">Pitch</h1>
@@ -1203,7 +1206,7 @@ function render(){if(!D)return;
  document.querySelectorAll("[data-deal]").forEach(b=>b.onclick=()=>dealSheet(b.dataset.deal));
  document.querySelectorAll("[data-inv]").forEach(b=>b.onclick=()=>invSheet(b.dataset.inv,b.dataset.tid||""));
  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>payNext(b.dataset.pay,+b.dataset.step));
- document.querySelectorAll("[data-tpay]").forEach(b=>b.onclick=async()=>{const id=b.dataset.tid;if(!isDone(id)){const m={...doneMap(),[id]:iso()};put("done",m)}await payNext(b.dataset.tpay,+b.dataset.step)});
+ document.querySelectorAll("[data-tpay]").forEach(b=>b.onclick=async()=>{const id=b.dataset.tid;if(!isDone(id)){const m={...doneMap(),[id]:stamp()};put("done",m)}await payNext(b.dataset.tpay,+b.dataset.step)});
  document.querySelectorAll("[data-qsrc]").forEach(b=>b.onclick=()=>{QS.src=b.dataset.qsrc;saveQS();render()});
  document.querySelectorAll("[data-qty]").forEach(b=>b.onclick=()=>{const i=b.dataset.qty;QS.qty[i]=Math.max(0,(+QS.qty[i]||0)+ +b.dataset.d);saveQS();render()});
  document.querySelectorAll("[data-qadd]").forEach(c=>c.onchange=()=>{QS.add[c.dataset.qadd]=c.checked;saveQS();render()});
