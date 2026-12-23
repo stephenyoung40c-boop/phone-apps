@@ -587,8 +587,8 @@ function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.ra
  const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Hi":"Good evening";
  const last=(D.meta||{}).lastRefresh;
  return `<div style="margin:6px 0 16px"><div class="sc" style="font-size:20px;line-height:1.2">${greet},</div><h1>Katie</h1></div>
- <div class="hero"><div class="big">${money(waiting)}</div><p>${yourN?`waiting on you, plus ${yourN} thing${yourN>1?"s":""} only you can do`:"waiting on you. Nothing else needs you right now."}</p>
- ${wd?`<p style="margin-top:8px;color:var(--gold);font-weight:700">${wd} knocked out this week</p>`:""}</div>
+ <div class="hero"><div class="big">${money(waiting)}</div><p>${T.invoice&&T.agreed?`${money(T.invoice)} to invoice · ${money(T.agreed)} in agreed deals still to film`:T.invoice?"earned, invoice not sent yet":"in agreed deals still to film"}</p>
+ <p style="margin-top:8px;color:var(--gold);font-weight:700">${yourN?`${yourN} to-do${yourN>1?"s":""} for Katie`:"Nothing on your list"}${wd?` · ${wd} done this week`:""}</p></div>
  ${vHub()}
  ${vTools(mine,general)}
  ${fold("t-need","Your turn",[...eNow,...eUnd,...eSoon].map(showE).join("")+(eLater.length?fold("t-later","Later",eLater.map(showE).join(""),eLater.length,false):"")+(snz.length?fold("t-snz","Snoozed",snz.map(t=>vTodo(t)).join(""),snz.length,false):"")||`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`,yourN||null,true)}
