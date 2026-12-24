@@ -593,7 +593,7 @@ nav.tabs .ind{background:var(--navy);box-shadow:none}
 .btn:not(.go):not(.call),.tadd button,.dnleft,.tbtns a{box-shadow:none}
 /* Plan our day */
 #pday{display:grid;gap:12px;scroll-margin-top:84px}
-#pday :where(button,select){font-family:inherit;color:inherit;cursor:pointer}
+#pday button,#pday select{font-family:inherit;cursor:pointer}:where(#pday button,#pday select){color:inherit}
 #pday svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .pdgo{display:flex;align-items:center;gap:14px;width:100%;min-height:80px;padding:14px 18px;border:0;border-radius:20px;background:var(--navy);color:var(--on-navy)!important;text-align:left;transition:transform .15s}
 .pdgo:active{transform:scale(.98)}.pdgo svg{width:34px!important;height:34px!important;stroke-width:1.6!important}
@@ -1147,7 +1147,7 @@ function open0(p,iso,cx){const wd=dow(iso),mo=+iso.slice(5,7),ss=cx.ss,h=holiday
  if(!r)return null;
  let a=hm(r[0]),z=clk(r[1],ss);if(p.env==="out")z=Math.min(z,ss);
  if(z-a<30)return null;
- const hol=h&&!p.holok&&!sp?h.k:0,un=(p.unc||[]).includes(wd)&&!sp;
+ const hol=h&&!sp&&(!p.holok||iso.slice(5)==="12-24")?h.k:0,un=(p.unc||[]).includes(wd)&&!sp;
  return{w:[[a,z]],ok:!stale&&!hol&&!un,hol,note:p.uncnote||"Check hours",txt:[a,z],last:p.last?z-p.last:null}}
 /* weather over a window, from hourly rows {t:"YYYY-MM-DDTHH",f,pop,wind,s} */
 const feels=(T,rh,w)=>{if(T>=80&&rh>=40)return -42.379+2.04901523*T+10.14333127*rh-.22475541*T*rh-.00683783*T*T-.05481717*rh*rh+.00122874*T*T*rh+.00085282*T*rh*rh-.00000199*T*T*rh*rh;if(T<=50&&w>3)return 35.74+.6215*T-35.75*Math.pow(w,.16)+.4275*T*Math.pow(w,.16);return T};
