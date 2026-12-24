@@ -136,6 +136,15 @@ header .lede{color:var(--ink2);opacity:1}
 .tl li.c>span:nth-child(2){grid-column:2;grid-row:1/3}
 .tl .cal{grid-column:1;grid-row:2;display:grid;place-items:center;width:44px;height:44px;margin:0 0 -8px -12px;border-radius:12px;color:var(--marsh)}
 .tl .cal:active,.calall:active{opacity:.6}
+.al{display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 18px}
+.ali{flex:none;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--haint);color:var(--navy)}
+.ali svg{width:19px;height:19px}
+.alt2{flex:1;min-width:0}.alt2 b{display:block;font-size:17px;font-weight:600}.alt2 small{display:block;font-size:13.5px;line-height:1.35;color:var(--ink2)}
+.als{flex:none;position:relative;width:52px;height:44px;border:0;background:none;padding:0;cursor:pointer}
+.als:before{content:"";position:absolute;inset:6px 0;border-radius:16px;background:var(--ink3);transition:background .2s}
+.als i{position:absolute;left:3px;top:9px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.als.on:before{background:var(--green)}.als.on i{transform:translateX(20px)}.als:disabled{opacity:.5}
+.alcard{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-top:12px}
 .hit{border-radius:12px;animation:hit 2.6s ease-out}
 @keyframes hit{0%,60%{background:color-mix(in srgb,var(--gold) 34%,transparent)}100%{background:transparent}}
 </style>
@@ -154,7 +163,7 @@ header .lede{color:var(--ink2);opacity:1}
 <ul class="tdl" id="tdl"></ul>
 <form class="tadd" id="tadd" autocomplete="off"><input id="tnew" placeholder="Add a to-do" aria-label="Add a to-do" enterkeyhint="done"><button type="submit">Add</button></form>
 <div class="tfoot"><button type="button" id="tclr">Remove checked</button><button type="button" id="trst">Start over</button><span>Checks show on both phones</span></div>
-</details></div></section>
+</details><div class="alcard"><div class="al"></div></div></div></section>
 <section class="band" style="padding-top:4px"><div class="wrap stack" id="live"><p style="color:var(--ink2)">Loading. If this stays, open it once with a connection.</p></div></section>
 <section class="band"><div class="wrap"><footer><p>After Feb 3, everything lives in <a href="https://charleston-life.vercel.app">Charleston Life</a>. Prices are as listed online and change. No passwords or account numbers live here.</p><p id="upd" style="opacity:.7"></p></footer></div></section>
 <script>
@@ -198,6 +207,7 @@ let GO=new URLSearchParams(location.search).get("go")||"";
 const goTo=()=>{if(!GO)return;const q=CSS.escape(GO),el=document.querySelector(`#tdl li[data-id="${q}"],#live li[data-go="${q}"]`);if(!el)return;GO="";history.replaceState(null,"",location.pathname);
  for(let d=el.closest("details");d;d=d.parentElement.closest("details"))d.open=true;
  setTimeout(()=>{el.scrollIntoView({block:"center"});el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),2700)},60)};
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",ev=>{if(ev.data&&ev.data.go){GO=ev.data.go;goTo()}});
 let cached=null;try{cached=JSON.parse(localStorage.getItem(CK))}catch(_){}
 if(cached&&cached.content){window.__OTD=cached.content;document.addEventListener("DOMContentLoaded",()=>render(cached.content,cached.at))}
 const pull=async()=>{if(window.otdPush)await window.otdPush();return fetch(SB+"/rest/v1/app_content?app=eq.out-the-door&select=content,updated_at",{headers:{apikey:SBK,Authorization:"Bearer "+SBK},cache:"no-store"})
@@ -233,6 +243,31 @@ $("tclr").addEventListener("click",()=>{L=L.filter(x=>!x.done);save();draw()});
 $("trst").addEventListener("click",()=>{if(confirm("Put the shared list back? Items you added on this phone will be cleared.")){L=DEF.map(x=>({...x}));save();draw()}});
 window.otdTodos=nd=>{if(!Array.isArray(nd))return;DEF=nd;L=L.map(x=>{const n=DEF.find(y=>y.id===x.id);return n?{...x,t:n.t,d:n.d,b:n.b,due:n.due,done:n.id in P?P[n.id]:!!n.done}:x});DEF.forEach(d=>{if(!S.includes(d.id)&&!L.some(x=>x.id===d.id))L.push({...d})});S=[...new Set(S.concat(DEF.map(x=>x.id)))];save();draw()};
 draw()})();
+{// ---------- Phone alerts: off until someone turns them on here ----------
+const ALU="https://mazzewarqaggymzjbnll.supabase.co/functions/v1/date-alerts/",ALK="alerts-v1";
+let AL={},alBusy=false,alMsg="";try{AL=JSON.parse(localStorage.getItem(ALK)||"{}")||{}}catch(e){}
+const alSave=v=>{AL=v;try{localStorage.setItem(ALK,JSON.stringify(v))}catch(e){}};
+const alPost=(p,b)=>fetch(ALU+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json());
+const alZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Chicago";
+const alCan=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const alIos=()=>/iPhone|iPad/.test(navigator.userAgent);
+async function alSub(){const reg=await navigator.serviceWorker.ready,have=await reg.pushManager.getSubscription();if(have)return have.toJSON();const k=await alPost("key",{});if(!k.ok)throw 0;
+  return(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(k.key.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))})).toJSON()}
+function alRow(){const on=!!AL.on,can=alCan(),no=can&&Notification.permission==="denied";
+  const t=alBusy?(on?"Turning off…":"Turning on…"):alMsg||(!can?(alIos()?"Open this from your Home Screen to turn them on.":"This browser can't get alerts."):no?`Your phone is blocking them. Allow Out the Door in Settings, Notifications.`:on?"On for this phone.":"The evening before, the morning of, and once if something is late. You only need one app's alerts on.");
+  return`<div class="al"><span class="ali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><span class="alt2"><b>Phone alerts</b><small aria-live="polite">${t}</small></span>${can&&!no?`<button type="button" class="als${on?" on":""}" data-al role="switch" aria-checked="${on}" aria-label="Phone alerts"${alBusy?" disabled":""}><i></i></button>`:""}</div>`}
+const alDraw=()=>document.querySelectorAll(".al").forEach(x=>{x.outerHTML=alRow()});
+async function alFlip(){if(alBusy)return;alMsg="";
+  if(AL.on){alBusy=true;alDraw();try{const s=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(s){await alPost("off",{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}alSave({})}catch(e){alMsg="Couldn't turn them off. Try again."}alBusy=false;alDraw();return}
+  const ask=Notification.requestPermission();alBusy=true;alDraw(); // asked first, while the tap still counts
+  try{if(await ask==="granted"){const j=await alPost("on",{sub:await alSub(),tz:alZone(),app:"otd"});if(j.ok)alSave({on:Date.now(),tz:alZone()});else alMsg=j.error==="busy"||j.error==="full"?"Too many phones tried just now. Try again in an hour.":"They didn't turn on. Try again in a minute."}}catch(e){alMsg="They didn't turn on. Check your connection and try again."}
+  alBusy=false;alDraw()}
+// Once a day, and as soon as the phone is in a new time zone, tell the timer where this phone is
+async function alKeep(){if(!AL.on||alBusy||!alCan())return;if(Notification.permission!=="granted"){alSave({});alDraw();return}
+  if(AL.tz===alZone()&&Date.now()-AL.on<72e6)return;try{const j=await alPost("on",{sub:await alSub(),tz:alZone(),app:"otd",again:true});if(j.ok)alSave({on:Date.now(),tz:alZone()})}catch(e){}}
+document.addEventListener("click",e=>{if(e.target.closest("[data-al]"))alFlip()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")alKeep()});
+alDraw();alKeep()}
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 </script>
 </body>

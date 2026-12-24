@@ -127,6 +127,14 @@ details[open] .chev{transform:rotate(90deg)}
 .fr.old .fm{opacity:.62}
 .fp{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:999px;background:var(--panel);color:var(--navy);font-weight:600;font-size:14px}
 .card.hit{outline:2px solid var(--navy);outline-offset:2px}
+.al{display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 2px}
+.ali{flex:none;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--panel);color:var(--navy)}
+.ali svg{width:19px;height:19px}
+.alt2{flex:1;min-width:0}.alt2 b{display:block;font-size:17px;font-weight:600}.alt2 small{display:block;font-size:13.5px;line-height:1.35;color:var(--ink2)}
+.als{flex:none;position:relative;width:52px;height:44px;border:0;background:none;padding:0;cursor:pointer}
+.als:before{content:"";position:absolute;inset:6px 0;border-radius:16px;background:var(--ink3);transition:background .2s}
+.als i{position:absolute;left:3px;top:9px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.als.on:before{background:var(--green)}.als.on i{transform:translateX(20px)}.als:disabled{opacity:.5}
 footer{color:var(--ink3);font-size:12.5px;padding:24px 0 0;text-align:center}
 @media (min-width:640px){.up{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
@@ -221,7 +229,7 @@ function render(d){
   h+=road();
   if(rest.length)h+=`<div class="cap">Coming up</div><div class="week">${rest.map(a=>{const dt=new Date(a.date+"T18:00:00Z"),f=o=>dt.toLocaleDateString("en-US",{timeZone:TZ,...o}),u=link(a.url),t=u?"a":"div";return`<${t} class="wk"${u?` href="${esc(u)}" target="_blank" rel="noopener"`:""}><div class="dd">${f({weekday:"short"})}<b>${f({day:"numeric"})}</b>${f({month:"short"})}</div><div class="wx">${esc(a.text)}<small>${esc(a.src)}${when(daysTo(a.date))?" · "+when(daysTo(a.date)):""}</small></div></${t}>`}).join("")}</div>`;
   if(tiles.length)h+=`<div class="up">${tiles.slice(0,4).map((i,k)=>{const n=daysTo(i.countdown_to);return`<div class="tile"><strong>${n}</strong><div class="lb">${n===1?"day":"days"} ${esc(i.countdown_label||"")}</div></div>`}).join("")}</div>`;
-  h+=`<div class="cap">Everything</div>`;
+  h+=`<div style="margin-top:14px">${alRow()}</div><div class="cap" style="margin-top:14px">Everything</div>`;
   const used=CATS.filter(c=>all.some(i=>i.cat===c[0]));
   h+=`<div class="cats"><button class="chip all${filt?"":" on"}" data-cat="">All</button>${used.map(c=>`<button class="chip${filt===c[0]?" on":""}" data-cat="${c[0]}" style="--c:${c[2]}"><span class="si">${csvg(c[0])}</span>${esc(c[1])}</button>`).join("")}</div>`;
   const subs=L=>{const out=[];CATS.forEach(c=>{const M=L.filter(i=>i.cat===c[0]);if(M.length)out.push(`<div class="sub" style="--c:${c[2]}"><span class="si">${csvg(c[0])}</span>${esc(c[1])} <small>${M.length}</small></div><div class="grid">${M.map(card).join("")}</div>`)});const R=L.filter(i=>!CM[i.cat]);if(R.length)out.push(`<div class="grid">${R.map(card).join("")}</div>`);return`<div class="subs">${out.join("")}</div>`};
@@ -300,9 +308,33 @@ async function load(){
   try{const [items,timeline,otd]=await Promise.all([get("mc_items?select=*&order=sort.asc"),get("mc_timeline?select=at,item_id,text&order=at.desc&limit=25"),get("app_content?select=timeline:content->timeline,todos:content->todos,sections:content->sections&app=eq.out-the-door").catch(()=>[])]);const d={items,timeline,otd:(otd[0]||{}).timeline||[],todos:(otd[0]||{}).todos||[],sections:(otd[0]||{}).sections||[]};localStorage.setItem(CK,JSON.stringify(d));render(d)}
   catch(e){if(!localStorage.getItem(CK)){document.getElementById("summary").innerHTML='<span class="pill bad"><i></i>Could not load. Check your connection.</span>'}else{document.getElementById("foot").textContent="Showing saved copy. Reopen when online to refresh."}}
 }
-load();
+// ---------- Phone alerts: off until someone turns them on here ----------
+const ALU="https://mazzewarqaggymzjbnll.supabase.co/functions/v1/date-alerts/",ALK="alerts-v1";
+let AL={},alBusy=false,alMsg="";try{AL=JSON.parse(localStorage.getItem(ALK)||"{}")||{}}catch(e){}
+const alSave=v=>{AL=v;try{localStorage.setItem(ALK,JSON.stringify(v))}catch(e){}};
+const alPost=(p,b)=>fetch(ALU+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json());
+const alZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Chicago";
+const alCan=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const alIos=()=>/iPhone|iPad/.test(navigator.userAgent);
+async function alSub(){const reg=await navigator.serviceWorker.ready,have=await reg.pushManager.getSubscription();if(have)return have.toJSON();const k=await alPost("key",{});if(!k.ok)throw 0;
+  return(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(k.key.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))})).toJSON()}
+function alRow(){const on=!!AL.on,can=alCan(),no=can&&Notification.permission==="denied";
+  const t=alBusy?(on?"Turning off…":"Turning on…"):alMsg||(!can?(alIos()?"Open this from your Home Screen to turn them on.":"This browser can't get alerts."):no?`Your phone is blocking them. Allow Mission Control in Settings, Notifications.`:on?"On for this phone.":"The evening before, the morning of, and once if something is late.");
+  return`<div class="al"><span class="ali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><span class="alt2"><b>Phone alerts</b><small aria-live="polite">${t}</small></span>${can&&!no?`<button type="button" class="als${on?" on":""}" data-al role="switch" aria-checked="${on}" aria-label="Phone alerts"${alBusy?" disabled":""}><i></i></button>`:""}</div>`}
+const alDraw=()=>document.querySelectorAll(".al").forEach(x=>{x.outerHTML=alRow()});
+async function alFlip(){if(alBusy)return;alMsg="";
+  if(AL.on){alBusy=true;alDraw();try{const s=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(s){await alPost("off",{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}alSave({})}catch(e){alMsg="Couldn't turn them off. Try again."}alBusy=false;alDraw();return}
+  const ask=Notification.requestPermission();alBusy=true;alDraw(); // asked first, while the tap still counts
+  try{if(await ask==="granted"){const j=await alPost("on",{sub:await alSub(),tz:alZone(),app:"mc"});if(j.ok)alSave({on:Date.now(),tz:alZone()});else alMsg=j.error==="busy"||j.error==="full"?"Too many phones tried just now. Try again in an hour.":"They didn't turn on. Try again in a minute."}}catch(e){alMsg="They didn't turn on. Check your connection and try again."}
+  alBusy=false;alDraw()}
+// Once a day, and as soon as the phone is in a new time zone, tell the timer where this phone is
+async function alKeep(){if(!AL.on||alBusy||!alCan())return;if(Notification.permission!=="granted"){alSave({});alDraw();return}
+  if(AL.tz===alZone()&&Date.now()-AL.on<72e6)return;try{const j=await alPost("on",{sub:await alSub(),tz:alZone(),app:"mc",again:true});if(j.ok)alSave({on:Date.now(),tz:alZone()})}catch(e){}}
+document.addEventListener("click",e=>{if(e.target.closest("[data-al]"))alFlip()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")alKeep()});
+load();alKeep();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")load()});
-if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js");navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&"go" in e.data){$("q").value="";find();scrollTo(0,0)}})}
 </script>
 </body>
 </html>
