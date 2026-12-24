@@ -624,9 +624,8 @@ function vToday(){
   hero+=`<div class="target"><span class="big">${dw}</span><span class="muted">${U()} · ${esc(m.n)} · ${m.sets.length} × ${m.sets[0].r}</span></div>${m.main?`<div class="bar">${b.svg}</div><div class="plates">${esc(b.label)}</div>`:""}${whyLine(m)}`}
  else if(m)hero+=`<div class="target"><span class="big" style="font-size:30px">${esc(m.n)}</span><span class="muted">${m.sets.length} × ${m.sets[0].r}</span></div>${whyLine(m)}`;
  else if(bs.run)hero+=`<div class="target"><span class="big" style="font-size:30px">${esc(bs.run.text)}</span></div>`;
- hero+=`<ul class="prev">${bs.items.filter(x=>x!==m).map(x=>`<li><span>${esc(x.n)}${x.sw?` <span class="muted">for ${esc(x.sw)}</span>`:""}</span><span>${esc(brief(x))}</span></li>`).join("")}</ul>`;
+ hero+=`<div style="margin:14px 0 4px">${adjBody(nx,aj)}</div><ul class="prev">${bs.items.filter(x=>x!==m).map(x=>`<li><span>${esc(x.n)}${x.sw?` <span class="muted">for ${esc(x.sw)}</span>`:""}</span><span>${esc(brief(x))}</span></li>`).join("")}</ul>`;
  hero+=`<button class="btn" type="button" data-start="${esc(nx.id)}">Start</button>${nx.kind==="run"&&nx.run==="int"&&!aj.rough?mockOffer():""}${fieldOf(nx)&&nx.kind==="lift"?`<button class="btn ghost" type="button" data-start="${esc(nx.id)}" data-mode="field">Field version (no gym)</button>`:""}${ph0.blk&&ph0.blk.mini?`<p class="sub" style="margin-top:10px">${esc(ph0.blk.focus)}</p>`:""}</div>`;
- hero+=adjCard(nx,aj);
  const ll=logList().filter(l=>(l.items||[]).some(x=>x.main)).pop(),rest0=ll?days(ll.date,today()):0;
  if(isDeload(ph0)&&rest0>=7&&!Object.keys(s.done).length)hero+=`<div class="card"><b>${rest0} days since you last lifted.</b><div class="sub">That can count as your deload week. The next block starts at volume weights.</div><button class="btn ghost" type="button" id="skipDl">Count it and start week ${s.week+1}</button></div>`;
  const chips=plan().sessions.map(x=>`<button class="chip${s.done[x.id]?" done":""}${x.id===nx.id?" next":""}" type="button" data-start="${esc(x.id)}" aria-label="${esc(x.name)}${s.done[x.id]?", done":""}"><b>${esc(x.short||x.id)}</b>${s.done[x.id]?"✓ Done":x.id===nx.id?"Next":"&nbsp;"}</button>`).join("");
@@ -642,14 +641,15 @@ function brief(x){const n=x.sets.length,t=x.sets[0];if(!t)return"";
  if(x.t==="max")return n+" × max";if(x.t==="hold")return"max hold";
  const r=t.r==null?x.sub.split(" · ")[0].replace(/^\d+ × /,""):t.r+(x.rl==="s"?" s":x.rl==="m"?" m":"");
  return`${n} × ${r}${x.t==="w"&&t.w?" at "+toD(t.w):""}`}
-function adjCard(sd,a){
+const adjCard=(sd,a)=>`<div class="card"><div class="sub" style="margin-bottom:8px">Adjust today</div>${adjBody(sd,a)}</div>`;
+function adjBody(sd,a){
  const g=gymNow(),c=C(),lift=sd.kind==="lift",miss=g.missing||[];
- let h=`<div class="card"><div class="sub" style="margin-bottom:8px">Adjust today</div><div class="adj" style="${lift?"":"grid-template-columns:repeat(2,minmax(0,1fr))"}"><button type="button" data-adj="rough" class="${a.rough?"on":""}" aria-pressed="${!!a.rough}">Rough day</button><button type="button" data-adj="short" class="${a.short?"on":""}" aria-pressed="${!!a.short}">Short on time</button>${lift?`<button type="button" data-adj="kit" class="${kitOpen||miss.length?"on":""}" aria-expanded="${kitOpen}">${miss.length?`Gym: ${miss.length} missing`:"Missing equipment"}</button>`:""}</div>`;
+ let h=`<div class="adj" role="group" aria-label="Adjust today" style="${lift?"":"grid-template-columns:repeat(2,minmax(0,1fr))"}"><button type="button" data-adj="rough" class="${a.rough?"on":""}" aria-pressed="${!!a.rough}">Rough day</button><button type="button" data-adj="short" class="${a.short?"on":""}" aria-pressed="${!!a.short}">Short on time</button>${lift?`<button type="button" data-adj="kit" class="${kitOpen||miss.length?"on":""}" aria-expanded="${kitOpen}">${miss.length?`Gym: ${miss.length} missing`:"Missing equipment"}</button>`:""}</div>`;
  if(a.short)h+=`<div class="opt" role="group" aria-label="Minutes">${[20,30,45].map(t=>`<button type="button" data-short="${t}" class="${a.short===t?"on":""}">${t} min</button>`).join("")}</div>`;
  if(kitOpen&&lift){
   const b=blockOf(S().week),need=new Set();sd.ex.forEach(e=>(EQ[e.main?e.n:vName(e.n,b,S().week)]||[]).forEach(q=>q.split("|").forEach(k=>need.add(k))));miss.forEach(k=>need.add(k));
   h+=`<div style="margin-top:12px"><label class="l" for="gymSel">Gym</label><select class="in" id="gymSel">${c.gyms.map(x=>`<option value="${esc(x.id)}"${x.id===g.id?" selected":""}>${esc(x.name)}</option>`).join("")}<option value="+">Add a gym</option></select>${newGym?`<div class="grid2" style="margin-top:8px"><input class="in" id="gymName" placeholder="Gym name" aria-label="Gym name" maxlength="30"><button class="btn ghost" style="margin:0" type="button" id="gymAdd">Add</button></div>`:""}<div class="sub" style="margin-top:10px">Tap what ${esc(g.name)} doesn't have. It's remembered for next time.</div><div class="opt">${Object.keys(KIT).filter(k=>need.has(k)).map(k=>`<button type="button" data-kit="${k}" class="${miss.includes(k)?"off":""}" aria-pressed="${miss.includes(k)}">${esc(KIT[k])}</button>`).join("")}</div></div>`}
- return h+`</div>`;
+ return h;
 }
 function setAdj(f){
  const sid=view==="session"&&draft?draft.sid:nextUp().id,a=view==="session"&&draft?(draft.adj||{rough:false,short:0}):adjFor(sid);f(a);
@@ -687,7 +687,7 @@ function startMock(){
 function fld(id,val,unit,mode){return`<div class="fld"><input inputmode="${mode}" id="${id}" value="${esc(val??"")}" aria-label="${esc(unit)}"><i>${esc(unit)}</i></div>`}
 const plateTxt=w=>{const p=plates(toD(w));return p.out.length?p.out.map(x=>x[0]).join(" · ")+" per side":"just the bar"};
 /* ramp to the work weight: 40, 60 and 80 percent */
-function warmTxt(w){const bar=kg()?20*2.20462:45;if(w<bar*2)return"";const s=[[.4,5],[.6,3],[.8,1]].map(([p,r])=>[roundLoad(w*p),r]).filter(x=>x[0]>bar+4);return[`${toD(bar)} × 10`].concat(s.map(x=>`${toD(x[0])} × ${x[1]}`)).join(" · ")}
+function warmTxt(w){const bar=kg()?20*2.20462:45,j=kg()?5*2.20462:10,wu=x=>bar+Math.round((x-bar)/j)*j;if(w<bar*2)return""; /* whole plates each side */const s=[[.4,5],[.6,3],[.8,1]].map(([p,r])=>[wu(w*p),r]).filter(x=>x[0]>bar+4);return[`${toD(bar)} × 10`].concat(s.map(x=>`${toD(x[0])} × ${x[1]}`)).join(" · ")}
 const usesBar=x=>x.main?x.n!=="Trap Bar Deadlift":(EQ[x.n]||[]).includes("bar")&&!/Hold|Wrist|Seal|Meadows/.test(x.n);
 function vSession(){
  const d=draft,sd=plan().sessions.find(x=>x.id===d.sid)||{name:"Session"},mock=d.mode==="mock";
