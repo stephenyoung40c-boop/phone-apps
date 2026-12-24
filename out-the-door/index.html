@@ -229,7 +229,9 @@ const push=()=>busy||(busy=(async()=>{for(const id of Object.keys(P)){const v=P[
 window.otdPush=push;
 let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(_){}const had=Array.isArray(L);if(!had)L=DEF.map(x=>({...x}));else L=L.map(x=>{const n=DEF.find(y=>y.id===x.id);return n?{...x,t:n.t,d:n.d,b:n.b,due:n.due,done:n.id in P?P[n.id]:!!n.done}:x});
 const SK=KEY+"_seen";let S;try{S=JSON.parse(localStorage.getItem(SK))}catch(_){}if(!Array.isArray(S))S=had?L.map(x=>x.id).concat(["o1","o2","o3","o4","o5","d1","d2","d3","d4","d5","d6"]):[];
-DEF.forEach(d=>{if(!S.includes(d.id)&&!L.some(x=>x.id===d.id))L.push({...d})});S=[...new Set(S.concat(DEF.map(x=>x.id)))];
+// A to-do taken off the shared list leaves this phone too. Items added here (id "u" + time) stay, and an empty list clears nothing
+const prune=()=>{if(!DEF.length)return;const gone=L.filter(x=>!/^u\d+$/.test(x.id)&&!DEF.some(d=>d.id===x.id)).map(x=>x.id);if(gone.length){L=L.filter(x=>!gone.includes(x.id));S=S.filter(i=>!gone.includes(i))}};
+prune();DEF.forEach(d=>{if(!S.includes(d.id)&&!L.some(x=>x.id===d.id))L.push({...d})});S=[...new Set(S.concat(DEF.map(x=>x.id)))];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(L));localStorage.setItem(SK,JSON.stringify(S))}catch(_){}};save();
 const okHref=h=>/^(tel:|https:)/.test(h);
 function draw(){const open=L.filter(x=>!x.done).length;const b=$("dnleft");b.textContent=open?open+" left":"All done";b.classList.toggle("zero",!open);const dn=L.length-open;$("pgb").style.width=(L.length?dn/L.length*100:0)+"%";$("pgt").textContent=dn+" of "+L.length+" to-dos done";
@@ -241,7 +243,7 @@ $("tdl").addEventListener("click",ev=>{const btn=ev.target.closest(".x");if(!btn
 $("tadd").addEventListener("submit",ev=>{ev.preventDefault();const v=$("tnew").value.trim();if(!v)return;L.unshift({id:"u"+Date.now(),t:v.slice(0,140)});$("tnew").value="";save();draw()});
 $("tclr").addEventListener("click",()=>{L=L.filter(x=>!x.done);save();draw()});
 $("trst").addEventListener("click",()=>{if(confirm("Put the shared list back? Items you added on this phone will be cleared.")){L=DEF.map(x=>({...x}));save();draw()}});
-window.otdTodos=nd=>{if(!Array.isArray(nd))return;DEF=nd;L=L.map(x=>{const n=DEF.find(y=>y.id===x.id);return n?{...x,t:n.t,d:n.d,b:n.b,due:n.due,done:n.id in P?P[n.id]:!!n.done}:x});DEF.forEach(d=>{if(!S.includes(d.id)&&!L.some(x=>x.id===d.id))L.push({...d})});S=[...new Set(S.concat(DEF.map(x=>x.id)))];save();draw()};
+window.otdTodos=nd=>{if(!Array.isArray(nd))return;DEF=nd;L=L.map(x=>{const n=DEF.find(y=>y.id===x.id);return n?{...x,t:n.t,d:n.d,b:n.b,due:n.due,done:n.id in P?P[n.id]:!!n.done}:x});prune();DEF.forEach(d=>{if(!S.includes(d.id)&&!L.some(x=>x.id===d.id))L.push({...d})});S=[...new Set(S.concat(DEF.map(x=>x.id)))];save();draw()};
 draw()})();
 {// ---------- Phone alerts: off until someone turns them on here ----------
 const ALU="https://mazzewarqaggymzjbnll.supabase.co/functions/v1/date-alerts/",ALK="alerts-v1";

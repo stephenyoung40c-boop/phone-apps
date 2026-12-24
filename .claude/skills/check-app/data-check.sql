@@ -32,6 +32,8 @@ union all select 'charleston-life','planner places are there and their hours wer
   (select jsonb_array_length(j->'places')>0 and jsonb_array_length(j->'food')>0 and current_date-(j->>'checked')::date <= coalesce((j->>'stale_days')::int,150) from pl),
   (select 'checked '||(j->>'checked') from pl)
 union all select 'mission-control','the board and its timeline are there', (select count(*) from mc_items)>0 and (select count(*) from mc_timeline)>0, (select count(*) from mc_items)||' items'
+union all select 'mission-control','no dollar amounts on the board',
+  not exists (select 1 from mc_timeline where text ~ '\$\s?\d') and not exists (select 1 from mc_items where concat_ws(' ',name,key_line,countdown_label,schedule,status_note,sync) ~ '\$\s?\d'), null
 union all select 'poland-lift','plan and progress are saved', (select count(*) from lift_kv where path in ('plan/current','state/main'))=2, (select count(*) from lift_kv)||' rows'
 union all select 'katie-command-center','her hub has data', (select count(*) from katie_kv)>0, (select count(*) from katie_kv)||' rows'
 union all select 'family-tree','the family document is saved', (select count(*) from family_doc)>0, null

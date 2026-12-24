@@ -6,7 +6,7 @@ This repo and every page it serves are public. Assume a stranger reads all of it
 - Passwords, passcodes, sync keys, tokens, or account, card or government ID numbers.
 - Family money: pay, balances, Katie's deal amounts. What a mover or a store charges is fine.
 - The family's home address, or anything from the family tree. In Charleston Life's saved rows, also no children's names or dates away.
-- Real people, brands or amounts in sample data. Make them up, as `family-tree/demo.json` does.
+- Real people, brands or amounts in new sample data. Make them up, as `family-tree/demo.json` does. Samples already in an app stay as they are (Stephen's call, 2026-12-24).
 
 The Supabase address and its public ("anon" or "publishable") key are in the pages on purpose. They open only what the database rules allow, so the rules are the lock. A `service_role` or `sb_secret_` key never goes in a page.
 
