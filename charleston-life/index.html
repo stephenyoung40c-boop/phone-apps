@@ -1059,8 +1059,8 @@ const go=x=>{if(!x)return;CL.open(x.id)};
 
 /* surprise me */
 (()=>{const b=$("surp"),n=$("surpn");if(!b)return;const skip=/^(start|dates|markets|social|support|care|postpartum|childcare|church)$/;
- const pool=()=>CL.items.filter(x=>!skip.test(x.s));let busy=false;
- b.addEventListener("click",()=>{const P=pool();if(busy||!P.length)return;busy=true;const x=P[Math.floor(Math.random()*P.length)];
+ const pool=()=>CL.items.filter(x=>!skip.test(x.s)&&(!window.CLplan||CLplan.canGo(x.n)));let busy=false;
+ b.addEventListener("click",()=>{const P=pool();if(busy)return;if(!P.length){n.textContent="Most places are closed for the holiday";return}busy=true;const x=P[Math.floor(Math.random()*P.length)];
   b.classList.remove("go");void b.offsetWidth;b.classList.add("go");let t=0;const spin=()=>{n.textContent=P[Math.floor(Math.random()*P.length)].n;if(++t<(RM?1:9))setTimeout(spin,90)};spin();
   setTimeout(()=>{n.textContent=x.n;setTimeout(()=>{busy=false;go(x);setTimeout(boom,500)},RM?0:450)},RM?50:900)})})();
 
@@ -1074,10 +1074,9 @@ const IC={sun:'<circle cx="32" cy="32" r="12" fill="#ffd36b"/><g stroke="#ffd36b
 const kind=(f,day)=>{f=String(f||"");if(/thunder/i.test(f))return"storm";if(/rain|shower|drizzle|snow|sleet/i.test(f))return"rain";if(/partly|mostly sunny|mostly clear/i.test(f))return day?"part":"moon";if(/cloud|fog|overcast/i.test(f))return"cloud";return day?"sun":"moon"};
 const svg=k=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+IC[k]+"</svg>";
 const tm=s=>{const d=new Date(s);if(isNaN(d))return"";return d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})};
-const PICKS={rain:["Sky Zone Mount Pleasant","OutSlide In","Wando Mount Pleasant Library","The Little Gym"],hot:["Isle of Palms County Park","Sullivan's Island beach","Palmetto Islands County Park"],cold:["Wando Mount Pleasant Library","The Little Gym","Kindermusik","Sky Zone Mount Pleasant"],nice:["Palmetto Islands County Park","Church at LifePark Noah's Ark playground","Sewee Visitor","Isle of Palms County Park","Boone Hall Farms","Park West Recreation Complex"]};
 const PP={rain:"light",hot:"beach",cold:"marsh",nice:"oak"};
-function pick(mood,label){const p=$("pick");if(!p)return;const L=PICKS[mood].map(find).filter(Boolean);if(!L.length)return;const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),x=L[doy%L.length];
- p.innerHTML=`<img alt="" loading="lazy" src="${src(PP[mood],500)}" onerror="this.remove()"><span><small>${esc(label)}</small><b>${esc(x.n)}</b></span><i aria-hidden="true"></i>`;p.hidden=false;p.onclick=()=>go(x)}
+window.CLpick=(mood,label,name,tap)=>{const p=$("pick");if(!p)return;if(!name){p.hidden=true;return}
+ p.innerHTML=`<img alt="" loading="lazy" src="${src(PP[mood],500)}" onerror="this.remove()"><span><small>${esc(label)}</small><b>${esc(name)}</b></span><i aria-hidden="true"></i>`;p.hidden=false;p.onclick=tap};
 function draw(w){const c=$("wxc");if(!c||!w||!Array.isArray(w.p)||!w.p.length)return;const P=w.p,now=P[0];
  const dayP=P.find(x=>x.isDaytime)||now,k=kind(now.shortForecast,now.isDaytime),pop=(now.probabilityOfPrecipitation||{}).value||0;
  const nxt=P[1],hl=nxt?(nxt.isDaytime?"High "+nxt.temperature+"°":"Low "+nxt.temperature+"°"):"";
@@ -1085,9 +1084,7 @@ function draw(w){const c=$("wxc");if(!c||!w||!Array.isArray(w.p)||!w.p.length)re
  c.className="wxc"+(k==="rain"||k==="storm"?" rain":(dayP.temperature>=80&&k==="sun"?" sun":(dayP.temperature<50?" cold":"")));
  c.innerHTML=`<div class="wxh"><span>${esc(now.name)} in Awendaw</span><span>${w.ss?"Sunset "+esc(tm(w.ss)):""}</span></div><div class="wxnow">${svg(k)}<b>${esc(now.temperature)}°</b><span><strong>${esc(now.shortForecast)}</strong><small>${[pop?"Rain "+pop+"%":"",hl].filter(Boolean).map(esc).join(" · ")}</small></span></div>`+
   (days.length?`<div class="wxdays">${days.map(x=>`<div>${esc(String(x.name).slice(0,3))}${svg(kind(x.shortForecast,true))}<b>${esc(x.temperature)}°</b></div>`).join("")}</div>`:"");
- c.hidden=false;tides();
- const dpop=(dayP.probabilityOfPrecipitation||{}).value||0,wet=dpop>=50||/rain|shower|thunder/i.test(dayP.shortForecast),t=dayP.temperature,lbl=(dayP===now?"Today's pick":"Tomorrow's pick");
- pick(wet?"rain":t>=88?"hot":t<55?"cold":"nice",lbl+(wet?" · rainy day":t>=88?" · hot day":t<55?" · chilly day":" · nice day"))}
+ c.hidden=false;tides();}
 // Beach tides from NOAA (Charleston Harbor, 8665530). Free, no key. Hidden if it can't load.
 const TKEY="cl-tide-v1",etNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:p.year+p.month+p.day,s:`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`}};
 function tide(L){const c=$("wxc");if(!c||c.hidden||!Array.isArray(L))return;const now=etNow().s,n=L.filter(x=>x&&/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(x.t)&&x.t>=now).slice(0,3);if(!n.length)return;
@@ -1102,7 +1099,7 @@ if(!cache||Date.now()-cache.at>90*6e4){const j=u=>fetch(u,{headers:{Accept:"appl
  Promise.all([j("https://api.weather.gov/gridpoints/CHS/97,87/forecast"),j("https://api.weather.gov/points/32.99,-79.63").catch(()=>null)]).then(([f,pt])=>{
   const p=(f.properties.periods||[]).filter(x=>new Date(x.endTime)>new Date()).slice(0,8).map(x=>({name:x.name,isDaytime:x.isDaytime,temperature:x.temperature,shortForecast:x.shortForecast,probabilityOfPrecipitation:{value:(x.probabilityOfPrecipitation||{}).value}}));
   if(!p.length)throw 0;const ss=pt&&pt.properties&&pt.properties.astronomicalData&&pt.properties.astronomicalData.sunset||"";const w={p,ss};
-  try{localStorage.setItem(KEY,JSON.stringify({at:Date.now(),w}))}catch(e){}draw(w)}).catch(()=>{if($("pick").hidden)pick("nice","Today's pick")})}
+  try{localStorage.setItem(KEY,JSON.stringify({at:Date.now(),w}))}catch(e){}draw(w)}).catch(()=>{})}
 })();
 </script>
 <script>
@@ -1139,6 +1136,8 @@ function open(p,iso,cx){const C=cx.C&&cx.C.o;if(!C||iso!==cx.iso)return open0(p,
 function open0(p,iso,cx){const wd=dow(iso),mo=+iso.slice(5,7),ss=cx.ss,h=holiday(iso);
  if(p.ev)return{w:[p.win],ok:false,note:"Check the event page",slot:p.slot};
  if(isClosed(p,iso))return null;
+ /* Christmas Day and Thanksgiving: indoor places and food count as closed unless they posted hours for that day */
+ if(h&&/Christmas Day|Thanksgiving/.test(h.n)&&p.env!=="out"&&!p.holok&&!(p.special&&p.special[iso]))return null;
  const stale=cx.today&&p.chk&&(D(cx.today)-D(p.chk))/864e5>(cx.stale||150);
  if(p.always)return{w:[[7*60,ss]],ok:false,note:"Check hours",soft:1};
  if(p.slots){const s=p.slots[wd];return s?{w:s.map(x=>x.map(hm)),ok:!stale&&!h&&!p.book,slot:1,note:p.book?"Book first":"Check hours",hol:h&&!p.holok?h.k:0}:null}
@@ -1342,7 +1341,7 @@ function make(opt){const t=PD.nowET();msg="";let iso,x,cx,note="";
   if(x&&o.y&&pick.c.wx&&o.c.wx){const W=q=>PD.wxIn(q.c,540,960),p=W(pick),r=W(o);if(p&&r&&(Math.abs(p.pop-r.pop)>=15||Math.abs(p.hi-r.hi)>=6))note=DL[PD.dow(iso)]+" looks better: "+p.hi+"° and "+(p.pop>=15?p.pop+"% rain":"dry")+", against "+r.hi+"° and "+(r.pop>=15?r.pop+"% rain":"dry")+" on "+DL[PD.dow(o.d)]+"."}}
  else{iso=day==="auto"||day==="today"?t.d:day==="tomorrow"?PD.add(t.d,1):day;({y:x,c:cx}=one(iso));if(x&&day==="auto"&&!opt&&x.leave>=900&&t.t>=840){x=null}
   if(!x&&(day==="auto"||day==="today")&&!opt){const why0=cx.alerts.find(a=>PD.SEV.test(a.e)&&a.s<=1140&&a.z>=Math.max(t.t,420));note=why0?why0.e+" in effect today, so stay home. Here's tomorrow.":t.t>=14*60?"It is late to start today, so here's tomorrow.":"Nothing suits today, so here's tomorrow.";iso=PD.add(t.d,1);({y:x,c:cx}=one(iso))}}
- if(!x){const a=cx&&cx.alerts.find(a=>PD.SEV.test(a.e)&&a.s<=1140&&a.z>=420);msg=a?a.e+" for "+rel(iso,t.d).toLowerCase()+". Stay home that day.":pf.free||pf.two?"Nothing fits those choices "+(iso===t.d?"today":"on "+nice(iso))+". Try turning one off.":"No plan fits "+(iso===t.d?"today":"on "+nice(iso))+".";return null}
+ if(!x){const a=cx&&cx.alerts.find(a=>PD.SEV.test(a.e)&&a.s<=1140&&a.z>=420);msg=a?a.e+" for "+rel(iso,t.d).toLowerCase()+". Stay home that day.":pf.free||pf.two?"Nothing fits those choices "+(iso===t.d?"today":"on "+nice(iso))+". Try turning one off.":cx&&cx.hol&&cx.hol.k===2?"Most places are closed for "+cx.hol.n+", and nothing outside suits the weather.":"No plan fits "+(iso===t.d?"today":"on "+nice(iso))+".";return null}
  const m=model(x,cx);if(note)m.notes.unshift(note);m.dow=rel(iso,t.d);
  if(m.stops.some(s=>!s.food&&s.env!=="in")&&cx.wx){const wet=Object.fromEntries(Object.entries(cx.wx).map(([h,v])=>[h,{...v,pop:90}])),r=PD.solve(ctx(iso,{wx:wet}),{});if(r){const names=r.st.filter(q=>!q.p.virtual).map(q=>q.p.n);if(names.length)m.rain={names,lock:{a:r.st[0].p.id,b:(r.st.filter(q=>!q.food)[1]||{p:{id:null}}).p.id,f:r.st.find(q=>q.food).p.id},key:names.join()}}}
  return m}
@@ -1396,7 +1395,7 @@ function swap(i,quiet){const s=cur.stops[i],slot=s.food?"f":(i===0?"a":"b"),L=cu
 const text=m=>{const L=[nice(m.iso),m.sum];m.stops.forEach(s=>{L.push("",(s.id==="home"?ab(s.s):f(s.s)+" to "+fa(s.e))+": "+s.n);if(s.pill&&!s.pill.ok)L.push(s.pill.t+(s.ph?" ("+s.ph+")":""));if(s.q)L.push("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.q))});return L.join("\n")};
 async function share(m){const d={title:"Our day out",text:text(m)};if(navigator.share){try{await navigator.share(d)}catch(e){if(e&&e.name!=="AbortError")copy(d.text)}}else copy(d.text)}
 const copy=t=>navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast("Copied, ready to paste"),()=>toast("Couldn't copy the plan")):toast("Sharing isn't available here");
-function mark(i,v){const s=cur.stops[i],on=marks[s.id]&&marks[s.id].v===v;if(on)delete marks[s.id];else marks[s.id]={v,n:s.n};LS.set(MK,marks);
+function mark(i,v){const s=cur.stops[i],on=marks[s.id]&&marks[s.id].v===v;if(on)delete marks[s.id];else marks[s.id]={v,n:s.n};LS.set(MK,marks);pickSafe();
  if(v===-1&&!on){if(!swap(i,true)){skip=new Set();run()}toast(s.n+" won't come up again")}else{draw();toast(on?"Mark removed":"Loved. It will come up more often")}}
 /* a saved plan is checked again against today's forecast and hours */
 function openPlan(id){const s=saved.find(x=>x.id===id);if(!s)return;const m=JSON.parse(JSON.stringify(s));m.notes=[];if(base){const cx=ctx(s.iso);PD.solve(cx,{lock:{a:base.places[0].id,b:null,f:"home"}});
@@ -1407,7 +1406,7 @@ box.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)retu
  if(d.d){day=d.d;skip=new Set();run();return}
  if(d.t){pf[d.t]=!pf[d.t];LS.set(PK,pf);skip=new Set();if(openSaved==null)run();else draw();return}
  if(d.g){pf.ages=pf.ages.includes(d.g)?pf.ages.filter(x=>x!==d.g):[...pf.ages,d.g];LS.set(PK,pf);cur&&openSaved==null?run():draw();return}
- if(d.u){delete marks[d.u];LS.set(MK,marks);draw();return}
+ if(d.u){delete marks[d.u];LS.set(MK,marks);pickSafe();draw();return}
  if(d.s){openPlan(d.s);return}
  const i=+d.i;switch(d.a){
   case"plan":day="auto";skip=new Set();run(null,true);break;
@@ -1423,8 +1422,17 @@ box.addEventListener("change",ev=>{const t=ev.target;if(t.id==="pdnap"){pf.nap=t
  if(t.id==="pdfrom"){if(t.value==="home"){from=null;if(cur&&openSaved==null)run();return}
   if(!navigator.geolocation){toast("Location isn't available");t.value="home";return}
   navigator.geolocation.getCurrentPosition(p=>{const g={id:"me",lat:Math.round(p.coords.latitude*200)/200,lon:Math.round(p.coords.longitude*200)/200};if(PD.mi(g,PD.HOME)>75){toast("You're far from Awendaw, so plans still start there");t.value="home";return}from=g;if(cur&&openSaved==null)run();else draw()},()=>{toast("Location is off, so plans start from Awendaw");t.value="home"},{timeout:9000,maximumAge:6e4})}});
-draw();(window.requestIdleCallback||(c=>setTimeout(c,900)))(()=>warm());
-window.CLplan={make:()=>cur};
+/* the pick card and Surprise me use the planner's own opening and holiday rules */
+const guide=n=>n&&window.CL&&CL.items.find(y=>y.s!=="start"&&y.n.indexOf(n)===0);
+const pickDay=()=>{const t=PD.nowET();return t.t<14*60?t.d:PD.add(t.d,1)};
+function drawPick(){if(!window.CLpick)return;if(!base)return CLpick();const t=PD.nowET().d;let iso=pickDay(),cx,x=null;
+ const go=d=>{iso=d;cx=ctx(d);return PD.solve(cx,{})};x=go(iso)||(iso===t?go(PD.add(t,1)):null);if(!x)return CLpick();
+ const q=x.st[0],w=PD.wxIn(cx,q.s,q.e),mood=!w?"nice":w.pop>=45?"rain":w.hi>=88?"hot":w.hi<55?"cold":"nice",p=pill(q,cx),g=guide(q.p.item),d=iso;
+ CLpick(mood,rel(iso,t)+"'s pick"+(p&&!p.ok?" · check hours":w?" · "+{rain:"rainy",hot:"hot",cold:"chilly",nice:"nice"}[mood]+" day":""),q.p.n,()=>{if(g)return CL.open(g.id);day=d;skip=new Set();run(null,true)})}
+function canGo(n){const iso=pickDay(),h=PD.holiday(iso),L=base?base.places.concat(base.food).filter(p=>p.item&&n.indexOf(p.item)===0):[];
+ if(!L.length)return!(h&&h.k===2);const cx=ctx(iso);cx.ss=PD.sunset(iso);return L.some(p=>PD.open(p,iso,cx))}
+window.CLplan={make:()=>cur,canGo};
+draw();const pickSafe=()=>{try{drawPick()}catch(e){console.error(e);window.CLpick&&CLpick()}};(window.requestIdleCallback||(c=>setTimeout(c,900)))(()=>warm().then(pickSafe));
 })();
 </script>
 </body></html>
