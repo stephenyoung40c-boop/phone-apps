@@ -1,0 +1,637 @@
+{
+ "doc": {
+  "v": 1,
+  "root": "kid",
+  "title": "Sample Family",
+  "people": {
+   "kid": {
+    "n": "Robin Marlow",
+    "lab": [
+     "Robin",
+     "Marlow"
+    ],
+    "line": "home",
+    "living": true,
+    "place": "Ohio",
+    "f": "sam",
+    "m": "june",
+    "lf": "confirmed",
+    "lm": "confirmed",
+    "why": "Sample link."
+   },
+   "sam": {
+    "n": "Sam Marlow",
+    "lab": [
+     "Sam",
+     "Marlow"
+    ],
+    "line": "young",
+    "living": true,
+    "place": "Ohio",
+    "f": "walter",
+    "m": "edith",
+    "lf": "confirmed",
+    "lm": "confirmed",
+    "why": "Sample link.",
+    "story": "A made-up person in a made-up family, here to test the app."
+   },
+   "june": {
+    "n": "June Marlow",
+    "lab": [
+     "June",
+     "Marlow"
+    ],
+    "line": "carter",
+    "living": true,
+    "place": "Texas",
+    "f": "hank",
+    "m": "opal",
+    "lf": "confirmed",
+    "lm": "confirmed",
+    "why": "Sample link."
+   },
+   "walter": {
+    "n": "Walter Marlow",
+    "lab": [
+     "Walter",
+     "Marlow"
+    ],
+    "line": "young",
+    "b": "1931",
+    "d": "2010",
+    "place": "Dayton, Ohio",
+    "f": "otto",
+    "m": "ingrid",
+    "lf": "likely",
+    "lm": "likely",
+    "why": "The age and town fit, but no record names both.",
+    "story": "Walter ran a bicycle shop in Dayton for forty years.",
+    "facts": [
+     [
+      "Born",
+      "1931, Dayton, Ohio",
+      "confirmed",
+      [
+       "s1"
+      ]
+     ],
+     [
+      "Work",
+      "Bicycle shop owner",
+      "likely",
+      [
+       "s2"
+      ]
+     ]
+    ],
+    "gap": "His mother’s maiden name."
+   },
+   "edith": {
+    "n": "Edith Pell Marlow",
+    "lab": [
+     "Edith",
+     "Pell"
+    ],
+    "line": "greek",
+    "living": true,
+    "place": "Dayton, Ohio",
+    "gap": "Her parents’ names."
+   },
+   "hank": {
+    "n": "Hank Osgood",
+    "lab": [
+     "Hank",
+     "Osgood"
+    ],
+    "line": "carter",
+    "b": "1935",
+    "d": "2015",
+    "place": "Waco, Texas",
+    "f": "jeb",
+    "lf": "confirmed",
+    "why": "Sample link."
+   },
+   "opal": {
+    "n": "Opal Osgood",
+    "lab": [
+     "Opal",
+     "Osgood"
+    ],
+    "line": "ballard",
+    "living": true,
+    "place": "Waco, Texas",
+    "gap": "Her maiden name."
+   },
+   "otto": {
+    "n": "Otto Marlow",
+    "lab": [
+     "Otto",
+     "Marlow"
+    ],
+    "line": "young",
+    "b": "c. 1899",
+    "d": "1970",
+    "place": "Pennsylvania, then Ohio",
+    "story": "Otto came west from Pennsylvania by train."
+   },
+   "ingrid": {
+    "n": "Ingrid Marlow",
+    "lab": [
+     "Ingrid",
+     "Marlow"
+    ],
+    "line": "young",
+    "b": "1902",
+    "d": "1988",
+    "place": "Pennsylvania"
+   },
+   "jeb": {
+    "n": "Jebediah Osgood",
+    "lab": [
+     "Jeb",
+     "Osgood"
+    ],
+    "line": "carter",
+    "b": "1888",
+    "d": "1961",
+    "place": "North Carolina, then Texas"
+   }
+  },
+  "kin": {
+   "nell": {
+    "n": "Nell Marlow Ortiz",
+    "line": "young",
+    "o": 1,
+    "c": "confirmed",
+    "src": [
+     "s1"
+    ],
+    "f": "walter",
+    "m": "edith",
+    "lf": "confirmed",
+    "lm": "confirmed",
+    "why": "Sample link.",
+    "living": true
+   },
+   "raul": {
+    "n": "Raul Ortiz",
+    "line": "young",
+    "o": 2,
+    "c": "confirmed",
+    "src": [
+     "s1"
+    ],
+    "sp": [
+     "nell"
+    ],
+    "living": true
+   },
+   "mia": {
+    "n": "Mia Ortiz",
+    "line": "young",
+    "o": 3,
+    "c": "confirmed",
+    "src": [
+     "s1"
+    ],
+    "f": "raul",
+    "m": "nell",
+    "lf": "confirmed",
+    "lm": "confirmed",
+    "why": "Sample link.",
+    "living": true
+   },
+   "gus": {
+    "n": "Gus Marlow",
+    "line": "young",
+    "o": 4,
+    "c": "confirmed",
+    "src": [
+     "s1"
+    ],
+    "f": "otto",
+    "m": "ingrid",
+    "lf": "confirmed",
+    "lm": "confirmed",
+    "why": "Sample link.",
+    "b": "1928",
+    "d": "1999"
+   },
+   "tess": {
+    "n": "Tess Marlow Bright",
+    "line": "young",
+    "o": 5,
+    "c": "confirmed",
+    "src": [
+     "s1"
+    ],
+    "f": "gus",
+    "lf": "likely",
+    "why": "Sample link.",
+    "living": true
+   },
+   "dale": {
+    "n": "Dale Finch",
+    "line": "home",
+    "o": 6,
+    "c": "confirmed",
+    "src": [
+     "s1"
+    ],
+    "sp": [
+     "opal"
+    ],
+    "living": true
+   },
+   "ivy": {
+    "n": "Ivy Finch",
+    "line": "home",
+    "o": 7,
+    "c": "confirmed",
+    "src": [
+     "s1"
+    ],
+    "f": "dale",
+    "lf": "confirmed",
+    "why": "Sample link.",
+    "living": true
+   },
+   "cousin": {
+    "n": "Pat Marlow",
+    "line": "young",
+    "o": 8,
+    "c": "likely",
+    "src": [
+     "s1"
+    ],
+    "to": [
+     "walter",
+     "A Marlow cousin. No record names the parents."
+    ],
+    "living": true
+   }
+  },
+  "places": {
+   "pa": {
+    "n": "Lancaster, Pennsylvania",
+    "lat": 40.04,
+    "lon": -76.3,
+    "p": [
+     "otto"
+    ],
+    "t": "Sample place."
+   },
+   "dayton": {
+    "n": "Dayton, Ohio",
+    "lat": 39.76,
+    "lon": -84.19,
+    "p": [
+     "walter"
+    ],
+    "t": "Sample place."
+   },
+   "nc": {
+    "n": "Asheville, North Carolina",
+    "lat": 35.6,
+    "lon": -82.55,
+    "p": [
+     "jeb"
+    ],
+    "t": "Sample place."
+   },
+   "waco": {
+    "n": "Waco, Texas",
+    "lat": 31.55,
+    "lon": -97.15,
+    "p": [
+     "hank",
+     "opal"
+    ],
+    "t": "Sample place."
+   }
+  },
+  "sources": {
+   "s1": {
+    "t": "Sample record",
+    "k": "Sample",
+    "d": "Made up."
+   },
+   "s2": {
+    "t": "Sample letter",
+    "k": "Sample",
+    "d": "Made up."
+   }
+  },
+  "moves": [
+   {
+    "line": "young",
+    "t": "Marlow",
+    "c": [
+     "pa",
+     "dayton"
+    ]
+   },
+   {
+    "line": "carter",
+    "t": "Osgood",
+    "c": [
+     "nc",
+     "waco"
+    ]
+   }
+  ],
+  "events": [
+   {
+    "y": 1931,
+    "t": "Walter Marlow is born",
+    "p": [
+     "walter"
+    ],
+    "s": "s",
+    "c": "confirmed",
+    "r": [
+     "s1"
+    ]
+   },
+   {
+    "y": 1935,
+    "t": "Hank Osgood is born",
+    "p": [
+     "hank"
+    ],
+    "s": "k",
+    "c": "confirmed",
+    "r": [
+     "s1"
+    ]
+   }
+  ],
+  "finds": [
+   {
+    "k": "Letter",
+    "t": "A sample letter",
+    "p": [
+     "otto"
+    ],
+    "r": [
+     "s2"
+    ],
+    "body": "A made-up letter, to test this page."
+   }
+  ],
+  "lines": [
+   {
+    "line": "young",
+    "t": "Marlow",
+    "who": "One side",
+    "g": 4,
+    "back": "c. 1899, Pennsylvania",
+    "conf": "Likely"
+   }
+  ],
+  "asks": [
+   "Opal’s maiden name"
+  ],
+  "cols": [
+   "home",
+   "young",
+   "greek",
+   "thev",
+   "carter",
+   "ballard"
+  ],
+  "sides": {
+   "s": "Marlow side",
+   "k": "Osgood side"
+  },
+  "po": [
+   "pa",
+   "dayton",
+   "nc",
+   "waco"
+  ],
+  "so": [
+   "s1",
+   "s2"
+  ],
+  "tops": [
+   {
+    "line": "young",
+    "t": "Marlow",
+    "s": "One side",
+    "r": [
+     "otto"
+    ],
+    "a": [
+     "cousin"
+    ]
+   },
+   {
+    "line": "carter",
+    "t": "Osgood",
+    "s": "The other side",
+    "r": [
+     "jeb"
+    ],
+    "a": []
+   },
+   {
+    "line": "home",
+    "t": "Finch",
+    "s": "By marriage",
+    "r": [
+     "dale"
+    ],
+    "a": []
+   }
+  ]
+ },
+ "more": {
+  "asks": [
+   {
+    "id": "walter-born",
+    "p": "walter",
+    "q": "When and where was Walter Marlow born?",
+    "s": "Robin’s grandfather on the Marlow side",
+    "f": [
+     [
+      "Year born",
+      "A guess is fine",
+      "numeric"
+     ],
+     [
+      "Hometown",
+      "Town and state",
+      "text"
+     ]
+    ]
+   },
+   {
+    "id": "edith-parents",
+    "p": "edith",
+    "q": "Who were Edith Pell’s parents?",
+    "s": "Robin’s grandmother on the Marlow side",
+    "f": [
+     [
+      "Her father",
+      "First and last name",
+      "text"
+     ],
+     [
+      "Her mother",
+      "Include her maiden name if you know it",
+      "text"
+     ],
+     [
+      "Village or town",
+      "If you know it",
+      "text"
+     ]
+    ]
+   },
+   {
+    "id": "opal-maiden",
+    "p": "opal",
+    "q": "What was Opal’s maiden name?",
+    "s": "Opal Osgood, Robin’s grandmother on the Osgood side",
+    "f": [
+     [
+      "Maiden name",
+      "Last name before she married",
+      "text"
+     ]
+    ]
+   },
+   {
+    "id": "hank-parents",
+    "p": "hank",
+    "q": "What were the names of Hank Osgood’s parents?",
+    "s": "Robin’s great-grandparents",
+    "f": [
+     [
+      "His father",
+      "First and middle name",
+      "text"
+     ],
+     [
+      "His mother",
+      "Include her maiden name if you know it",
+      "text"
+     ]
+    ]
+   },
+   {
+    "id": "june-mom",
+    "p": "june",
+    "q": "What was June’s mother’s maiden name?",
+    "s": "On the Osgood side",
+    "f": [
+     [
+      "Maiden name",
+      "Last name before she married",
+      "text"
+     ]
+    ]
+   },
+   {
+    "id": "pell-photo",
+    "p": "edith",
+    "kind": "photo",
+    "q": "Do you have the Pell family drawing?",
+    "s": "A photo of it would name several more people",
+    "f": []
+   }
+  ],
+  "story": [
+   {
+    "cover": 1,
+    "t": "Sample Family",
+    "x": "Four generations of a made-up family, from Pennsylvania and North Carolina to Ohio and Texas."
+   },
+   {
+    "g": 4,
+    "y": "1888",
+    "pl": "nc",
+    "z": 250,
+    "p": [
+     "jeb"
+    ],
+    "t": "A farm near Asheville",
+    "x": "Jebediah Osgood was born outside Asheville, North Carolina, in 1888. He is one of the oldest people found so far, and he likely left home for Texas before he was twenty-five years old.",
+    "c": "likely"
+   },
+   {
+    "g": 4,
+    "y": "1899",
+    "pl": "pa",
+    "z": 300,
+    "p": [
+     "otto",
+     "ingrid"
+    ],
+    "t": "Two stones side by side",
+    "img": "stones",
+    "x": "Otto Marlow was born about 1899 in Pennsylvania. He came west by train. This slide borrows a drawing to test the layout.",
+    "c": "confirmed"
+   },
+   {
+    "g": 3,
+    "y": "1931",
+    "pl": "dayton",
+    "z": 230,
+    "p": [
+     "walter",
+     "edith"
+    ],
+    "t": "Walter Marlow opens a bicycle shop",
+    "x": "Walter was born in Dayton, Ohio, in 1931. He ran a bicycle shop there for forty years. In the evenings he fixed bikes for the neighborhood children and never charged them for it.",
+    "c": "confirmed"
+   },
+   {
+    "g": 3,
+    "y": "",
+    "pl": "waco",
+    "z": 270,
+    "p": [
+     "hank",
+     "opal"
+    ],
+    "t": "Hank and Opal Osgood",
+    "x": "Hank worked for the railroad in Waco, Texas. He and Opal were married for more than fifty years.",
+    "c": "confirmed"
+   },
+   {
+    "g": 1,
+    "y": "",
+    "pl": "waco",
+    "z": 900,
+    "p": [
+     "kid"
+    ],
+    "t": "Robin",
+    "x": "The newest name in the tree. Both sides lead here.",
+    "c": "confirmed"
+   },
+   {
+    "end": 1,
+    "t": "What do you remember?",
+    "x": "One name can open a whole new branch. Someone in this room may know it."
+   }
+  ],
+  "adds": [
+   {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "p": "walter",
+    "kind": "story",
+    "ask": null,
+    "f": [],
+    "t": "He let us kids test every bike down the hill behind the shop. <b>This tag must show as text.</b>",
+    "sure": null,
+    "by": "Aunt Nell",
+    "at": "2026-12-23T18:00:00Z",
+    "photo": false,
+    "ok": false
+   }
+  ]
+ }
+}
