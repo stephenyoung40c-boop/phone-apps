@@ -106,6 +106,27 @@ details[open] .chev{transform:rotate(90deg)}
 .chip.on .si{background:rgba(255,255,255,.22)}
 .chip.all{padding-left:12px}
 .empty{color:var(--ink3);font-size:14px;padding:0 2px 14px}
+.find{position:relative;margin-top:16px}
+.find svg{position:absolute;left:15px;top:15px;width:20px;height:20px;color:var(--ink3);pointer-events:none}
+.find input{width:100%;height:50px;padding:0 48px 0 44px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:17px/1 inherit;font-family:inherit;outline:none;appearance:none;-webkit-appearance:none}
+.find input::placeholder{color:var(--ink3);opacity:1}
+.find input:focus{border-color:var(--navy);background:var(--bg)}
+.find input::-webkit-search-cancel-button{display:none}
+.find button{position:absolute;right:3px;top:3px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink2);font-size:24px;line-height:1;cursor:pointer}
+.res{padding-top:8px}
+.fr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.fr:last-child{border:0}
+.fm{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;padding:12px 2px;min-height:62px;text-align:left;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.fm:active,.fp:active{opacity:.6}
+.fm .si{flex:none;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--c,var(--navy))}
+.fm .si svg{width:18px;height:18px}
+.fm .tx{min-width:0;flex:1}
+.fm b{display:block;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.fm small{display:block;font-size:13px;color:var(--ink3);line-height:1.35;margin-top:2px}
+.fm .sn{display:block;font-size:14px;color:var(--ink2);line-height:1.4;margin-top:3px}
+.fr.old .fm{opacity:.62}
+.fp{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:999px;background:var(--panel);color:var(--navy);font-weight:600;font-size:14px}
+.card.hit{outline:2px solid var(--navy);outline-offset:2px}
 footer{color:var(--ink3);font-size:12.5px;padding:24px 0 0;text-align:center}
 @media (min-width:640px){.up{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
@@ -116,7 +137,9 @@ footer{color:var(--ink3);font-size:12.5px;padding:24px 0 0;text-align:center}
   <h1>Mission Control</h1>
   <div class="summary" id="summary"><span class="pill">Loading</span></div>
   <div class="asof" id="asof"></div>
+  <form class="find" id="find" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search everything" aria-label="Search every app, date, place and page" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" id="qx" aria-label="Clear search" hidden>&times;</button></form>
 </div></div>
+<div class="wrap res" id="res" aria-live="polite" hidden></div>
 <main class="wrap" id="main"></main>
 <footer class="wrap" id="foot"></footer>
 <script>
@@ -156,7 +179,7 @@ function card(it){
   const warn=it.status!=="green"&&it.status_note?`<div class="warnline" style="color:var(--${esc(it.status)})">${esc(it.status_note)}</div>`:"";
   const open=href?`a href="${esc(href)}" target="_blank" rel="noopener"`:"div";
   const cc=CM[it.cat]?` style="--c:${CM[it.cat][2]}"`:"";
-  return`<${open} class="card"${cc}><span class="dot ${esc(it.status)}"></span><div class="ct">${icon(it)}</div><div class="nm">${esc(it.name)}</div>${warn}${kl?`<div class="kl">${esc(kl)}</div>`:""}${meta.length?`<div class="meta">${meta.join(" · ")}</div>`:""}</${href?"a":"div"}>`}
+  return`<${open} class="card" data-i="${esc(it.id)}"${cc}><span class="dot ${esc(it.status)}"></span><div class="ct">${icon(it)}</div><div class="nm">${esc(it.name)}</div>${warn}${kl?`<div class="kl">${esc(kl)}</div>`:""}${meta.length?`<div class="meta">${meta.join(" · ")}</div>`:""}</${href?"a":"div"}>`}
 function badge(L){const r=L.filter(i=>i.status==="red").length,y=L.filter(i=>i.status==="yellow").length;return r?`<span class="badge bad">${r} need a look</span>`:y?`<span class="badge warn">${y} to watch</span>`:`<span class="badge">All good</span>`}
 function group(id,label,sub,inner,b,forceOpen){const o=forceOpen||openSet.has(id);return`<details class="grp g-${id}" data-id="${id}"${o?" open":""}><summary><span class="gi">${svg(id)}</span><span class="gt"><b>${esc(label)}</b><small>${sub}</small></span>${b||""}${CHEV}</summary>${inner}</details>`}
 function otdNext(t){const today=ymd(new Date());return(Array.isArray(t)?t:[]).filter(e=>e&&e.date>=today&&e.text).sort((a,b)=>a.date.localeCompare(b.date))[0]}
@@ -178,7 +201,7 @@ function road(){const A="2026-12-01",K="2027-01-29",P="2027-02-03",H="2027-10-30
   return`<div class="road" role="img" aria-label="Move-out, then Poland, then home"><div class="rb"><i style="width:${pct.toFixed(1)}%"></i><span style="left:${(dn(K)/dn(P)*50).toFixed(1)}%"></span><span style="left:50%"></span><span style="left:100%"></span></div><div class="rl">${c(kn,"to keys","Keys in")}${c(pn,"to Poland","In Poland")}${c(hn,"to home, about","Home")}</div></div>`}
 function render(d){
   const nx=otdNext(d.otd);
-  lastD=d;
+  lastD=d;IX=null;
   const all=(d.items||[]).filter(i=>i.active!==false&&!(i.sunset_on&&daysTo(i.sunset_on)<0)).map(i=>health(i.id==="out-the-door"&&nx?{...i,key_line:"Next: "+(nx.label||fmtDay(nx.date+"T12:00:00Z"))+", "+nx.text}:i)),items=filt?all.filter(i=>i.cat===filt):all,tl=d.timeline||[];
   document.getElementById("today").textContent=new Date().toLocaleDateString("en-US",{timeZone:TZ,weekday:"long",month:"long",day:"numeric"});
   const red=all.filter(i=>i.status==="red"),yel=all.filter(i=>i.status==="yellow"),fr=items.filter(i=>i.status==="red"),fy=items.filter(i=>i.status==="yellow");
@@ -213,11 +236,68 @@ function render(d){
   document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{filt=b.dataset.cat||null;const y=scrollY;render(lastD);scrollTo(0,y)}));
   document.querySelectorAll("details.grp").forEach(el=>el.addEventListener("toggle",()=>{const id=el.dataset.id;if(id==="attn"||filt)return;el.open?openSet.add(id):openSet.delete(id);localStorage.setItem(OK,JSON.stringify([...openSet]))}));
   document.getElementById("foot").textContent=d.cached?"Showing saved copy. Reopen when online to refresh.":"Read-only. Tap a card to open it.";
+  if(qv())find();
 }
+// ---------- Search everything: the board, Out the Door and Charleston Life ----------
+const OTD="https://out-the-door-omega.vercel.app/",CL="https://charleston-life.vercel.app/",FK="mc-find-v1";
+const $=id=>document.getElementById(id),qv=()=>$("q").value.trim();
+const arr=x=>Array.isArray(x)?x:[];
+const plain=x=>String(x??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’]/g,"");
+// Nothing private on the board: sentences with money, a street address or a confirmation number stay in the app they came from
+const PRIV=/\$\s?\d|#\s?\d{4,}|\b\d{2,5}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][\w'.]*\s+){1,4}(?:Rd|Road|Dr|Drive|St|Street|Ave|Avenue|Ln|Lane|Blvd|Hwy|Highway|Way|Ct|Court|Pkwy)\b/;
+const girls=x=>x.replace(/\b(?:Kennedy and Caroline|Caroline and Kennedy)\b/g,"the girls").replace(/\b(?:Kennedy|Caroline)\b/g,"one of the girls").replace(/^./,c=>c.toUpperCase());
+const parts=x=>String(x??"").split(/(?<=[.!?;])\s+/).filter(y=>y&&!PRIV.test(y)).map(girls);
+const title=x=>girls(String(x??"").replace(/\(?\$\s?\d[\d,.]*\d?\)?(?:\s+cash)?/g,"").replace(new RegExp(PRIV.source,"g"),"").replace(/\(\s*(?:confirmation)?\s*[,;]?/gi,"(").replace(/\(\s*\)/g,"").replace(/\s+([,.:;)])/g,"$1").replace(/,\s*(?=[,.;])/g,"").replace(/\s{2,}/g," ").trim());
+const day=x=>new Date(x+"T12:00:00Z").toLocaleDateString("en-US",{timeZone:"UTC",weekday:"short",month:"short",day:"numeric"});
+const web=u=>/^https:\/\//.test(u||"")?u:"",act=l=>l&&/^(tel:|https:\/\/)/.test(l[1])?[/^tel:/.test(l[1])?"Call":l[0],l[1]]:null;
+const tel=p=>{const d=String(p||"").replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"");return d.length===10?"tel:+1"+d:""};
+const slug=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48);
+let FC=null;try{FC=JSON.parse(localStorage.getItem(FK)||"null")}catch(e){}
+let fcBusy=false,IX=null;
+// Charleston Life keeps its places in its page and its events in the database, so read both, at most every 6 hours
+async function loadCL(){if(fcBusy||FC&&Date.now()-FC.at<216e5)return;fcBusy=true;
+  try{const [h,c]=await Promise.all([fetch(CL).then(r=>r.ok?r.text():""),get("app_content?select=events:content->events,handoff:content->handoff&app=eq.charleston-life")]);
+    let n=0;const pl=[];try{const m=h.match(/^const S=(\[.*\]);?\s*$/m);arr(JSON.parse(m[1])).forEach(s=>arr(s.i).forEach(x=>{const id="it"+n++;if(s.id!=="start")pl.push({id,n:x.n,d:x.d,u:x.u,p:x.p,m:arr(x.m).join(" · "),s:s.t})}))}catch(e){}
+    // Links go straight to a place once Charleston Life can open one from a link; until then, to the place's own site
+    FC={at:pl.length?Date.now():Date.now()-2e7,deep:/location\.hash/.test(h),pl:pl.length?pl:FC?FC.pl:[],ev:arr((c[0]||{}).events),ho:arr(((c[0]||{}).handoff||{}).sections)};IX=null;
+    try{localStorage.setItem(FK,JSON.stringify(FC))}catch(e){}
+  }catch(e){}
+  fcBusy=false;if(qv())find()}
+function index(){const L=[],t0=ymd(new Date()),d=lastD||{},put=o=>{o.t=title(o.t);if(!o.t)return;o.hT=plain(o.t);o.hB=plain([o.raw,o.s,o.k].join(" "));L.push(o)};
+  arr(d.items).filter(i=>i.active!==false&&!(i.sunset_on&&daysTo(i.sunset_on)<0)).forEach(i=>{const c=CM[i.cat],g=GROUPS.find(x=>x[2].includes(i.grp));
+    put({t:i.name,s:[i.grp==="runs"?i.schedule||"Runs by itself":g?({apps:"App",trackers:"Tracker",channels:"Channel or project"})[g[0]]:"",i.countdown_to&&i.countdown_to>=t0?day(i.countdown_to):""].filter(Boolean).join(" · "),d:i.key_line,raw:[i.key_line,i.countdown_label,i.grp,c&&c[1]].join(" "),c:i.cat,u:web(i.url),i:i.id,w:i.grp==="apps"?6:4})});
+  arr(d.todos).forEach(x=>{if(!x||!x.t)return;put({t:x.t,s:"Out the Door · "+(x.done?"Done":x.due?(x.due<t0?"Past due since ":"Due ")+day(x.due):"To-do"),d:x.d,raw:[x.d,"to-do todo",...arr(x.b).map(b=>b[0])].join(" "),c:"move",u:OTD+"?go="+encodeURIComponent(x.id),a:act(arr(x.b)[0]),w:x.done?-1:4,old:x.done,on:x.due})});
+  arr(d.otd).forEach(x=>{if(!x||!x.text||!x.date)return;const p=x.date<t0;put({t:x.text.split(/;|\.(?:\s|$)/)[0],s:"Out the Door · "+day(x.date),raw:[x.text,x.label,"date"].join(" "),c:"move",u:OTD+"?go="+encodeURIComponent("d-"+(x.id||slug(x.text))),w:p?-3:3,old:p,on:x.date})});
+  arr(d.sections).forEach((s,k)=>arr(s.items).forEach((x,j)=>{if(x&&x.text)put({t:x.text,s:"Out the Door · "+s.title,raw:arr(x.links).map(l=>l[0]).join(" "),c:"move",u:OTD+"?go=s"+k+"i"+j,a:act(arr(x.links)[0]),w:0})}));
+  if(FC){arr(FC.pl).forEach(x=>{const own=web(x.u),dp=CL+"?q="+encodeURIComponent(x.n)+"#"+x.id,c=tel(x.p);put({t:x.n,s:"Charleston Life · "+x.s,d:x.d,raw:[x.d,x.m].join(" "),c:"family",u:FC.deep?dp:own||CL,a:c?["Call",c]:FC.deep&&own?["Website",own]:null,w:1})});
+    const seen=new Set();arr(FC.ev).filter(x=>x&&x.title&&(x.end||x.date)>=t0).forEach(x=>{const k=x.title+x.date;if(seen.has(k))return;seen.add(k);put({t:x.title,s:"Event · "+(x.end&&x.date<t0?"Through "+day(x.end):day(x.date))+(x.time?" · "+x.time:""),d:[x.where&&x.where+".",x.note].filter(Boolean).join(" "),raw:[x.where,x.note,x.kind].join(" "),c:"family",u:web(x.url)||CL,w:3})});
+    arr(FC.ho).forEach(s=>arr(s.rows).forEach(x=>{if(x&&x.n)put({t:x.n,s:"Charleston Life · "+s.t,raw:[s.n,...arr(x.b).map(b=>b[0])].join(" "),c:"family",u:CL+(FC.deep?"#hand":""),a:x.p?act(["Call",x.p]):act(arr(x.b)[0]),w:2})}))}
+  return L}
+// Every word has to match; a word at the start of a name counts most. "dentists" also finds "dentist".
+function rank(q){if(!IX)IX=index();const ws=plain(q).split(/[^a-z0-9$&+]+/).filter(Boolean);if(!ws.length)return[];
+  const one=(h,w)=>{const i=h.indexOf(w);if(i<0)return 0;return new RegExp("(^|[^a-z0-9])"+w.replace(/[^a-z0-9]/g,"\\$&")).test(h)?2:1};
+  const hit=(o,w)=>{const f=v=>{const a=one(o.hT,v),b=one(o.hB,v);return a===2?10:a?6:b===2?3:b?1:0};return f(w)||(w.length>4&&w.endsWith("s")?f(w.slice(0,-1)):0)};
+  const run=all=>IX.map(o=>{const p=ws.map(w=>hit(o,w));if(all?p.some(x=>!x):!p.some(x=>x>2))return null;return{o,n:p.reduce((a,b)=>a+b,0)+(o.hT===plain(q)?12:o.hT.startsWith(plain(q))?5:0)+o.w}}).filter(Boolean).sort((a,b)=>b.n-a.n||(a.o.on||"9").localeCompare(b.o.on||"9"));
+  const r=run(true);return(r.length?r:ws.length>1?run(false):[]).map(x=>x.o)}
+function snip(o,q){const P=parts(o.d);if(!P.length)return"";const ws=plain(q).split(/[^a-z0-9]+/).filter(w=>w.length>1),s=P.find(p=>ws.some(w=>plain(p).includes(w)))||P[0];return s.length>120?s.slice(0,118).replace(/\s+\S*$/,"")+"…":s}
+let more=false;
+function find(){const q=qv(),R=$("res");$("qx").hidden=!$("q").value;R.hidden=!q;$("main").hidden=!!q;$("foot").hidden=!!q;if(!q){R.innerHTML="";return}
+  const L=rank(q),N=more?80:20;
+  R.innerHTML=L.length?L.slice(0,N).map(o=>{const cc=CM[o.c]?` style="--c:${CM[o.c][2]}"`:"",sn=snip(o,q),body=`<span class="si"${cc}>${csvg(o.c)||svg("apps")}</span><span class="tx"><b>${esc(o.t)}</b>${sn?`<span class="sn">${esc(sn)}</span>`:""}<small>${esc(o.s)}</small></span>`;
+    return`<div class="fr${o.old?" old":""}">${o.u?`<a class="fm" href="${esc(o.u)}" target="_blank" rel="noopener">${body}</a>`:`<button class="fm" type="button" data-show="${esc(o.i)}">${body}</button>`}${o.a?`<a class="fp" href="${esc(o.a[1])}"${/^tel:/.test(o.a[1])?"":' target="_blank" rel="noopener"'} aria-label="${esc(o.a[0])}: ${esc(o.t)}">${esc(o.a[0])}</a>`:""}</div>`}).join("")+(L.length>N?`<div class="cats" style="padding-top:12px"><button class="chip all" type="button" id="qm">Show ${Math.min(80,L.length)-N} more</button></div>`:""):`<div class="empty" style="padding-top:14px">${fcBusy?"Looking…":"Nothing matches. Try one word, like a name or a place."}</div>`;
+  const m=$("qm");if(m)m.onclick=()=>{more=true;find()};
+  R.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>show(b.dataset.show))}
+// Items with no page of their own open on the board
+function show(id){const it=arr(lastD.items).find(i=>i.id===id);if(!it)return;const g=GROUPS.find(x=>x[2].includes(it.grp));if(g)openSet.add(g[0]);filt=null;$("q").value="";render(lastD);find();
+  const el=[...document.querySelectorAll(".card")].filter(c=>c.dataset.i===id).pop();if(el){el.scrollIntoView({block:"center"});el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),2200)}}
+$("q").addEventListener("focus",loadCL);
+$("q").addEventListener("input",()=>{more=false;loadCL();find()});
+$("find").addEventListener("submit",e=>{e.preventDefault();$("q").blur()});
+$("qx").addEventListener("click",()=>{$("q").value="";find();$("q").focus()});
 async function get(p){const r=await fetch(SB+p,{headers:{apikey:KEY,Authorization:"Bearer "+KEY},cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
 async function load(){
   try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(c)render({...c,cached:true})}catch(e){}
-  try{const [items,timeline,otd]=await Promise.all([get("mc_items?select=*&order=sort.asc"),get("mc_timeline?select=at,item_id,text&order=at.desc&limit=25"),get("app_content?select=timeline:content->timeline,todos:content->todos&app=eq.out-the-door").catch(()=>[])]);const d={items,timeline,otd:(otd[0]||{}).timeline||[],todos:(otd[0]||{}).todos||[]};localStorage.setItem(CK,JSON.stringify(d));render(d)}
+  try{const [items,timeline,otd]=await Promise.all([get("mc_items?select=*&order=sort.asc"),get("mc_timeline?select=at,item_id,text&order=at.desc&limit=25"),get("app_content?select=timeline:content->timeline,todos:content->todos,sections:content->sections&app=eq.out-the-door").catch(()=>[])]);const d={items,timeline,otd:(otd[0]||{}).timeline||[],todos:(otd[0]||{}).todos||[],sections:(otd[0]||{}).sections||[]};localStorage.setItem(CK,JSON.stringify(d));render(d)}
   catch(e){if(!localStorage.getItem(CK)){document.getElementById("summary").innerHTML='<span class="pill bad"><i></i>Could not load. Check your connection.</span>'}else{document.getElementById("foot").textContent="Showing saved copy. Reopen when online to refresh."}}
 }
 load();
