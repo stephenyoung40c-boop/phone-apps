@@ -1,0 +1,21 @@
+# Product: what each app is for
+
+These are home screen apps for one family, not products for the public. Judge a change by one question: does it save a busy parent a step? URLs and data tables are in [README.md](../README.md); current status is in `ai-context/context/projects.md`.
+
+| App | Who opens it, and why | What it must keep doing |
+|---|---|---|
+| Out the Door | Both parents, during the move: what's next and what's left | Lead with the next dated thing and its call button. A tick shows on both phones. |
+| Mission Control | Stephen: one look at everything that's live | Lead with the next date. Show no amounts, street addresses, confirmation numbers or the girls' names. |
+| Charleston Life | Katie: a good day out near home, and the family guide | "Plan our day" gives one plan she can follow. An unconfirmed hour says "check hours", never "open". |
+| Poland Lift | Stephen, mid-workout, often with weak signal | Today's weights with the reason. A logged set is never lost, online or off. |
+| Katie HQ | Katie: her brand deals, inbox and posts | AI drafts, Katie sends: nothing goes out without her two taps. |
+| Family Tree | Relatives of any age | Every fact shows how sure it is. What relatives add stays "not checked" until someone checks it. |
+| Dad's Bedtime Library | The girls, at bedtime | One big button for tonight's story. |
+| Bride Workout Plan | His sister-in-law, at the gym | This week's plan and last time's weight. |
+
+## How to decide
+- **The first screen answers the question.** Everything else waits behind a tap.
+- **Plain words and big buttons.** Katie shouldn't need instructions. No how-to text or banners.
+- **Do the work for them.** Work out, look up or fill in anything the app can. Don't add a chore.
+- **Say when it isn't sure.** Show "check hours" or "estimate" rather than a guess that reads as fact.
+- **Fewer things.** Improve or fold into what's there before adding a tab, a tool or an app.

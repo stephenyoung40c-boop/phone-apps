@@ -8,7 +8,8 @@ Before any work here, read Stephen's shared context: `AGENTS.md` in the private 
 - Data that changes (status, to-dos, dates, logs, plans) lives in Supabase project `mazzewarqaggymzjbnll` (`app_content`, `lift_kv`, `katie_kv`, `mc_items`/`mc_timeline`), not in code.
 - Free plans only. No secrets in code; keys live in Vercel env vars or Supabase secrets.
 - Existing apps move to the shared white-and-navy look (his ask, 2026-12-21: more modern, like america.gov and Apple). Poland Lift and Katie HQ keep their own look. Use `shared/theme.css` via `scripts/sync-theme.py`. Run `python3 scripts/check-apps.py` before pushing.
-- Testing: run `check-apps.py` once, look at the changed screen once at phone width, deploy once, check the live URL once. Don't re-run passing checks or test the other apps. Check more only for data or schema changes and bugs that are hard to reproduce.
+- Before changing an app, read what applies: `docs/PRODUCT.md` (who it's for and what it must keep doing), `docs/DESIGN.md` (look and feel), `docs/SECURITY.md` (public repo, private data).
+- Testing: follow `.claude/skills/check-app/SKILL.md` for the changed app. In short: run `check-apps.py` once, look at the changed screen once at phone width, deploy once, check the live URL once with that app's taps. Don't re-run passing checks or test the other apps. Check more only for data or schema changes and bugs that are hard to reproduce.
 - Change only what was asked; list other ideas at the end. Whatever isn't mentioned stays as it was.
 - App list and URLs: README.md.
 
