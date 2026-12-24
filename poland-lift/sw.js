@@ -1,5 +1,5 @@
 /* Poland Lift: network-first with a short timeout so a weak signal never blocks opening; falls back to the cached copy offline. */
-const C="pl-v4",CORE=["/","/manifest.webmanifest","/apple-touch-icon.png","/icon-512.png"];
+const C="pl-v5",CORE=["/","/manifest.webmanifest","/apple-touch-icon.png","/icon-512.png"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
