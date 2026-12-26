@@ -274,8 +274,11 @@ let LINKS={t:null,i:null,m:{}};
 function linkOf(id){if(LINKS.t!==D.today||LINKS.i!==D.inbox){const m={};(D.today||[]).forEach(t=>{if(t.id)m[t.id]=t.link});(D.inbox||[]).forEach(i=>{m["in-"+slug(i.brand)]=i.link});LINKS={t:D.today,i:D.inbox,m}}return LINKS.m[id]||""}
 function backAgain(id,link){const t=thr(link||linkOf(id));if(!t||!emReady(t))return false;const r=emR(t);if(r.q)return false;
  const m=doneMap()[id];if(typeof m==="string"&&m[0]==="x")return false;const at=msgAt(r.last);if(!at)return false;
- const v=vmap()[id],tk=m&&m!=="reopen"?(/T/.test(m)?Date.parse(m):Date.parse(m+"T00:00:00Z")):v&&v.state==="confirmed"?Date.parse(v.at||0):0,em=emMark(t),ea=em&&em.at?Date.parse(em.at):0;
- return at>Math.max(tk||0,ea||0)}
+ const v=vmap()[id],tk=m&&m!=="reopen"?tickT(m):v&&v.state==="confirmed"?Date.parse(v.at||0):0,em=emMark(t),ea=em&&em.at?Date.parse(em.at):0;
+ // A tick on another card for the same email thread (Today and Inbox can both list one brand) counts too.
+ let other=0;for(const [k,x] of Object.entries(doneMap())){if(k===id||!x||x==="reopen")continue;if(thr(linkOf(k))!==t)continue;if(x[0]==="x")return false;other=Math.max(other,tickT(x)||0)}
+ return at>Math.max(tk||0,ea||0,other)}
+const tickT=m=>/T/.test(m)?Date.parse(m):Date.parse(String(m).replace(/^x/,"")+"T00:00:00Z");
 function isDone(id){const m=doneMap()[id];if(m==="reopen")return false;return (!!m||vmap()[id]?.state==="confirmed")&&!backAgain(id)}
 function snoozedUntil(id){const s=notes().snooze[id];return s&&daysFrom(s)>0?s:""}
 function toggleDone(id){const m={...doneMap()};
