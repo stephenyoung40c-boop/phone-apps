@@ -176,6 +176,7 @@ button.bigbtn{border:0;font-size:16px;font-family:inherit}
 .tp.cam .tps{bottom:52%;background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.38))}
 .tp.cam .tpt{padding:5vh 20px 40vh;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .tp.cam .tpl{top:5vh}
+.att{margin-top:8px}.pics{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.pic{width:76px}.pic img{display:block;width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.pic .btn{width:100%;min-height:32px;margin-top:4px;padding:0 4px;font-size:12.5px}label.pbtn{display:inline-flex;align-items:center;cursor:pointer}
 </style></head>
 <body>
 <div id="app"></div>
@@ -712,17 +713,24 @@ function emSet(id,v,last,side){const n=notes(),m={...(n.em||{})};if(v){m[id]={v,
  n.em=Object.fromEntries(Object.entries(m).sort((a,b)=>b[1].at.localeCompare(a[1].at)).slice(0,150));return saveNotes(n)}
 function mailCount(){const ids=new Set();(D.today||[]).forEach(t=>{const i=thr(t.link);if(!isDone(t.id)&&!snoozedUntil(t.id)&&emReady(i))ids.add(i)});
  (D.inbox||[]).forEach(i=>{if(i.kind==="reply"&&!isDone("in-"+slug(i.brand)))ids.add(thr(i.link)||i.brand)});quietList().forEach(q=>ids.add(q.id));return ids.size}
-const MAILERR={offline:"You're offline. Your reply is saved here.",login:"Gmail signed this app out. Connect email again.",connect:"Connect email again on this phone.",locked:"Set a passcode on Katie HQ first.",bad:"Your passcode didn't go through. Close the app and open it again. If someone typed it wrong a lot, wait 15 minutes first.",
+const MAILERR={pics:"A photo didn't go through. Remove it and add it again.",big:"Those photos are too big together. Remove one and try again.",offline:"You're offline. Your reply is saved here.",login:"Gmail signed this app out. Connect email again.",connect:"Connect email again on this phone.",locked:"Set a passcode on Katie HQ first.",bad:"Your passcode didn't go through. Close the app and open it again. If someone typed it wrong a lot, wait 15 minutes first.",
  gone:"That email isn't in Gmail anymore.",noreply:"This address doesn't take replies. Open the email instead.",blank:"Fill in the part in [brackets] first.",limit:"That's a lot of emails for one day. Send this one from Gmail.",reach:"Couldn't reach Gmail. Try again in a minute.",
  unsure:"Gmail didn't confirm it. Check your Sent folder before you try again."};
 const mailErr=e=>MAILERR[e]||"Gmail didn't take it. Try again.";
 const msgHtml=m=>`<div class="msg${m.me?" me":""}"><div class="row"><b>${m.me?"You":esc(m.name)}</b><span class="muted" style="font-size:13px">${agoTxt(m.at)}</span></div><div class="tx">${esc(m.text||"(No text in this email)")}</div>${(m.files||[]).length?`<div class="muted" style="font-size:13px;margin-top:6px">Attached: ${esc(m.files.join(", "))}</div>`:""}</div>`;
 function threadHtml(T){const ms=T.messages.slice().reverse();return msgHtml(ms[0])+(ms.length>1?`<details class="more"><summary>${ms.length-1} earlier</summary>${ms.slice(1).map(msgHtml).join("")}</details>`:"")}
 const toHtml=T=>`To ${esc(T.to.join(", "))}${T.cc.length?`, cc ${esc(T.cc.join(", "))}`:""}`;
+// Photos she adds to a reply: kept on this phone only until the reply is sent. Shrunk to JPEG so iPhone photos and screenshots fit.
+const EMPICS={},PMAX=6;
+const picsHtml=id=>{if(!MAILT)return"";const P=EMPICS[id]||[];return `${P.length?`<div class="pics">${P.map((p,i)=>`<div class="pic"><img src="data:image/jpeg;base64,${p.data}" alt="Photo ${i+1}"><button class="btn" data-pxrm="${i}">Remove</button></div>`).join("")}</div>`:""}${P.length<PMAX?`<label class="btn pbtn">${P.length?"Add more photos":"Add photos"}<input type="file" accept="image/*" multiple data-padd hidden></label>`:""}`};
+async function shrink(f){const url=URL.createObjectURL(f);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+ let max=2000,q=.85;for(let t=0;t<5;t++){const w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const d=c.toDataURL("image/jpeg",q).split(",")[1]||"";if(d.startsWith("/9j/")&&d.length<=1.8e6)return d;max=Math.round(max*.8);q=Math.max(.6,q-.08)}return null}
+ catch(e){return null}finally{URL.revokeObjectURL(url)}}
 function emBox(id,item,url){const ok=emReady(id),r=ok?emR(id):{},no=ok&&emNo(id),k=no?emKey(id):id,d=no?emDraft(id):r,T=THREADS[id],txt=k in EDITS?EDITS[k]:d.text||"",u=safeUrl(url);if(r.q)item="";// a follow-up never checks off the to-do
  return `<div class="em" data-em="${id}" data-emitem="${esc(item||"")}" data-emurl="${esc(u)}">${no?`<div class="chips seg yn" style="margin:10px 0 0">${[["y","Yes, move forward"],["n","No, decline"]].map(([v,l])=>`<button class="chip${emSide(id)===v?" on":""}" data-eyn="${v}">${l}</button>`).join("")}</div>`:""}${r.q?`<div class="chkfirst">You wrote ${agoTxt(r.q.at)}. No answer since.</div>`:d.why?`<div class="chkfirst"><b>${no?"This draft:":"Check first:"}</b> ${esc(d.why)}</div>`:""}
  <div class="thr">${T&&T.open?threadHtml(T):""}</div>
- <textarea data-etext="${k}" aria-label="Your reply" placeholder="Write your reply" maxlength="8000">${esc(txt)}</textarea><div class="to">${T?toHtml(T):""}</div>
+ <textarea data-etext="${k}" aria-label="Your reply" placeholder="Write your reply" maxlength="8000">${esc(txt)}</textarea><div class="to">${T?toHtml(T):""}</div><div class="att" data-att>${picsHtml(id)}</div>
  <div class="links">${MAILT?`<button class="btn p" data-esend>Send reply</button><button class="btn" data-eread>${T&&T.open?"Hide email":"Read email"}</button>`:`<button class="btn p" data-ecopy>Copy and open email</button>`}${emReady(id)?`<button class="btn" data-eskip>Skip</button>`:""}</div></div>`}
 function emFold(url,item){const id=thr(url),m=emMark(id);if(!id)return"";
  if(!emReady(id))return m&&m.v==="r"?`<div class="muted" style="margin-top:8px;font-size:14px">Reply sent ${agoTxt(m.at)}.</div>`:"";
@@ -773,6 +781,13 @@ function bindMail(root){
    x.querySelectorAll("[data-eyn]").forEach(c=>c.classList.toggle("on",c===b));if(cf)cf.innerHTML=d.why?`<b>This draft:</b> ${esc(d.why)}`:"";
    const sd=q("[data-esend]");if(sd&&sd.dataset.armed){clearTimeout(sd._t);delete sd.dataset.armed;sd.style.background=sd.style.borderColor=sd.style.color="";sd.textContent="Send reply"}});
   const sk=q("[data-eskip]");if(sk)sk.onclick=async()=>{emClear(id);await emSet(id,"s");const sh=x.closest(".sheet");if(sh)sh.remove();render()};
+  const att=q("[data-att]"),bindPics=()=>{if(!att)return;att.innerHTML=picsHtml(id);
+   att.querySelectorAll("[data-pxrm]").forEach(b=>b.onclick=()=>{if(!armed(b,"Tap again"))return;(EMPICS[id]||[]).splice(+b.dataset.pxrm,1);bindPics();toast("Photo removed.")});
+   const inp=att.querySelector("[data-padd]");if(inp)inp.onchange=async()=>{const fs=[...inp.files];inp.value="";if(!fs.length)return;const P=EMPICS[id]=EMPICS[id]||[];let skip=0,bad=0;
+    const lb=inp.parentElement;lb.firstChild.textContent="Adding…";
+    for(const f of fs){if(P.length>=PMAX){skip++;continue}const d=await shrink(f);if(!d){bad++;continue}
+     if(P.reduce((n,p)=>n+p.data.length,0)+d.length>5.5e6){skip++;continue}P.push({name:"photo-"+(P.length+1)+".jpg",data:d})}
+    bindPics();toast(bad?"One photo didn't open. Try a screenshot or a JPEG.":skip?`That's as many photos as one email can take (up to ${PMAX}).`:fs.length>1?"Photos added.":"Photo added.")}};bindPics();
   const cp=q("[data-ecopy]");if(cp)cp.onclick=async()=>{if(!txt()){toast("Write a reply first.");return}await copyOpen(txt(),x.dataset.emurl);toast("Copied. Paste it into your reply.")};
   const sd=q("[data-esend]");if(sd)sd.onclick=async()=>{if(!txt()){toast("Write a reply first.");return}
    if(!sd.dataset.armed){// First tap: get the newest email, show who it goes to, then ask for the second tap.
@@ -780,9 +795,9 @@ function bindMail(root){
     if(T.error){toast(mailErr(T.error));if(T.error==="connect")render();return}
     if(T.noreply||!T.to.length){toast(mailErr("noreply"));return}
     if(seen&&seen!==T.last){T.open=true;showT(T);toast(T.replied?"You already answered this one. Read it before you send.":"They wrote again. Read the new email first.");return}
-    showT(T);armed(sd,"Tap again to send");return}
-   const T=THREADS[id];if(!T)return;clearTimeout(sd._t);sd.disabled=true;sd.textContent="Sending…";const side=emNo(id)?emSide(id):"";const j=await mailAct("send",{id,text:txt(),last:T.last});
-   if(j.ok){await emDone(id,item,T.last,"Email sent.",side);return}
+    showT(T);const n=(EMPICS[id]||[]).length;armed(sd,n?`Tap again to send with ${n} photo${n>1?"s":""}`:"Tap again to send");return}
+   const T=THREADS[id];if(!T)return;clearTimeout(sd._t);sd.disabled=true;sd.textContent="Sending…";const side=emNo(id)?emSide(id):"";const P=EMPICS[id]||[];const j=await mailAct("send",{id,text:txt(),last:T.last,...(P.length?{pics:P.map(p=>({name:p.name,data:p.data}))}:{})});
+   if(j.ok){delete EMPICS[id];await emDone(id,item,T.last,P.length?`Email sent with ${P.length} photo${P.length>1?"s":""}.`:"Email sent.",side);return}
    delete sd.dataset.armed;sd.style.background=sd.style.borderColor=sd.style.color="";sd.disabled=false;sd.textContent="Send reply";
    if(j.error==="replied"||j.error==="newer"){const N=await getThread(id,true);if(!N.error){N.open=true;showT(N)}toast(j.error==="replied"?"This one already has your reply.":"They wrote again. Read the new email first.");return}
    toast(mailErr(j.error));if(j.error==="connect")render()}})}
