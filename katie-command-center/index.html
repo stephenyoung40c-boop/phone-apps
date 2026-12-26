@@ -131,7 +131,7 @@ button:disabled{opacity:.5}
 html{overflow-x:hidden}
 .steps{display:flex;gap:4px;margin-top:10px}.steps span{flex:1;font-size:12px;font-weight:600;text-align:center;padding:5px 2px;border-radius:8px;background:var(--sand);color:var(--soft)}.steps span.d{background:rgba(26,127,69,.12);color:var(--sage)}.steps span.c{background:var(--navy);color:#fff}.pill.l{background:#fbe9e7;color:#b3261e}
 .calrow{display:flex;width:100%;align-items:center;gap:10px;padding:12px 4px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.fb>.calrow:first-child{border-top:0}.calrow>span:first-child{flex:1;min-width:0}.calrow small{display:block;color:var(--soft);font-size:13.5px;margin-top:2px}.calrow .amt{font-weight:800;color:var(--rust);font-size:17px}.calrow .ed{font-size:13px;font-weight:700;color:var(--navy);border:1px solid var(--line);border-radius:999px;padding:4px 12px}.bigbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;background:var(--navy);color:#fff!important;font-weight:700;text-decoration:none;margin:4px 0 6px}
-.hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.hub button{border:1px solid var(--line);background:var(--card);border-radius:16px;min-height:72px;padding:8px 4px;text-align:center;color:var(--soft);font-size:13px;font-weight:600;line-height:1.2}.hub b{display:block;font-size:22px;font-weight:800;color:var(--navy);line-height:1.15}.hub6{gap:6px}.hub6 button{min-height:62px;font-size:clamp(9.5px,2.6vw,11px);border-radius:14px;padding:6px 2px;letter-spacing:-.02em;overflow:hidden}.hub6 b{font-size:19px}.hub6 b .i{width:20px;height:20px;margin:1px auto 0;display:block;color:var(--navy)}
+.hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.hub button{border:1px solid var(--line);background:var(--card);border-radius:16px;min-height:72px;padding:8px 4px;text-align:center;color:var(--soft);font-size:13px;font-weight:600;line-height:1.2}.hub b{display:block;font-size:22px;font-weight:800;color:var(--navy);line-height:1.15}.hub6{gap:6px}.hub6 button{min-height:62px;font-size:10px;border-radius:14px;padding:6px 1px;letter-spacing:-.02em;overflow:hidden}.hub6 b{font-size:19px}.hub6 b .i{width:20px;height:20px;margin:1px auto 0;display:block;color:var(--navy)}
 .hub button.on{background:var(--tint);border-color:var(--navy)}
 details.cc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:30px}details.cc>summary::-webkit-details-marker{display:none}
 details.cc>summary::after{content:'+';font-size:22px;color:var(--soft);font-weight:400;flex:none}details.cc[open]>summary::after{content:'–'}details.cc[open]>summary{margin-bottom:6px}
@@ -649,11 +649,11 @@ function vDoFirst(open,due,wd){const C=[],seen=k=>C.find(c=>sameB(c.k,k));
   else if(/^agreed/i.test(st)&&d.next&&DVERB.test(d.next)&&!/^wait/i.test(d.next))text=doText(d.next,d.brand);
   if(text)C.push({k,text,n,date,fee:amt,paid:amt>0,mail:false,r:50,go:{deal:d.key},brand:bShort(d.brand)})});
  // Paid offers waiting on her answer, from Inbox and from Today.
- const M=C.filter(c=>c.mail&&c.paid).map(c=>({k:c.k,brand:c.brand,fee:c.fee,go:c.go}));
+ const M=C.filter(c=>c.mail&&c.paid&&!(c.n!==null&&c.n<=7)).map(c=>({k:c.k,brand:c.brand,fee:c.fee,go:c.go}));
  (D.inbox||[]).forEach(i=>{if(i.kind!=="reply")return;const id="in-"+slug(i.brand),k=bKey(i.brand);if(isDone(id)||repTag(i.link)||/waiting on them|^wait/i.test(String(i.ask||"")))return;
   if(!paidOf(i)||M.find(m=>sameB(m.k,k))||C.find(c=>!c.mail&&sameB(c.k,k)))return;M.push({k,brand:bShort(i.brand),fee:feeOf(i),go:{tab:"inbox"}})});
  M.sort((a,b)=>b.fee-a.fee);
- const key=c=>(c.n===null?999:c.n),doPaid=C.filter(c=>!c.mail&&c.paid).sort((a,b)=>key(a)-key(b)||b.fee-a.fee),doGift=C.filter(c=>!c.mail&&!c.paid).sort((a,b)=>key(a)-key(b)||a.r-b.r);
+ const soon=c=>c.n!==null&&c.n<=7,key=c=>(c.n===null?999:c.n),doPaid=C.filter(c=>(!c.mail||soon(c))&&c.paid).sort((a,b)=>key(a)-key(b)||b.fee-a.fee),doGift=C.filter(c=>!c.mail&&!c.paid).sort((a,b)=>key(a)-key(b)||a.r-b.r);
  const L=doPaid.slice(0,3);
  if(L.length<3&&M.length){if(M.length===1){const m=M[0],c=C.find(x=>sameB(x.k,m.k)&&x.mail);L.push(c||{text:"Answer "+m.brand+"'s offer",n:null,go:m.go})}
   else{const nm=M.slice(0,2).map(m=>m.brand);L.push({text:`Answer ${M.length} paid brand offers`,sub:nm.join(", ")+(M.length>2?` and ${M.length-2} more`:""),n:null,go:{tab:"inbox"}})}}
