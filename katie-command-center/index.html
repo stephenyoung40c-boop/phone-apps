@@ -37,7 +37,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .hero{background:var(--navy);color:#fff;border:0;padding:20px 18px;border-radius:20px;margin-bottom:12px}
 .hero .big{font-weight:800;font-size:42px;letter-spacing:-.02em;line-height:1;color:#fff}
 .hero p{margin:6px 0 0;color:rgba(255,255,255,.88);font-size:16px}
-.hero .muted,.hero .sc,.hero b{color:#fff!important}.hero .bar{background:rgba(255,255,255,.25)}.hero .bar i{background:var(--gold)}
+.hero .muted,.hero .sc,.hero b{color:#fff!important}.dof{padding:16px 16px 6px}.dofh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.dofh span{color:var(--gold);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em}.dofh small{color:rgba(255,255,255,.7);font-size:13px}
+.dofr{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid rgba(255,255,255,.14);padding:12px 0;color:#fff;text-align:left;font:inherit}.dofr:first-of-type{border-top:0}.doft{flex:1;min-width:0}.doft b{display:block;font-size:16px;font-weight:700;line-height:1.3}.doft small{display:block;color:rgba(255,255,255,.72);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dofd{flex:none;color:var(--gold);font-weight:700;font-size:14px}.dofd.late{color:#ffb39e}.dofc{flex:none;color:rgba(255,255,255,.55);font-size:22px;line-height:1}.dofe{margin:4px 0 10px!important}
+.hero .bar{background:rgba(255,255,255,.25)}.hero .bar i{background:var(--gold)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .tile{background:var(--tint);border:0;border-radius:18px;padding:12px 8px;text-align:center}
 .tile b{display:block;font-weight:800;font-size:22px;line-height:1.05;color:var(--navy)}
@@ -129,7 +131,7 @@ button:disabled{opacity:.5}
 html{overflow-x:hidden}
 .steps{display:flex;gap:4px;margin-top:10px}.steps span{flex:1;font-size:12px;font-weight:600;text-align:center;padding:5px 2px;border-radius:8px;background:var(--sand);color:var(--soft)}.steps span.d{background:rgba(26,127,69,.12);color:var(--sage)}.steps span.c{background:var(--navy);color:#fff}.pill.l{background:#fbe9e7;color:#b3261e}
 .calrow{display:flex;width:100%;align-items:center;gap:10px;padding:12px 4px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.fb>.calrow:first-child{border-top:0}.calrow>span:first-child{flex:1;min-width:0}.calrow small{display:block;color:var(--soft);font-size:13.5px;margin-top:2px}.calrow .amt{font-weight:800;color:var(--rust);font-size:17px}.calrow .ed{font-size:13px;font-weight:700;color:var(--navy);border:1px solid var(--line);border-radius:999px;padding:4px 12px}.bigbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;background:var(--navy);color:#fff!important;font-weight:700;text-decoration:none;margin:4px 0 6px}
-.hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.hub button{border:1px solid var(--line);background:var(--card);border-radius:16px;min-height:72px;padding:8px 4px;text-align:center;color:var(--soft);font-size:13px;font-weight:600;line-height:1.2}.hub b{display:block;font-size:22px;font-weight:800;color:var(--navy);line-height:1.15}.hub6{gap:6px}.hub6 button{min-height:62px;font-size:10.5px;border-radius:14px;padding:6px 0;letter-spacing:-.01em;overflow:hidden}.hub6 b{font-size:19px}.hub6 b .i{width:20px;height:20px;margin:1px auto 0;display:block;color:var(--navy)}
+.hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.hub button{border:1px solid var(--line);background:var(--card);border-radius:16px;min-height:72px;padding:8px 4px;text-align:center;color:var(--soft);font-size:13px;font-weight:600;line-height:1.2}.hub b{display:block;font-size:22px;font-weight:800;color:var(--navy);line-height:1.15}.hub6{gap:6px}.hub6 button{min-height:62px;font-size:clamp(9.5px,2.6vw,11px);border-radius:14px;padding:6px 2px;letter-spacing:-.02em;overflow:hidden}.hub6 b{font-size:19px}.hub6 b .i{width:20px;height:20px;margin:1px auto 0;display:block;color:var(--navy)}
 .hub button.on{background:var(--tint);border-color:var(--navy)}
 details.cc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:30px}details.cc>summary::-webkit-details-marker{display:none}
 details.cc>summary::after{content:'+';font-size:22px;color:var(--soft);font-weight:400;flex:none}details.cc[open]>summary::after{content:'–'}details.cc[open]>summary{margin-bottom:6px}
@@ -316,7 +318,7 @@ function syncLabel(){if(Object.keys(Q).length)return navigator.onLine===false?["
 function header(){const [l,c]=syncLabel();return `<div class="top" style="display:none"></div>`}
 function band(){const [l,c]=syncLabel();return `<div class="band"><div class="in"><span class="brand">The Katie Young</span><span style="display:flex;align-items:center;gap:4px"><button class="sync ${c}" id="syncBtn">${l}</button><button class="icon-btn" id="find" aria-label="Search">${ico("search")}</button><button class="icon-btn" id="gear" aria-label="Settings">${ico("gear")}</button></span></div></div>`}
 function openToday(){return (D.today||[]).filter(t=>!isDone(t.id)&&!snoozedUntil(t.id))}
-function nav(){const open=openToday().length,mail=mailCount()+igCount()+dmCount();const tabs=[["today","Today"],["money","Money"],["inbox","Inbox"],["posts","Posts"],["grow","Grow"],["pitch","Pitch"]];
+function nav(){const open=todayParts().yourN,mail=mailCount()+igCount()+dmCount();const tabs=[["today","Today"],["money","Money"],["inbox","Inbox"],["posts","Posts"],["grow","Grow"],["pitch","Pitch"]];
  return `<nav><div class="in">${tabs.map(([id,l])=>`<button data-tab="${id}" class="${tab===id?"on":""}" aria-label="${l}">${ico(id)}${l}${id==="today"&&open?`<span class="badge">${open}</span>`:id==="inbox"&&mail?`<span class="badge">${mail>99?"99+":mail}</span>`:""}</button>`).join("")}</div></nav>`}
 
 function actRow(id,title,link,draftable){const u=safeUrl(link),pend=itemAsks(id);const hasDraft=pend.some(a=>a.kind==="draft"),hasDecide=pend.some(a=>a.kind==="decide");
@@ -615,27 +617,66 @@ function vTools(mine,general){const L=(Array.isArray(D.links)?D.links:[]).filter
  const h=(go,v,l,on)=>`<button data-hub="${go}" class="${on?"on":""}"><b>${v}</b>${l}</button>`,tl=(k,v,l)=>`<button data-tool="${k}" class="${TOOL===k?"on":""}"><b>${v}</b>${l}</button>`;
  const tiles=[h("mail",e,"Emails",e),...(ig?[h("comments",c,"Comments",c),h("dms",dm,"DMs",dm)]:[]),tl("ask",general.length||ico("pitch"),"Ask"),tl("mine",left||ico("today"),"My list"),...(L.length?[tl("files",ico("ideas"),"Files")]:[])];
  return `<div class="hub hub6" style="grid-template-columns:repeat(${tiles.length},minmax(0,1fr))">${tiles.join("")}</div>${panel?`<div class="card" style="margin-bottom:12px">${panel}</div>`:""}`}
-function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99));
+function todayParts(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99));
  // A reply tag decides the lane: Replied YES waits on the brand, Replied NO is done.
  const lane=t=>{const sd=repSide(t.link);if(backAgain(t.id,t.link))return snoozedUntil(t.id)?"snz":"turn";if(sd==="n")return"done";if(sd)return"wait";if(isDone(t.id))return"done";if(snoozedUntil(t.id))return"snz";return closedAsk(t)?"done":waitAsk(t)?"wait":"turn"};
  const open=all.filter(t=>lane(t)==="turn"),snz=all.filter(t=>lane(t)==="snz"),waitC=all.filter(t=>lane(t)==="wait"),dn=all.filter(t=>lane(t)==="done");
  const NX=nextItems(),cardFor=x=>x.tick?all.find(t=>x.item?t.id===x.item:x.brand&&t.brand&&(slug(t.brand).startsWith(slug(x.brand))||slug(x.brand).startsWith(slug(t.brand)))):null;
  const due={};NX.forEach(x=>{const t=cardFor(x);if(t&&!x.dn&&(!due[t.id]||x.n<due[t.id].n))due[t.id]=x});
  const rows=NX.filter(x=>!cardFor(x)),payRows=rows.filter(x=>x.pay),myRows=rows.filter(x=>!x.pay);
+ const yourN=open.length+myRows.filter(x=>x.n<=7&&!x.dn).length;
+ return {all,open,snz,waitC,dn,NX,cardFor,due,rows,payRows,myRows,yourN}}
+// Do these first: the top three things on brand deals, paid ones first. Her own planned posts stay out.
+let DOF=[];
+const DVERB=/^(answer|reply|respond|email|write back|sign|send|film|record|invoice|chase|follow|close|finish|post|upload|fill|apply|approve|accept|counter|decide|pick|turn|confirm|share|submit|review|get|ask|deliver|ship|return|mail)\b/i;
+const bShort=b=>String(b||"").replace(/\s*\(.*$/,"").trim(),bKey=b=>slug(bShort(b));
+const sameB=(a,b)=>!!a&&!!b&&(a.startsWith(b)||b.startsWith(a));
+const feeOf=x=>{const v=+x.value||+x.amount||0;if(v)return v;const m=String(x.offer||"").match(/\$\s?([\d,]+)/);return m?+m[1].replace(/,/g,""):0};
+const paidOf=x=>{const o=String(x.offer||"");if(feeOf(x)>0)return true;if(/^(gifted|product|no fee)|commission only/i.test(o))return false;return /paid|flat fee|\bfee\b/i.test(o)};
+function doText(raw,brand){let t=String(raw||"").split(";")[0].trim().replace(/[\s,]*(and it )?(it posts|posts|due|by)\s+(mon|tue|wed|thu|fri|sat|sun|today|tomorrow|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[^,]*$/i,"").replace(/[.\s]+$/,"");
+ const b=bShort(brand),w=b.split(/\s+/)[0];if(b&&w&&!new RegExp("\\b"+w.replace(/[^\w]/g,"")+"\\b","i").test(t))t+=" for "+b;return t}
+function vDoFirst(open,due,wd){const C=[],seen=k=>C.find(c=>sameB(c.k,k));
+ open.forEach(t=>{const k=bKey(t.brand||t.title);if(seen(k))return;const tt=String(t.title||""),ta=String(t.ask||"");
+  const raw=t.todo||(DVERB.test(tt)?tt:DVERB.test(ta)?ta:tt),d=due[t.id];
+  const mail=!t.todo&&/^(answer|reply|respond|email|write back)\b/i.test(raw);
+  C.push({k,text:doText(raw,t.brand),n:d?d.n:null,date:d?d.date:"",fee:feeOf(t),paid:paidOf(t),mail,r:t.rank||99,go:{t:t.id},brand:bShort(t.brand)})});
+ const NX=nextItems().filter(x=>x.tick&&!x.dn&&x.brand);
+ dealsAll().forEach(d=>{const k=bKey(d.brand),st=String(d.stage||""),amt=+d.amount||0;if(seen(k)||/^(paid|passed|declined)/i.test(st))return;
+  const dl=NX.filter(x=>sameB(bKey(x.brand),k)).sort((a,b)=>a.n-b.n)[0];let text="",n=dl?dl.n:null,date=dl?dl.date:"";
+  if(/^invoiced/i.test(st)){const e=d.expect?daysFrom(d.expect):null;if(e===null||e>=0)return;text="Follow up on "+bShort(d.brand)+"'s payment";n=e;date=d.expect}
+  else if(/deliver|posted|filmed|complete|done/i.test(st))text="Send "+bShort(d.brand)+" the invoice";
+  else if(/contract|sign/i.test(st))text="Sign "+bShort(d.brand)+"'s contract";
+  else if(/^agreed/i.test(st)&&d.next&&DVERB.test(d.next)&&!/^wait/i.test(d.next))text=doText(d.next,d.brand);
+  if(text)C.push({k,text,n,date,fee:amt,paid:amt>0,mail:false,r:50,go:{deal:d.key},brand:bShort(d.brand)})});
+ // Paid offers waiting on her answer, from Inbox and from Today.
+ const M=C.filter(c=>c.mail&&c.paid).map(c=>({k:c.k,brand:c.brand,fee:c.fee,go:c.go}));
+ (D.inbox||[]).forEach(i=>{if(i.kind!=="reply")return;const id="in-"+slug(i.brand),k=bKey(i.brand);if(isDone(id)||repTag(i.link)||/waiting on them|^wait/i.test(String(i.ask||"")))return;
+  if(!paidOf(i)||M.find(m=>sameB(m.k,k))||C.find(c=>!c.mail&&sameB(c.k,k)))return;M.push({k,brand:bShort(i.brand),fee:feeOf(i),go:{tab:"inbox"}})});
+ M.sort((a,b)=>b.fee-a.fee);
+ const key=c=>(c.n===null?999:c.n),doPaid=C.filter(c=>!c.mail&&c.paid).sort((a,b)=>key(a)-key(b)||b.fee-a.fee),doGift=C.filter(c=>!c.mail&&!c.paid).sort((a,b)=>key(a)-key(b)||a.r-b.r);
+ const L=doPaid.slice(0,3);
+ if(L.length<3&&M.length){if(M.length===1){const m=M[0],c=C.find(x=>sameB(x.k,m.k)&&x.mail);L.push(c||{text:"Answer "+m.brand+"'s offer",n:null,go:m.go})}
+  else{const nm=M.slice(0,2).map(m=>m.brand);L.push({text:`Answer ${M.length} paid brand offers`,sub:nm.join(", ")+(M.length>2?` and ${M.length-2} more`:""),n:null,go:{tab:"inbox"}})}}
+ doGift.forEach(c=>{if(L.length<3)L.push(c)});
+ DOF=L.map(c=>c.go);
+ const dl=c=>{if(c.n===null)return"";const lab=c.n<0?"Overdue":c.n===0?"Today":c.n===1?"Tomorrow":c.n<7?new Date(pd(c.date)).toLocaleDateString("en-US",{weekday:"short"}):fmtD(c.date);return `<span class="dofd${c.n<0?" late":""}">${lab}</span>`};
+ return `<div class="hero dof"><div class="dofh"><span>Do these first</span>${wd?`<small>${wd} done this week</small>`:""}</div>${L.length?L.map((c,i)=>`<button class="dofr" data-dof="${i}"><span class="doft"><b>${esc(c.text)}</b>${c.sub?`<small>${esc(c.sub)}</small>`:""}</span>${dl(c)}<span class="dofc" aria-hidden="true">›</span></button>`).join(""):`<p class="dofe">Nothing on your brand deals needs you right now.</p>`}</div>`}
+function goDof(i){const g=DOF[i];if(!g)return;if(g.deal){dealSheet(g.deal);return}
+ if(g.tab){tab=g.tab;localStorage.setItem(LT,tab);inboxV="mail";localStorage.setItem("kcc_iv","mail");render();scrollTo(0,0);return}
+ if(g.t){OPEN["t-need"]=true;OPEN["c-t-"+g.t]=true;try{localStorage.setItem("kcc_open",JSON.stringify(OPEN))}catch(e){}render();const el=document.querySelector(`[data-k="c-t-${CSS.escape(g.t)}"]`);if(el)el.closest(".card").scrollIntoView({block:"center",behavior:"smooth"})}}
+function vToday(){const {all,open,snz,waitC,dn,due,payRows,myRows,yourN}=todayParts();
  const E=[...open.map(t=>({t,n:due[t.id]?due[t.id].n:null,r:t.rank||99})),...myRows.map(x=>({x,n:x.n,r:0}))];
  const eNow=E.filter(e=>e.n!==null&&e.n<=0).sort((a,b)=>a.n-b.n),eUnd=E.filter(e=>e.n===null).sort((a,b)=>a.r-b.r),eSoon=E.filter(e=>e.n>0&&e.n<=7).sort((a,b)=>a.n-b.n),eLater=E.filter(e=>e.n>7).sort((a,b)=>a.n-b.n);
  const firstCard=[...eNow,...eUnd,...eSoon].find(e=>e.t);const showE=e=>e.t?vTodo(e.t,e===firstCard,due[e.t.id]):dueCard(e.x);
- const yourN=open.length+myRows.filter(x=>x.n<=7&&!x.dn).length;
  const W=[...waitC.map(t=>({t,n:due[t.id]?due[t.id].n:999})),...payRows.map(x=>({x,n:x.n}))].sort((a,b)=>a.n-b.n);
- const T=totals(),waiting=T.invoice+T.agreed,wd=weekDone();
+ const wd=weekDone();
  const mine=Array.isArray(D.mytasks)?D.mytasks:[];
  const ch=D.changes&&Array.isArray(D.changes.items)?D.changes:null;const chFresh=ch&&ch.items.length&&(Date.now()-new Date(ch.asOf||0))<40*36e5;
  const general=notes().asks.filter(a=>!a.item&&!a.closed).slice(-5).reverse();
  const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Hi":"Good evening";
  const last=(D.meta||{}).lastRefresh;
  return `<div style="margin:6px 0 16px"><div class="sc" style="font-size:20px;line-height:1.2">${greet},</div><h1>Katie</h1></div>
- <div class="hero"><div class="big">${money(waiting)}</div><p>${T.invoice&&T.agreed?`${money(T.invoice)} to invoice · ${money(T.agreed)} in agreed deals still to film`:T.invoice?"earned, invoice not sent yet":"in agreed deals still to film"}</p>
- <p style="margin-top:8px;color:var(--gold);font-weight:700">${yourN?`${yourN} to-do${yourN>1?"s":""} for Katie`:"Nothing on your list"}${wd?` · ${wd} done this week`:""}</p></div>
+ ${vDoFirst(open,due,wd)}
  ${vTools(mine,general)}
  ${fold("t-need","Your turn",[...eNow,...eUnd,...eSoon].map(showE).join("")+(eLater.length?fold("t-later","Later",eLater.map(showE).join(""),eLater.length,false):"")+(snz.length?fold("t-snz","Snoozed",snz.map(t=>vTodo(t)).join(""),snz.length,false):"")||`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`,yourN||null,true)}
  ${W.length?fold("t-wait","Waiting on them",W.map(e=>e.t?vTodo(e.t,false,due[e.t.id]):dueCard(e.x)).join(""),W.length,false):""}
@@ -1346,6 +1387,7 @@ function render(){if(!D)return;
  const y=tab===render.last?window.scrollY:0;render.last=tab;
  render.pending=false;document.getElementById("app").innerHTML=`${band()}<div class="wrap">${views[tab]()}</div>${nav()}`;
  window.scrollTo(0,y);
+ document.querySelectorAll("[data-dof]").forEach(b=>b.onclick=()=>goDof(+b.dataset.dof));
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;localStorage.setItem(LT,tab);render()});
  document.querySelectorAll("[data-film]").forEach(b=>b.onclick=()=>filmSheet(b.dataset.film));
  document.querySelectorAll("[data-fged]").forEach(b=>b.onclick=()=>fgSheet(b.dataset.fged));
