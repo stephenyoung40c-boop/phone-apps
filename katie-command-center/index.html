@@ -265,7 +265,16 @@ const stamp=()=>new Date().toISOString();
 const tickAt=m=>/T/.test(m)?Date.parse(m):Date.parse(m+"T23:59:59Z");
 const checks=()=>(D.meta||{}).checks||"every morning";
 // Done = she ticked it, or her email shows it done. "reopen" means she un-ticked something the email had confirmed.
-function isDone(id){const m=doneMap()[id];if(m==="reopen")return false;return !!m||vmap()[id]?.state==="confirmed"}
+// A done item comes back when the brand has written again since it was ticked (or since her email confirmed it) and a reply is owed.
+// "Not for me" (x) ticks never come back. Gmail message ids carry their send time: id >> 20 is milliseconds.
+const msgAt=x=>{try{const t=Number(BigInt(String(x||"0"))>>20n);return t>1.6e12&&t<Date.now()+864e5?t:0}catch(e){return 0}};
+let LINKS={t:null,i:null,m:{}};
+function linkOf(id){if(LINKS.t!==D.today||LINKS.i!==D.inbox){const m={};(D.today||[]).forEach(t=>{if(t.id)m[t.id]=t.link});(D.inbox||[]).forEach(i=>{m["in-"+slug(i.brand)]=i.link});LINKS={t:D.today,i:D.inbox,m}}return LINKS.m[id]||""}
+function backAgain(id,link){const t=thr(link||linkOf(id));if(!t||!emReady(t))return false;const r=emR(t);if(r.q)return false;
+ const m=doneMap()[id];if(typeof m==="string"&&m[0]==="x")return false;const at=msgAt(r.last);if(!at)return false;
+ const v=vmap()[id],tk=m&&m!=="reopen"?(/T/.test(m)?Date.parse(m):Date.parse(m+"T00:00:00Z")):v&&v.state==="confirmed"?Date.parse(v.at||0):0,em=emMark(t),ea=em&&em.at?Date.parse(em.at):0;
+ return at>Math.max(tk||0,ea||0)}
+function isDone(id){const m=doneMap()[id];if(m==="reopen")return false;return (!!m||vmap()[id]?.state==="confirmed")&&!backAgain(id)}
 function snoozedUntil(id){const s=notes().snooze[id];return s&&daysFrom(s)>0?s:""}
 function toggleDone(id){const m={...doneMap()};
  if(isDone(id)){if(vmap()[id]?.state==="confirmed")m[id]="reopen";else delete m[id]}
@@ -608,7 +617,7 @@ function vTools(mine,general){const L=(Array.isArray(D.links)?D.links:[]).filter
  return `<div class="hub hub6" style="grid-template-columns:repeat(${tiles.length},minmax(0,1fr))">${tiles.join("")}</div>${panel?`<div class="card" style="margin-bottom:12px">${panel}</div>`:""}`}
 function vToday(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99));
  // A reply tag decides the lane: Replied YES waits on the brand, Replied NO is done.
- const lane=t=>{const sd=repSide(t.link);if(sd==="n")return"done";if(sd)return"wait";if(isDone(t.id))return"done";if(snoozedUntil(t.id))return"snz";return closedAsk(t)?"done":waitAsk(t)?"wait":"turn"};
+ const lane=t=>{const sd=repSide(t.link);if(backAgain(t.id,t.link))return snoozedUntil(t.id)?"snz":"turn";if(sd==="n")return"done";if(sd)return"wait";if(isDone(t.id))return"done";if(snoozedUntil(t.id))return"snz";return closedAsk(t)?"done":waitAsk(t)?"wait":"turn"};
  const open=all.filter(t=>lane(t)==="turn"),snz=all.filter(t=>lane(t)==="snz"),waitC=all.filter(t=>lane(t)==="wait"),dn=all.filter(t=>lane(t)==="done");
  const NX=nextItems(),cardFor=x=>x.tick?all.find(t=>x.item?t.id===x.item:x.brand&&t.brand&&(slug(t.brand).startsWith(slug(x.brand))||slug(x.brand).startsWith(slug(t.brand)))):null;
  const due={};NX.forEach(x=>{const t=cardFor(x);if(t&&!x.dn&&(!due[t.id]||x.n<due[t.id].n))due[t.id]=x});
