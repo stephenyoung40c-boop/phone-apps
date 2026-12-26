@@ -179,6 +179,53 @@ button.bigbtn{border:0;font-size:16px;font-family:inherit}
 .tp.cam .tpt{padding:5vh 20px 40vh;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .tp.cam .tpl{top:5vh}
 .att{margin-top:8px}.pics{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.pic{width:76px}.pic img{display:block;width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.pic .btn{width:100%;min-height:32px;margin-top:4px;padding:0 4px;font-size:12.5px}label.pbtn{display:inline-flex;align-items:center;cursor:pointer}
+
+/* Look options (Dec 26 mockups, preview only via ?look=a|b|c). Blush, rust, navy and near-black from Katie's screenshot. */
+html[data-look]{--bg:#f8eeeb;--card:#fff;--ink:#231b19;--soft:#6f615e;--line:#efdfda;--navy:#26324a;--rust:#8e3b25;--taupe:#cfb3a9;--blush:#f6e2dc;--sand:#f7ece8;--tint:#fbf3f1;--gold:#e7b9a8;--shadow:0 6px 22px rgba(120,60,40,.08)}
+html[data-look],html[data-look] body{background:#f6e7e3}
+html[data-look] body{background:radial-gradient(120% 70% at 50% 28%,#fdf8f6 0%,#f7e9e5 55%,#efd9d2 100%) fixed}
+html[data-look] .band{background:rgba(250,242,239,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--ink);border-bottom:1px solid rgba(142,59,37,.08)}
+html[data-look] .band .brand{color:var(--rust)}html[data-look] .band .icon-btn{color:var(--ink)}
+html[data-look] .sync{background:#fff;color:var(--soft);box-shadow:0 2px 10px rgba(120,60,40,.1)}
+html[data-look] .card,html[data-look] .fold{border:0;box-shadow:var(--shadow)}
+html[data-look] .fold>summary{background:#fff}
+html[data-look] .fold .cnt{background:var(--rust)}
+html[data-look] .hub button{border:0;box-shadow:0 3px 14px rgba(120,60,40,.08)}
+html[data-look] .hub button.on{background:#fff;box-shadow:0 0 0 1.5px var(--rust),0 3px 14px rgba(120,60,40,.1)}
+html[data-look] nav{background:rgba(250,242,239,.86);border-top:1px solid rgba(142,59,37,.08)}
+html[data-look] nav button.on{color:var(--rust)}
+html[data-look] .pill.g{background:#f3e3dd;color:var(--rust)}
+html[data-look] .chk{border-color:#d9bfb5}
+html[data-look] .greet h1{color:var(--ink)}
+/* A: Classic. Pinyon Script + Cormorant Garamond + Inter. Closest to her screenshot: white floating box, script greeting. */
+html[data-look=a] body{font-family:Inter,-apple-system,sans-serif}
+html[data-look=a] .greet{display:flex;align-items:baseline;gap:12px;justify-content:center;margin:14px 0 22px!important}
+html[data-look=a] .greet .sc{font:400 40px/1 "Pinyon Script",cursive!important;color:var(--rust)}
+html[data-look=a] .greet h1{font:600 46px/1 "Cormorant Garamond",serif;letter-spacing:.04em;text-transform:uppercase}
+html[data-look=a] h1,html[data-look=a] h2,html[data-look=a] h3,html[data-look=a] .fold>summary,html[data-look=a] .hub b,html[data-look=a] .ccn{font-family:"Cormorant Garamond",serif;font-weight:700}
+html[data-look=a] .fold>summary{font-size:21px;color:var(--ink)}html[data-look=a] .hub b{font-size:26px;color:var(--navy)}html[data-look=a] .ccn{font-size:20px;color:var(--ink)}
+html[data-look=a] .hero.dof{background:#fff;color:var(--ink);box-shadow:0 10px 30px rgba(120,60,40,.12)}
+html[data-look=a] .dofh span{color:var(--rust)}html[data-look=a] .dofh small{color:var(--soft)}
+html[data-look=a] .dofr{color:var(--ink);border-top-color:#f2e4df}html[data-look=a] .doft small{color:var(--soft)}html[data-look=a] .dofd{color:var(--rust)}html[data-look=a] .dofc{color:#c9a79b}
+/* B: Editorial. Playfair Display + DM Sans. Deep navy box, magazine headings. */
+html[data-look=b] body{font-family:"DM Sans",-apple-system,sans-serif}
+html[data-look=b] .greet .sc{font:italic 500 22px/1.2 "Playfair Display",serif!important;color:var(--rust)}
+html[data-look=b] .greet h1{font:700 40px/1.05 "Playfair Display",serif;letter-spacing:-.01em}
+html[data-look=b] h1,html[data-look=b] h2,html[data-look=b] h3,html[data-look=b] .fold>summary,html[data-look=b] .hub b{font-family:"Playfair Display",serif}
+html[data-look=b] .fold>summary{font-size:19px;color:var(--ink)}html[data-look=b] .hub b{color:var(--navy)}
+html[data-look=b] .hero.dof{background:var(--navy);box-shadow:0 12px 30px rgba(38,50,74,.25)}
+html[data-look=b] .dofh span{color:#f0c7b8;font-family:"DM Sans";letter-spacing:.14em}html[data-look=b] .dofd{color:#f0c7b8}
+html[data-look=b] .doft b{font-weight:600}
+/* C: Soft modern. Fraunces + Plus Jakarta Sans. Rust box, rounder corners, roomier. */
+html[data-look=c]{--shadow:0 8px 26px rgba(120,60,40,.07)}
+html[data-look=c] body{font-family:"Plus Jakarta Sans",-apple-system,sans-serif}
+html[data-look=c] .greet .sc{font:italic 400 24px/1.1 Fraunces,serif!important;color:var(--rust)}
+html[data-look=c] .greet h1{font:600 42px/1.05 Fraunces,serif;letter-spacing:-.02em}
+html[data-look=c] h1,html[data-look=c] h2,html[data-look=c] h3,html[data-look=c] .fold>summary,html[data-look=c] .hub b{font-family:Fraunces,serif;font-weight:600}
+html[data-look=c] .fold>summary{font-size:19px;color:var(--ink)}html[data-look=c] .hub b{color:var(--rust)}
+html[data-look=c] .fold,html[data-look=c] .card{border-radius:24px}html[data-look=c] .hub button{border-radius:20px}
+html[data-look=c] .hero.dof{background:linear-gradient(150deg,#8e3b25 0%,#a8553d 100%);border-radius:26px;box-shadow:0 14px 34px rgba(142,59,37,.28)}
+html[data-look=c] .dofh span{color:#ffe1d6}html[data-look=c] .dofd{color:#ffe1d6}html[data-look=c] .dofr{border-top-color:rgba(255,255,255,.18)}
 </style></head>
 <body>
 <div id="app"></div>
@@ -678,7 +725,7 @@ function vToday(){const {all,open,snz,waitC,dn,due,payRows,myRows,yourN}=todayPa
  const general=notes().asks.filter(a=>!a.item&&!a.closed).slice(-5).reverse();
  const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Hi":"Good evening";
  const last=(D.meta||{}).lastRefresh;
- return `<div style="margin:6px 0 16px"><div class="sc" style="font-size:20px;line-height:1.2">${greet},</div><h1>Katie</h1></div>
+ return `<div class="greet" style="margin:6px 0 16px"><div class="sc" style="font-size:20px;line-height:1.2">${greet},</div><h1>Katie</h1></div>
  ${vDoFirst(open,due,wd)}
  ${vTools(mine,general)}
  ${fold("t-need","Your turn",[...eNow,...eUnd,...eSoon].map(showE).join("")+(eLater.length?fold("t-later","Later",eLater.map(showE).join(""),eLater.length,false):"")+(snz.length?fold("t-snz","Snoozed",snz.map(t=>vTodo(t)).join(""),snz.length,false):"")||`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`,yourN||null,true)}
@@ -1480,6 +1527,10 @@ const GO=new URLSearchParams(location.search).get("go")||"";if(GO)history.replac
 const IGMSG={connected:"Instagram connected. Your numbers are in.",setup:"Instagram setup isn't finished yet.",wrong:"@thekatieyoung wasn't in what Facebook shared. Tap Connect Instagram again and pick her Page and Instagram account.",denied:"Instagram wasn't connected.",expired:"That took too long. Tap Connect Instagram again.",failed:"Instagram didn't finish connecting. Try again.",nopage:"Facebook didn't share the Page linked to @thekatieyoung. Tap Connect Instagram again and tick that Page and Instagram account."};
 {const q=new URLSearchParams(location.search).get("ig");if(q){history.replaceState(null,"",location.pathname);setTimeout(()=>{if(q==="connected"){tab="grow";localStorage.setItem(LT,tab);load(true).then(()=>{if(D)render()})}toast(IGMSG[q]||"Instagram: "+q)},600)}}
 const PREVIEW=/[?&]preview\b/.test(location.search);
+// Look options for the Dec 26 mockups: ?preview&look=a|b|c
+{const L=(new URLSearchParams(location.search).get("look")||"").toLowerCase();const F={a:"family=Pinyon+Script&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;700",b:"family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=DM+Sans:wght@400;600;700",c:"family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;600;700"};
+ if(PREVIEW&&F[L]){document.documentElement.dataset.look=L;const k=document.createElement("link");k.rel="stylesheet";k.href="https://fonts.googleapis.com/css2?"+F[L]+"&display=swap";document.head.appendChild(k)}}
+
 {const w=+(new URLSearchParams(location.search).get("w")||0);if(!PREVIEW&&w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}}
 if(PREVIEW){QUIET={at:0,items:[]};INV={};setTimeout(loadQuiet);const w=+(new URLSearchParams(location.search).get("w")||0);if(w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}
  PASS="";D=SAMPLE();MAILT=/[?&]mail0\b/.test(location.search)?"":"preview";EDITS={};
