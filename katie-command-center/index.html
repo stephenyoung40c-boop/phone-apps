@@ -41,6 +41,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .hero p{margin:6px 0 0;color:rgba(255,255,255,.88);font-size:16px}
 .hero .muted,.hero .sc,.hero b{color:#fff!important}.dof{padding:16px 16px 6px}.dofh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.dofh span{color:var(--gold);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em}.dofh small{color:rgba(255,255,255,.7);font-size:13px}
 .dofr{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid rgba(255,255,255,.14);padding:12px 0;color:#fff;text-align:left;font:inherit}.dofr:first-of-type{border-top:0}.doft{flex:1;min-width:0}.doft b{display:block;font-size:16px;font-weight:700;line-height:1.3}.doft small{display:block;color:rgba(255,255,255,.72);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dofd{flex:none;color:var(--gold);font-weight:700;font-size:14px}.dofd.late{color:#ffb39e}.dofc{flex:none;color:rgba(255,255,255,.55);font-size:22px;line-height:1}.dofe{margin:4px 0 10px!important}
+.offer[open]>summary .oask{display:none}.oask{flex-basis:100%;order:9}
 .hero .bar{background:rgba(255,255,255,.25)}.hero .bar i{background:var(--gold)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .tile{background:var(--tint);border:0;border-radius:18px;padding:12px 8px;text-align:center}
@@ -390,7 +391,7 @@ function todoPay(t){const d=dealFor(t);if(!d)return"";const k=payStep(d.stage);i
 function vTodo(t,first,due){const on=isDone(t.id),sn=snoozedUntil(t.id),rt=repTag(t.link),ck="c-t-"+t.id;
  return `<div class="card item${on?" done":""}${first?" next":""}${repCls(rt)}"><button class="chkwrap" data-done="${esc(t.id)}" aria-label="${on?"Mark not done":"Mark done"}"><span class="chk${on?" on":""}"></span></button><div class="it">
  ${first?`<div class="sc" style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Do this next</div>`:""}
- <details class="cc" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(t.brand||t.title)}</b>${+t.value?`<span class="pill g">${money(t.value)}</span>`:t.offer?`<span class="pill t">${esc(t.offer)}</span>`:""}${due&&!on?`<span class="pill ${due.n<0?"l":"n"}">${due.n<0?"Overdue":due.n===0?"Due today":"Due "+fmtD(due.date)}</span>`:""}${rt?repPill(rt):NEW.has(t.id)&&!on?`<span class="pill n">New</span>`:""}${t.brand&&t.title&&!on?`<div class="cca">${esc(t.title)}</div>`:""}</div></summary>
+ <details class="cc" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(on?(t.brand||t.title):actOf(t))}</b>${+t.value?`<span class="pill g">${money(t.value)}</span>`:t.offer?`<span class="pill t">${esc(t.offer)}</span>`:""}${due&&!on?`<span class="pill ${due.n<0?"l":"n"}">${due.n<0?"Overdue":due.n===0?"Due today":"Due "+fmtD(due.date)}</span>`:""}${rt?repPill(rt):NEW.has(t.id)&&!on?`<span class="pill n">New</span>`:""}${t.brand&&!on?`<div class="cca">${esc(bShort(t.brand))}</div>`:""}</div></summary>
  ${due&&!on?`<div class="vnote" style="margin-top:0;margin-bottom:6px"><b>${esc(due.what)}</b> · ${fmtD(due.date)}${due.note?" · "+esc(due.note):""}</div>`:""}
  ${t.brand&&on?`<div class="t" style="font-size:16px">${esc(t.title)}</div>`:""}
  ${on?`<div style="margin-top:6px">${statusPill(t.id)}</div>${saidRow(t.link,t.id)}`:sn?`<div class="muted" style="margin-top:4px">Snoozed until ${fmtD(sn)} · <button class="lnk" data-unsnz="${esc(t.id)}">Bring back</button></div>`
@@ -646,7 +647,7 @@ function weekDone(){const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,
 function dueByBrand(b){const sb=slug(b);if(!sb)return null;return nextItems().filter(x=>x.tick&&!x.dn&&x.brand&&(sb.startsWith(slug(x.brand))||slug(x.brand).startsWith(sb)))[0]||null}
 function nextItems(){const L=[],t0=iso(),dm=doneMap();
  (D.deadlines||[]).forEach(x=>{if(!x.date)return;const id=x.id||"dl-"+slug(x.what)+"-"+x.date,dn=isDone(id);
-  if(dn&&String(dm[id]||"").slice(0,10)!==t0)return;L.push({id,date:x.date,what:x.what,note:x.note||"",link:x.link||"",item:x.item||"",brand:x.brand||"",tick:true,dn})});
+  if(dn&&String(dm[id]||"").slice(0,10)!==t0)return;L.push({id,date:x.date,what:x.what,do:x.do||"",agreed:x.agreed,note:x.note||"",link:x.link||"",item:x.item||"",brand:x.brand||"",tick:true,dn})});
  dealsAll().forEach(d=>{if(/^invoiced/i.test(d.stage||"")&&d.expect)L.push({date:d.expect,what:"Payment from "+d.brand,note:money(d.amount)+(d.expectNote&&!/^you set/i.test(d.expectNote)?" · estimate":""),deal:d.key,pay:true})});
  return L.map(x=>({...x,n:daysFrom(x.date)})).filter(x=>x.n!==null).sort((a,b)=>a.n-b.n||(a.tick?0:1)-(b.tick?0:1))}
 // Today is one list in three parts: Your turn, Waiting on them, Done. A brand due date that belongs to a Today card shows on that card instead of on its own line.
@@ -655,7 +656,7 @@ const closedAsk=t=>/^nothing to do\.?$/i.test(String(t.ask||"").trim());
 const repSide=link=>{const r=repTag(link);return r?r[0]:""};
 function dueCard(x){const wd=new Date(pd(x.date)).toLocaleDateString("en-US",{weekday:"short"});
  const lab=x.n<0?`${x.pay?"Late":"Overdue"}<small>${fmtD(x.date)}</small>`:x.n===0?`Today<small>${fmtD(x.date)}</small>`:x.n===1?`Tomorrow<small>${fmtD(x.date)}</small>`:`${wd}<small>${fmtD(x.date)}</small>`;
- return `<div class="card tlc"><div class="tl-row${x.n<0&&!x.dn?" late":x.n===0?" today":""}${x.dn?" done":""}"><div class="tl-d">${lab}</div><div class="tl-b"><div class="tl-w">${esc(x.what)}</div>${x.note?`<div class="muted tl-n">${esc(x.note)}</div>`:""}${x.link&&/^https:\/\/mail\.google\.com\//.test(x.link)?`<a class="lnk" href="${esc(x.link)}" target="_blank" rel="noopener">Open email</a>`:""}${x.deal?`<button class="lnk" data-deal="${esc(x.deal)}">Details</button>`:""}</div>${x.tick?`<button class="chkwrap" data-done="${esc(x.id)}" aria-label="${x.dn?"Mark not done":"Mark done"}"><span class="chk${x.dn?" on":""}"></span></button>`:""}</div></div>`}
+ return `<div class="card tlc"${x.id?` data-dl="${esc(x.id)}"`:""}><div class="tl-row${x.n<0&&!x.dn?" late":x.n===0?" today":""}${x.dn?" done":""}"><div class="tl-d">${lab}</div><div class="tl-b"><div class="tl-w">${esc(x.do||x.what)}</div>${x.note?`<div class="muted tl-n">${esc(x.note)}</div>`:""}${x.link&&/^https:\/\/mail\.google\.com\//.test(x.link)?`<a class="lnk" href="${esc(x.link)}" target="_blank" rel="noopener">Open email</a>`:""}${x.deal?`<button class="lnk" data-deal="${esc(x.deal)}">Details</button>`:""}</div>${x.tick?`<button class="chkwrap" data-done="${esc(x.id)}" aria-label="${x.dn?"Mark not done":"Mark done"}"><span class="chk${x.dn?" on":""}"></span></button>`:""}</div></div>`}
 let TOOL="";
 function vTools(mine,general){const L=(Array.isArray(D.links)?D.links:[]).filter(x=>safeUrl(x.u)),left=mine.filter(m=>!m.done).length;
  const b=(k,l)=>`<button class="chip${TOOL===k?" on":""}" data-tool="${k}">${l}</button>`;
@@ -674,11 +675,37 @@ function todayParts(){const all=(D.today||[]).slice().sort((a,b)=>(a.rank||99)-(
  // A reply tag decides the lane: Replied YES waits on the brand, Replied NO is done.
  const lane=t=>{const sd=repSide(t.link);if(backAgain(t.id,t.link))return snoozedUntil(t.id)?"snz":"turn";if(sd==="n")return"done";if(sd)return"wait";if(isDone(t.id))return"done";if(snoozedUntil(t.id))return"snz";return closedAsk(t)?"done":waitAsk(t)?"wait":"turn"};
  const open=all.filter(t=>lane(t)==="turn"),snz=all.filter(t=>lane(t)==="snz"),waitC=all.filter(t=>lane(t)==="wait"),dn=all.filter(t=>lane(t)==="done");
- const NX=nextItems(),cardFor=x=>x.tick?all.find(t=>x.item?t.id===x.item:x.brand&&t.brand&&(slug(t.brand).startsWith(slug(x.brand))||slug(x.brand).startsWith(slug(t.brand)))):null;
- const due={};NX.forEach(x=>{const t=cardFor(x);if(t&&!x.dn&&(!due[t.id]||x.n<due[t.id].n))due[t.id]=x});
- const rows=NX.filter(x=>!cardFor(x)),payRows=rows.filter(x=>x.pay),myRows=rows.filter(x=>!x.pay);
- const yourN=open.length+myRows.filter(x=>x.n<=7&&!x.dn).length;
- return {all,open,snz,waitC,dn,NX,cardFor,due,rows,payRows,myRows,yourN}}
+ const NX=nextItems(),ticks=NX.filter(x=>x.tick&&!x.dn&&(!x.brand||dlAgreed(x)));
+ // A brand date that belongs to an open Today card shows on that card. When the card is done or waiting (say the email is answered), the date shows on its own row, so an email tick never hides a filming date.
+ const cardFor=x=>open.find(t=>x.item?t.id===x.item:x.brand&&t.brand&&sameB(bKey(t.brand),bKey(x.brand)));
+ const due={},used=new Set();ticks.forEach(x=>{const t=cardFor(x);if(t){used.add(x);if(!due[t.id]||x.n<due[t.id].n)due[t.id]=x}});
+ const dls=ticks.filter(x=>!used.has(x));
+ const payRows=NX.filter(x=>x.pay),late=payRows.filter(x=>x.n<0).map(x=>({...x,do:"Follow up on "+String(x.what||"").replace(/^Payment from\s*/i,"")+"'s payment"}));
+ const cards=open.map(t=>({t,n:due[t.id]?due[t.id].n:null,reply:isReplyT(t)}));
+ const key=e=>e.n===null?0.5:e.n;
+ const TODAY=[...cards.filter(e=>!e.reply&&(e.n===null||e.n<=0)),...dls.filter(x=>x.n<=0).map(x=>({x,n:x.n})),...late.map(x=>({x,n:x.n}))].sort((a,b)=>key(a)-key(b));
+ const NEXT=[...cards.filter(e=>!e.reply&&e.n>0&&e.n<=14),...dls.filter(x=>x.n>0&&x.n<=14).map(x=>({x,n:x.n}))].sort((a,b)=>a.n-b.n);
+ const LATER=[...cards.filter(e=>!e.reply&&e.n>14),...dls.filter(x=>x.n>14).map(x=>({x,n:x.n}))].sort((a,b)=>a.n-b.n);
+ const REPLY=replyList(cards.filter(e=>e.reply).map(e=>e.t));
+ const waitPay=payRows.filter(x=>x.n>=0);
+ const yourN=TODAY.length+REPLY.length;
+ return {all,open,snz,waitC,dn,NX,due,dls,TODAY,NEXT,LATER,REPLY,waitPay,yourN}}
+// Reply to: people waiting on her answer. Today cards whose ask is an email answer first, then Inbox offers she hasn't answered (not ticked, not replied, not waiting on them).
+const REPLYRX=/^(answer|reply|respond|write back|email)\b/i;
+const isReplyT=t=>REPLYRX.test(String(t.title||""))||REPLYRX.test(String(t.todo||""));
+function replyList(tcards){const L=tcards.map(t=>({t,k:bKey(t.brand||t.title),fee:feeOf(t)}));
+ const I=[];(D.inbox||[]).forEach(i=>{if(i.kind!=="reply")return;const id="in-"+slug(i.brand),k=bKey(i.brand);if(isDone(id)||repTag(i.link)||/waiting on them|^wait/i.test(String(i.ask||"")))return;
+  if(L.find(x=>sameB(x.k,k))||I.find(x=>sameB(x.k,k)))return;I.push({i:{...i,id},k,fee:feeOf(i),paid:paidOf(i),d:String(i.date||"")})});
+ I.sort((a,b)=>(b.paid-a.paid)||(b.fee-a.fee)||(b.d>a.d?1:b.d<a.d?-1:0));return [...L,...I]}
+// A brand date counts only for a brand she has agreed to work with, paid or gifted. Offers still being talked about, passed or declined never show as a date. A deadline row may set agreed true or false to decide it outright.
+const AGREEDRX=/agreed|contract|sign|film|posted|deliver|invoice|paid|live|active/i,OFFRX=/negotiat|talking|pass|declin|lost|cancel|no deal|offer/i,DECLRX=/\b(declined|passed|turned down)\b/i;
+function dlAgreed(x){if(x.agreed===true)return true;if(x.agreed===false)return false;const k=bKey(x.brand);if(!k)return true;
+ const d=dealsAll().find(d=>sameB(bKey(d.brand),k));if(d&&!/^passed|^declin/i.test(d.stage||"")&&AGREEDRX.test(d.stage||""))return true;
+ if(d&&OFFRX.test(d.stage||""))return false;
+ if((D.today||[]).some(t=>sameB(bKey(t.brand||""),k)&&DECLRX.test(String(t.title||""))))return false;
+ if((D.inbox||[]).some(i=>sameB(bKey(i.brand),k)&&((i.kind==="reply"&&!isDone("in-"+slug(i.brand)))||/^x/.test(String(doneMap()["in-"+slug(i.brand)]||"")))))return false;
+ return true}
+const actOf=t=>doText(t.todo||(DVERB.test(t.title||"")?t.title:DVERB.test(t.ask||"")?t.ask:t.title),t.brand);
 // Do these first: the top three things on brand deals, paid ones first. Her own planned posts stay out.
 let DOF=[];
 const DVERB=/^(answer|reply|respond|email|write back|sign|send|film|record|invoice|chase|follow|close|finish|post|upload|fill|apply|approve|accept|counter|decide|pick|turn|confirm|share|submit|review|get|ask|deliver|ship|return|mail)\b/i;
@@ -688,12 +715,14 @@ const feeOf=x=>{const v=+x.value||+x.amount||0;if(v)return v;const m=String(x.of
 const paidOf=x=>{const o=String(x.offer||"");if(feeOf(x)>0)return true;if(/^(gifted|product|no fee)|commission only/i.test(o))return false;return /paid|flat fee|\bfee\b/i.test(o)};
 function doText(raw,brand){let t=String(raw||"").split(";")[0].trim().replace(/[\s,]*(and it )?(it posts|posts|due|by)\s+(mon|tue|wed|thu|fri|sat|sun|today|tomorrow|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[^,]*$/i,"").replace(/[.\s]+$/,"");
  const b=bShort(brand),w=b.split(/\s+/)[0];if(b&&w&&!new RegExp("\\b"+w.replace(/[^\w]/g,"")+"\\b","i").test(t))t+=" for "+b;return t}
-function vDoFirst(open,due,wd){const C=[],seen=k=>C.find(c=>sameB(c.k,k));
+function vDoFirst(open,due,wd,dls){const C=[],seen=k=>C.find(c=>sameB(c.k,k));
  open.forEach(t=>{const k=bKey(t.brand||t.title);if(seen(k))return;const tt=String(t.title||""),ta=String(t.ask||"");
   const raw=t.todo||(DVERB.test(tt)?tt:DVERB.test(ta)?ta:tt),d=due[t.id];
-  const mail=!t.todo&&/^(answer|reply|respond|email|write back)\b/i.test(raw);
+  const mail=isReplyT(t);
   C.push({k,text:doText(raw,t.brand),n:d?d.n:null,date:d?d.date:"",fee:feeOf(t),paid:paidOf(t),mail,r:t.rank||99,go:{t:t.id},brand:bShort(t.brand)})});
- const NX=nextItems().filter(x=>x.tick&&!x.dn&&x.brand);
+ (dls||[]).forEach(x=>{if(!x.brand||x.n>14)return;const k=bKey(x.brand);if(seen(k))return;const d=dealsAll().find(d=>sameB(bKey(d.brand),k)),tc=(D.today||[]).find(t=>sameB(bKey(t.brand||""),k));const fee=d?+d.amount||0:tc?feeOf(tc):0;
+  C.push({k,text:x.do||doText(String(x.what||"").replace(/^[^:]{1,40}:\s*/,""),x.brand),n:x.n,date:x.date,fee,paid:fee>0,mail:false,r:40,go:{dl:x.id},brand:bShort(x.brand)})});
+ const NX=nextItems().filter(x=>x.tick&&!x.dn&&x.brand&&dlAgreed(x));
  dealsAll().forEach(d=>{const k=bKey(d.brand),st=String(d.stage||""),amt=+d.amount||0;if(seen(k)||/^(paid|passed|declined)/i.test(st))return;
   const dl=NX.filter(x=>sameB(bKey(x.brand),k)).sort((a,b)=>a.n-b.n)[0];let text="",n=dl?dl.n:null,date=dl?dl.date:"";
   if(/^invoiced/i.test(st)){const e=d.expect?daysFrom(d.expect):null;if(e===null||e>=0)return;text="Follow up on "+bShort(d.brand)+"'s payment";n=e;date=d.expect}
@@ -715,29 +744,35 @@ function vDoFirst(open,due,wd){const C=[],seen=k=>C.find(c=>sameB(c.k,k));
  const dl=c=>{if(c.n===null)return"";const lab=c.n<0?"Overdue":c.n===0?"Today":c.n===1?"Tomorrow":c.n<7?new Date(pd(c.date)).toLocaleDateString("en-US",{weekday:"short"}):fmtD(c.date);return `<span class="dofd${c.n<0?" late":""}">${lab}</span>`};
  return `<div class="hero dof"><div class="dofh"><span>Do these first</span>${wd?`<small>${wd} done this week</small>`:""}</div>${L.length?L.map((c,i)=>`<button class="dofr" data-dof="${i}"><span class="doft"><b>${esc(c.text)}</b>${c.sub?`<small>${esc(c.sub)}</small>`:""}</span>${dl(c)}<span class="dofc" aria-hidden="true">›</span></button>`).join(""):`<p class="dofe">Nothing on your brand deals needs you right now.</p>`}</div>`}
 function goDof(i){const g=DOF[i];if(!g)return;if(g.deal){dealSheet(g.deal);return}
+ if(g.dl){OPEN["t-today"]=true;OPEN["t-next"]=true;try{localStorage.setItem("kcc_open",JSON.stringify(OPEN))}catch(e){}render();const el=document.querySelector(`[data-dl="${CSS.escape(g.dl)}"]`);if(el)el.scrollIntoView({block:"center",behavior:"smooth"});return}
  if(g.tab){tab=g.tab;localStorage.setItem(LT,tab);inboxV="mail";localStorage.setItem("kcc_iv","mail");render();scrollTo(0,0);return}
- if(g.t){OPEN["t-need"]=true;OPEN["c-t-"+g.t]=true;try{localStorage.setItem("kcc_open",JSON.stringify(OPEN))}catch(e){}render();const el=document.querySelector(`[data-k="c-t-${CSS.escape(g.t)}"]`);if(el)el.closest(".card").scrollIntoView({block:"center",behavior:"smooth"})}}
-function vToday(){const {all,open,snz,waitC,dn,due,payRows,myRows,yourN}=todayParts();
- const E=[...open.map(t=>({t,n:due[t.id]?due[t.id].n:null,r:t.rank||99})),...myRows.map(x=>({x,n:x.n,r:0}))];
- const eNow=E.filter(e=>e.n!==null&&e.n<=0).sort((a,b)=>a.n-b.n),eUnd=E.filter(e=>e.n===null).sort((a,b)=>a.r-b.r),eSoon=E.filter(e=>e.n>0&&e.n<=7).sort((a,b)=>a.n-b.n),eLater=E.filter(e=>e.n>7).sort((a,b)=>a.n-b.n);
- const firstCard=[...eNow,...eUnd,...eSoon].find(e=>e.t);const showE=e=>e.t?vTodo(e.t,e===firstCard,due[e.t.id]):dueCard(e.x);
- const W=[...waitC.map(t=>({t,n:due[t.id]?due[t.id].n:999})),...payRows.map(x=>({x,n:x.n}))].sort((a,b)=>a.n-b.n);
+ if(g.t){OPEN["t-today"]=true;OPEN["t-next"]=true;OPEN["t-reply"]=true;OPEN["c-t-"+g.t]=true;try{localStorage.setItem("kcc_open",JSON.stringify(OPEN))}catch(e){}render();const el=document.querySelector(`[data-k="c-t-${CSS.escape(g.t)}"]`);if(el)el.closest(".card").scrollIntoView({block:"center",behavior:"smooth"})}}
+function vToday(){const P=todayParts(),{open,snz,waitC,dn,due,dls,TODAY,NEXT,LATER,REPLY,waitPay}=P;
  const wd=weekDone();
  const mine=Array.isArray(D.mytasks)?D.mytasks:[];
- const ch=D.changes&&Array.isArray(D.changes.items)?D.changes:null;const chFresh=ch&&ch.items.length&&(Date.now()-new Date(ch.asOf||0))<40*36e5;
  const general=notes().asks.filter(a=>!a.item&&!a.closed).slice(-5).reverse();
  const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Hi":"Good evening";
  const last=(D.meta||{}).lastRefresh;
+ const row=e=>e.t?vTodo(e.t,false,due[e.t.id]):dueCard(e.x);
+ const RMAX=6,rShow=REPLY.slice(0,RMAX),rMore=REPLY.length-rShow.length;
+ const repRow=e=>e.t?vTodo(e.t,false,due[e.t.id]):offerCard(e.i);
+ const W=[...waitC.map(t=>vTodo(t,false,due[t.id])),...waitPay.map(dueCard)],rest=[
+  W.length?`<div class="tl-h">Waiting on them · ${W.length}</div>${W.join("")}`:"",
+  LATER.length?`<div class="tl-h">More than 2 weeks out · ${LATER.length}</div>${LATER.map(row).join("")}`:"",
+  snz.length?`<div class="tl-h">Snoozed · ${snz.length}</div>${snz.map(t=>vTodo(t)).join("")}`:"",
+  dn.length?`<div class="tl-h">Done · ${dn.length}</div>${dn.map(t=>vTodo(t)).join("")}`:""].join(""),restN=W.length+LATER.length+snz.length+dn.length;
  return `<div class="greet" style="margin:6px 0 16px"><div class="sc" style="font-size:20px;line-height:1.2">${greet},</div><h1>Katie</h1></div>
- ${vDoFirst(open,due,wd)}
+ ${vDoFirst(open,due,wd,dls)}
  ${vTools(mine,general)}
- ${fold("t-need","Your turn",[...eNow,...eUnd,...eSoon].map(showE).join("")+(eLater.length?fold("t-later","Later",eLater.map(showE).join(""),eLater.length,false):"")+(snz.length?fold("t-snz","Snoozed",snz.map(t=>vTodo(t)).join(""),snz.length,false):"")||`<div class="empty"><span class="sc">All clear</span>Nothing waiting on you.</div>`,yourN||null,true)}
- ${W.length?fold("t-wait","Waiting on them",W.map(e=>e.t?vTodo(e.t,false,due[e.t.id]):dueCard(e.x)).join(""),W.length,false):""}
- ${dn.length?fold("t-done","Done",dn.map(t=>vTodo(t)).join(""),dn.length,false):""}
+ ${fold("t-today","Today",TODAY.length?TODAY.map(row).join(""):`<div class="empty">Nothing due today.</div>`,TODAY.length||null,true)}
+ ${fold("t-reply","Reply to",REPLY.length?rShow.map(repRow).join("")+(rMore?`<button class="btn" data-hub="mail" style="width:100%;margin-top:8px">${rMore} more in Inbox</button>`:""):`<div class="empty">Nobody is waiting on you.</div>`,REPLY.length||null,true)}
+ ${fold("t-next","Next 2 weeks",NEXT.length?NEXT.map(row).join(""):`<div class="empty">No deadlines in the next 2 weeks.</div>`,NEXT.length||null,true)}
+ ${restN?fold("t-rest","Waiting, later and done",rest,restN,false):""}
  ${last?`<p class="muted" style="text-align:center;font-size:12.5px">Claude last checked your email ${new Date(last).toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"})}.</p>`:""}`}
 
 
-function offerCard(i){const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);const rt=repTag(i.link);return `<details class="card offer cc${repCls(rt)}"${pend.length?" open":""}><summary><div class="ccs"><b class="ccn">${esc(i.brand)}</b><span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span>${rt?repPill(rt):emReady(thr(i.link))?`<span class="pill n">Reply ready</span>`:NEW.has(i.id)?`<span class="pill n">New</span>`:""}</div></summary>${aboutLine(i)}
+
+function offerCard(i){const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);const rt=repTag(i.link);return `<details class="card offer cc${repCls(rt)}"${pend.length?" open":""}><summary><div class="ccs"><b class="ccn">${esc(i.brand)}</b>${i.ask?`<div class="cca oask">${esc(i.ask)}</div>`:""}<span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span>${rt?repPill(rt):emReady(thr(i.link))?`<span class="pill n">Reply ready</span>`:NEW.has(i.id)?`<span class="pill n">New</span>`:""}</div></summary>${aboutLine(i)}
  <div class="gask" style="margin-top:6px">${esc(i.ask)}</div>
  <div class="muted" style="font-size:13.5px;margin-top:4px">${esc(i.from)} · ${ago===0?"today":ago===1?"1 day ago":ago+" days ago"}</div>
  <div class="take"><em>My take</em>${esc(i.take)}</div>${statusPill(i.id)}${pend.map(askView).join("")}${emReady(thr(i.link))?emBox(thr(i.link),i.id,u):""}
@@ -1537,6 +1572,13 @@ const PREVIEW=/[?&]preview\b/.test(location.search);
 {const w=+(new URLSearchParams(location.search).get("w")||0);if(!PREVIEW&&w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}}
 if(PREVIEW){QUIET={at:0,items:[]};INV={};setTimeout(loadQuiet);const w=+(new URLSearchParams(location.search).get("w")||0);if(w>=300){const st=document.createElement("style");st.textContent=`html{width:${w}px;outline:1px solid #ccc}nav,.band{width:${w}px;right:auto}`;document.head.appendChild(st)}
  PASS="";D=SAMPLE();MAILT=/[?&]mail0\b/.test(location.search)?"":"preview";EDITS={};
+ {const day=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+  // Test cases for Today: a brand still talking (hidden), a declined brand (hidden), a gifted agreed deal (shows), an answered email whose filming date is still ahead (shows).
+  D.deals.push({brand:"Nopeco",stage:"Negotiating",amount:0,next:"Wait for their answer"});
+  D.today.push({id:"f",rank:6,title:"Glowly declined",brand:"Glowly",ask:"Nothing to do",offer:"$300",value:0,take:"You passed.",link:""});
+  D.deadlines.push({id:"dl-nope",date:day(5),what:"Nopeco: video window opens",brand:"Nopeco"},{id:"dl-glow",date:day(3),what:"Glowly: post due",brand:"Glowly"},{id:"dl-gift",date:day(2),what:"LMNT: box ships",do:"Tell LMNT when their box arrives",brand:"LMNT"},{id:"dl-allara-reel",date:day(3),what:"Allara: finished Reel 1 due",do:"Film and send Allara's Reel 1",brand:"Allara Health"});
+  D.done={...(D.done||{}),c:new Date().toISOString()};
+  if(/[?&]empty\b/.test(location.search)){D.today=[];D.deadlines=[];D.inbox=[];D.deals=[]}}
  {const old=D.today[3];old.link="https://mail.google.com/#all/thread-f:11111";D.notes={...(D.notes||{}),em:{11111:{v:"r",at:"2026-12-22T01:00:00Z",last:"1",side:"n"}}};old.about="A calorie and food tracking app. They're offering $60 per Reel.";D.inbox[0].about="Makes the AirBeam hair tool. They're offering a paid collab, amount not stated.";D.inbox[0].link="https://mail.google.com/#all/thread-f:22222";D.emreplies={at:"2026-12-22T00:00:00Z",items:{11111:{last:"1",why:"Asks once for their real top number.",text:"Hi Maria,\n\nThanks for being upfront about it.\n\nWhat's the most your team could do as a flat fee for one Reel?\n\nBest,\nKatie"},22222:{last:"1",why:"Counters at $800 for both.",text:"Hi Hazel,\n\nFor two videos, my rate is $800 total.\n\nBest,\nKatie",no:{why:"Declines and leaves the door open.",text:"Hi Hazel,\n\nThank you so much for thinking of me! I'm going to pass on this one, but I'd love to work together in the future.\n\nBest,\nKatie"}}}};
   D.links=[{t:"Social Media folder",d:"Google Drive",u:"https://drive.google.com/"},{t:"Media kit",d:"Canva",u:"https://www.canva.com/"}];
   mailAct=async(route,b)=>route==="recent"?{ok:true,items:[{id:"33333",from:"Jasmine Wu",subject:"Collaboration opportunity: Grownsy x Katie Young",at:new Date(Date.now()-864e5).toISOString(),unread:true},{id:"22222",from:"Hazel S",subject:"TYMO AIRBEAM 2026 Paid collaboration",at:new Date(Date.now()-2*864e5).toISOString()}]}
