@@ -23,140 +23,268 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1014;--panel:#1a1d23;--card:#14171c;--ink:#f1f2f4;--ink2:#b9bec8;--ink3:#8a909b;--line:#262a31;--navy:#9db7e0;--tint:#1b2433;--gold:#e2b65a;--green:#4cc47f;--yellow:#e0a93a;--red:#ff7a7a;--on-navy:#0e1014;--band:#1a1d23}}
 :root[data-theme=dark]{--bg:#0e1014;--panel:#1a1d23;--card:#14171c;--ink:#f1f2f4;--ink2:#b9bec8;--ink3:#8a909b;--line:#262a31;--navy:#9db7e0;--tint:#1b2433;--green:#4cc47f;--yellow:#e0a93a;--red:#ff7a7a;--on-navy:#0e1014;--band:#1a1d23}
 /*theme:end*/
-:root{--soft:var(--ink2);--hero1:var(--band);--hero2:var(--band);--heroInk:#fff;--moon:var(--gold);--btn:var(--gold);--btnInk:#14171c;--btn2:var(--navy);--btn2Ink:var(--on-navy);--lock:var(--panel);--lockInk:var(--ink3);--t1:var(--panel);--t2:var(--panel);--t3:var(--panel);--t4:var(--panel);--t5:var(--panel);--t6:var(--panel)}
+/* The story pages keep their own painted night look; the rest follows the shared white and navy. */
+:root{--soft:var(--ink2);--btn:var(--gold);--btnInk:#14171c;--sky:#0d1638}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:17px/1.35 var(--sans);
- padding:0 0 calc(28px + env(safe-area-inset-bottom))}
-a{color:inherit;text-decoration:none}
+body{font:17px/1.35 var(--sans);padding:0 0 calc(28px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+body.lock{overflow:hidden}
+button,a{font:inherit;color:inherit;text-decoration:none}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
-.hero{background:var(--hero1);color:var(--heroInk);
- padding:calc(22px + env(safe-area-inset-top)) 0 26px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
-.hero .stars{position:absolute;inset:0;pointer-events:none;opacity:.8;
- background-image:radial-gradient(2px 2px at 12% 30%,#fff8,transparent),radial-gradient(2px 2px at 30% 12%,#fff9,transparent),
- radial-gradient(1.5px 1.5px at 70% 22%,#fffa,transparent),radial-gradient(2px 2px at 88% 40%,#fff8,transparent),
- radial-gradient(1.5px 1.5px at 55% 8%,#fff9,transparent),radial-gradient(2px 2px at 92% 12%,#fffb,transparent)}
-.title{display:flex;align-items:center;gap:10px;font:500 24px/1.1 var(--serif);position:relative}
-.moon{width:34px;height:34px;border-radius:50%;box-shadow:inset -9px -3px 0 0 var(--moon);transform:rotate(-20deg);flex:none}
-.count{margin-top:18px;display:flex;align-items:baseline;gap:10px;position:relative}
-.count b{font:500 56px/1 var(--serif);color:var(--moon)}
-.count span{font-size:19px;font-weight:700;opacity:.95}
-.big{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:22px;padding:18px 18px;margin-top:14px;
- font:inherit;text-align:left;cursor:pointer;min-height:86px;box-shadow:none}
-.big:active{transform:translateY(2px);box-shadow:none}
-.big .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:26px;flex:none;background:color-mix(in srgb,currentColor 14%,transparent)}
-.big .tx{display:flex;flex-direction:column;min-width:0}
-.big .l1{font-size:22px;font-weight:900}
-.big .l2{font-size:16px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero{background:linear-gradient(#0a1230,#162e51);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 24px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.hero svg.st{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative}
+.hero h1{margin:0;font:500 25px/1.1 var(--serif)}
+.sky{display:flex;align-items:center;gap:18px;margin-top:14px}
+.sky button{border:0;background:none;padding:0;flex:none;width:112px;height:112px}
+.sky svg{width:112px;height:112px;display:block;overflow:visible}
+.sky b{display:block;font:500 23px/1.2 var(--serif)}
+.sky p{margin:5px 0 0;color:#cfd8ee}
+.sleeps{margin-top:14px;display:flex;align-items:baseline;gap:10px}
+.sleeps b{font:500 50px/1 var(--serif);color:var(--gold)}
+.sleeps span{font-size:18px;font-weight:600}
+.big{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:22px;padding:16px;margin-top:14px;text-align:left;min-height:86px}
+.big:active,.tile:active{transform:scale(.985)}
+.big .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,currentColor 14%,transparent)}
+.big .ic svg{width:26px;height:26px;fill:currentColor}
+.big .tx{min-width:0;display:block}
+.big .l1{display:block;font-size:21px;font-weight:800}
+.big .l2{display:block;font-size:16px;font-weight:600;opacity:.85}
 .b1{background:var(--btn);color:var(--btnInk)}
-.b2{background:var(--btn2);color:var(--btn2Ink)}
-.bh{background:var(--red);color:var(--on-navy)}
-.big.off{opacity:.55;pointer-events:none}
+.b2{background:var(--navy);color:var(--on-navy)}
 h2{font:500 24px/1.15 var(--serif);margin:28px 2px 10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{border-radius:20px;padding:14px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;
- color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.tile:active{transform:translateY(2px)}
-.tile .bk{font-size:34px}
-.tile .nm{font-size:17px;font-weight:800;line-height:1.2}
-.tile.tonight{outline:3px solid var(--btn);outline-offset:-3px}
-.tile .tag{font-size:13px;font-weight:800;color:var(--soft)}
-.row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;
- padding:14px 16px;margin-bottom:10px;min-height:72px}
-.row .em{font-size:30px;width:40px;text-align:center}
-.row .nm{font-weight:800;font-size:18px}
-.row .sub{font-size:15px;color:var(--soft);font-weight:600}
-.row .go{margin-left:auto;background:var(--btn2);color:var(--btn2Ink);font-weight:900;border-radius:14px;padding:12px 16px;font-size:16px}
-.row.locked{background:var(--lock);border-color:transparent;color:var(--lockInk)}
-.row.locked .sub{color:var(--lockInk)}
-.row.locked .go{background:transparent;color:var(--lockInk);padding:12px 4px;font-size:22px}
-.empty{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:22px 18px;text-align:center;color:var(--soft);font-weight:700}
-.foot{margin-top:30px;text-align:center}
-.ghost{font:inherit;font-weight:800;font-size:16px;color:var(--soft);background:transparent;border:2px solid var(--line);border-radius:16px;padding:14px 22px;cursor:pointer}
-dialog{border:0;border-radius:24px;padding:22px;width:min(92vw,440px);background:var(--card);color:var(--ink)}
-dialog::backdrop{background:rgba(10,12,30,.55)}
-dialog h3{margin:0 0 16px;font:500 22px/1.2 var(--serif)}
-dialog label{display:block;font-weight:800;margin:14px 0 6px}
-dialog input{width:100%;font:inherit;font-size:19px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
-dialog .save{width:100%;margin-top:22px;border:0;border-radius:18px;padding:18px;font:inherit;font-size:20px;font-weight:900;background:var(--btn);color:var(--btnInk)}
-dialog .cancel{width:100%;margin-top:10px;border:0;background:transparent;font:inherit;font-weight:800;color:var(--soft);padding:12px}
+.tile{border:0;padding:0;border-radius:20px;overflow:hidden;position:relative;aspect-ratio:3/4;background:var(--sky);color:#fff;text-align:left;display:block;width:100%}
+.tile.now{grid-column:1/-1;aspect-ratio:16/11}.tile.now .cap{font-size:24px}
+.tile>svg{position:absolute;inset:0;width:100%;height:100%}
+.tile .cap{position:absolute;inset:auto 0 0;padding:44px 12px 12px;background:linear-gradient(transparent,#060c22e0 62%);font:500 18px/1.15 var(--serif)}
+.tile .tag{position:absolute;left:10px;top:10px;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700;background:#060c22c9}
+.tile .tag.on{background:var(--gold);color:#14171c}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-bottom:10px;min-height:68px}
+.row .em{font-size:28px;width:36px;text-align:center;flex:none}
+.row .nm{display:block;font-weight:700;font-size:18px}
+.row .sub{display:block;font-size:15px;color:var(--soft)}
+.row .go{margin-left:auto;background:var(--navy);color:var(--on-navy);font-weight:700;border-radius:14px;padding:11px 16px;font-size:16px;flex:none}
+.row.wait{background:var(--panel);border-color:transparent}.row.wait .go{background:none;color:var(--soft);padding:11px 0}
+.foot{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ghost{font-weight:700;font-size:16px;color:var(--soft);background:transparent;border:1.5px solid var(--line);border-radius:16px;padding:13px 20px;min-height:48px}
+dialog{border:0;border-radius:24px;padding:22px;width:min(92vw,440px);background:var(--card);color:var(--ink);max-height:88vh;overflow:auto}
+dialog::backdrop{background:rgba(6,10,26,.62)}
+dialog h3{margin:0 0 6px;font:500 23px/1.2 var(--serif)}
+dialog p{margin:6px 0 0;color:var(--soft)}
+dialog label{display:block;font-weight:700;margin:14px 0 6px}
+dialog input{width:100%;font:inherit;font-size:18px;padding:13px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.save{width:100%;margin-top:18px;border:0;border-radius:18px;padding:16px;font-size:19px;font-weight:800;background:var(--btn);color:var(--btnInk);min-height:56px}
+.cancel{width:100%;margin-top:6px;border:0;background:transparent;font-weight:700;color:var(--soft);padding:13px}
+.err{color:var(--red);font-weight:600;min-height:1.35em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{position:fixed;inset:0;z-index:20;background:#0a1230;color:#fff;display:flex;flex-direction:column}
+.full .x{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:3;width:48px;height:48px;border-radius:50%;border:0;background:#060c2299;color:#fff;font-size:22px}
+#pic{flex:1;min-height:0;position:relative;overflow:hidden}
+#pic svg{position:absolute;inset:0;width:100%;height:100%;animation:fade .5s}
+#say{flex:none;padding:16px 20px 4px;min-height:132px;display:flex;align-items:center;justify-content:center;text-align:center;font:500 23px/1.38 var(--serif);white-space:pre-line;text-wrap:balance;max-width:600px;margin:0 auto}
+.nav{flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 14px calc(14px + env(safe-area-inset-bottom));max-width:600px;width:100%;margin:0 auto}
+.nav button{width:62px;height:56px;border:0;border-radius:18px;background:#ffffff1f;color:#fff;font-size:26px}
+.nav button.hot{background:var(--gold);color:#14171c}
+.nav button:disabled{opacity:.25}
+.dots{display:flex;gap:8px}.dots i{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.3}.dots i.on{opacity:1;background:var(--gold)}.dots i.has{opacity:.75}
+.rec{flex:none;padding:0 16px 8px;text-align:center;max-width:600px;margin:0 auto;width:100%}
+.recbtns{display:flex;gap:10px;justify-content:center}
+.recbtns button{border:0;border-radius:18px;min-height:56px;padding:0 20px;font-weight:800;font-size:18px;background:#ffffff1f;color:#fff}
+.recbtns .r{background:#e2574c;flex:1;max-width:240px}.recbtns .r.live{animation:pulse 1.4s infinite}
+.rec small{display:block;min-height:1.4em;margin-top:6px;color:#cfd8ee;font-size:15px}
+#end,#night,#room,#hello{align-items:center;justify-content:center;text-align:center;padding:24px}
+#end svg,#night svg,#hello svg{width:200px;height:200px;overflow:visible}
+#end h3,#hello h3{font:500 30px/1.2 var(--serif);margin:26px 0 20px;max-width:14em}
+#end .save,#end .ghost,#hello .save{max-width:320px}#end .ghost{color:#fff;border-color:#ffffff55;width:100%;margin-top:10px}
+#night{background:#02040c;border:0}#night svg{width:min(56vw,260px);height:min(56vw,260px);animation:dim 9s ease-in-out infinite}
+#room{justify-content:flex-start;align-items:stretch;text-align:left;overflow:auto;background:var(--bg);color:var(--ink);padding:calc(18px + env(safe-area-inset-top)) 16px 40px;display:block}
+#room .in{max-width:560px;margin:0 auto}#room h3{font:500 28px/1.1 var(--serif);margin:6px 56px 4px 0}#room .x{background:var(--panel);color:var(--ink)}
+#room p{color:var(--soft);margin:0 0 8px}
+.bar{height:6px;border-radius:6px;background:var(--line);margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.tw{animation:tw 4s ease-in-out infinite}.sway{animation:sway 6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.sway[style]{transform-box:view-box}.drift{animation:drift 9s ease-in-out infinite}.float{animation:float 5s ease-in-out infinite}
+.breathe{animation:breathe 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}.rock{animation:rock 5s ease-in-out infinite}
+.beat{animation:beat 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.glow{animation:glow 3s ease-in-out infinite}
+.blink{animation:blink 5s infinite;transform-box:fill-box;transform-origin:center}.wag{animation:wag 3.6s ease-in-out infinite}.wave{animation:wave 1.3s ease-in-out infinite}
+.flapL{animation:flapL 1.6s ease-in-out infinite;transform-origin:-14px 4px}.flapR{animation:flapR 1.6s ease-in-out infinite;transform-origin:4px 2px}
+.t.hop{animation:hop .6s}
+/* float/drift/rock move whole groups that also carry an SVG transform attribute, so they use the separate translate and rotate properties */
+@keyframes tw{50%{opacity:.25}}@keyframes sway{0%,100%{rotate:-1.6deg}50%{rotate:1.6deg}}@keyframes drift{0%,100%{translate:-8px 0}50%{translate:8px 0}}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -9px}}@keyframes breathe{50%{scale:1.03 1.05}}@keyframes rock{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
+@keyframes beat{50%{scale:1.1}}@keyframes glow{50%{opacity:.12}}@keyframes blink{0%,94%,100%{scale:1 1}97%{scale:1 .1}}@keyframes wag{0%,100%{rotate:-3deg}50%{rotate:5deg}}
+@keyframes wave{0%,100%{rotate:-8deg}50%{rotate:12deg}}@keyframes flapL{0%,100%{rotate:10deg}50%{rotate:-14deg}}@keyframes flapR{0%,100%{rotate:-10deg}50%{rotate:14deg}}
+@keyframes hop{30%{translate:0 -16px}60%{translate:0 0}80%{translate:0 -5px}}@keyframes fade{from{opacity:0}}@keyframes pulse{50%{box-shadow:0 0 0 10px #e2574c33}}@keyframes dim{0%,100%{opacity:.32}50%{opacity:.6}}
+.tile *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (orientation:landscape) and (max-height:560px){#say{min-height:0;font-size:20px;padding:8px 20px 2px}}
 </style>
 </head>
 <body>
-<header class="hero"><div class="stars"></div><div class="wrap">
- <div class="title"><div class="moon"></div>Dad's Bedtime Library</div>
- <div class="count" id="count"></div>
+<header class="hero"><svg class="st" id="st" aria-hidden="true"></svg><div class="wrap">
+ <h1>Dad's Bedtime Library</h1>
+ <div class="sky"><button id="moonb" aria-label="Night light"></button><div><b id="mname"></b><p>Dad sees this same moon.</p></div></div>
+ <div class="sleeps" id="sleeps" hidden></div>
 </div></header>
 <main class="wrap">
  <div id="today"></div>
- <a id="tonight" class="big b1" target="_blank" rel="noopener"><div class="ic">▶</div><div class="tx"><div class="l1">Tonight's story</div><div class="l2" id="tonightName"></div></div></a>
- <a id="hello" class="big b2" target="_blank" rel="noopener"><div class="ic">👋</div><div class="tx"><div class="l1">Today's hello from Dad</div><div class="l2" id="helloSub"></div></div></a>
+ <button id="tonight" class="big b1"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.500z"/></svg></span><span class="tx"><span class="l1">Tonight's story</span><span class="l2" id="tonightName"></span></span></button>
+ <button id="hellob" class="big b2" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg></span><span class="tx"><span class="l1">Hello from Dad</span><span class="l2" id="helloSub"></span></span></button>
  <h2>All the stories</h2>
- <div id="stories"></div>
- <h2>Holiday surprises</h2>
- <div id="holidays"></div>
- <div class="foot"><button class="ghost" id="edit">Change dates</button></div>
+ <div id="stories" class="grid"></div>
+ <section id="holsec" hidden><h2>Holiday surprises</h2><div id="holidays"></div></section>
+ <button id="nightb" class="big" style="background:var(--panel)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg></span><span class="tx"><span class="l1">Night light</span><span class="l2">A soft moon that stays on</span></span></button>
+ <div class="foot"><button class="ghost" id="recb">Record for the girls</button><button class="ghost" id="setb">Names and dates</button></div>
 </main>
-<dialog id="dlg">
- <form method="dialog" id="form">
-  <h3>Change dates</h3>
-  <label for="home">Dad comes home</label>
-  <input type="date" id="home">
-  <label for="bday">Little sister's birthday</label>
-  <input type="date" id="bday">
-  <button class="save" value="save">Save</button>
-  <button class="cancel" value="cancel" type="submit">Cancel</button>
- </form>
-</dialog>
+<div class="full" id="reader" hidden role="dialog" aria-modal="true" aria-label="Story"><button class="x" data-x aria-label="Close">✕</button><div id="pic"></div><div id="say" aria-live="polite"></div>
+ <div class="rec" id="rec" hidden><div class="recbtns"><button class="r" id="rgo">Record</button><button id="rplay" hidden>Listen</button></div><small id="rmsg"></small></div>
+ <div class="nav"><button id="prev" aria-label="Page back">‹</button><div class="dots" id="dots"></div><button id="next" aria-label="Next page">›</button></div></div>
+<div class="full" id="end" hidden role="dialog" aria-modal="true" aria-label="The end"><div id="endmoon"></div><h3 id="endt"></h3><button class="save" id="endnight">Turn on the night light</button><button class="ghost" id="again">Read it again</button><button class="ghost" id="endx">Done</button></div>
+<div class="full" id="hello" hidden role="dialog" aria-modal="true" aria-label="Hello from Dad"><button class="x" data-x aria-label="Close">✕</button><div id="hmoon"></div><h3 id="ht"></h3><button class="save" id="hplay">Play again</button></div>
+<button class="full" id="night" hidden aria-label="Night light is on. Tap to turn it off."></button>
+<div class="full" id="room" hidden role="dialog" aria-modal="true" aria-label="Record"><button class="x" data-x aria-label="Close">✕</button><div class="in" id="roomin"></div></div>
+<dialog id="passd"><form id="passf"><h3>Unlock Dad's voice</h3><p>Use the Katie HQ passcode. This phone remembers it.</p><label for="pass">Passcode</label><input type="password" id="pass" autocomplete="current-password" required><p class="err" id="perr" role="alert"></p><button class="save" style="margin-top:4px">Unlock</button><button type="button" class="cancel" data-close>Cancel</button></form></dialog>
+<dialog id="setd"><form id="setf"><h3>Names and dates</h3><div class="two"><div><label for="nbig">Big sister</label><input id="nbig" maxlength="20" required></div><div><label for="nlit">Little sister</label><input id="nlit" maxlength="20" required></div></div>
+ <label for="daway">Dad leaves</label><input type="date" id="daway"><label for="dhome">Dad comes home</label><input type="date" id="dhome"><p class="err" id="serr" role="alert"></p><button class="save" style="margin-top:4px">Save</button><button type="button" class="cancel" data-close>Cancel</button></form></dialog>
+<dialog id="hrec"><h3 id="hrt"></h3><p id="hrp">Say hi, sing, or tell them about your day. Up to 3 minutes.</p><div class="rec" style="padding:16px 0 0"><div class="recbtns"><button class="r" id="h2go">Record</button><button id="h2play" hidden style="background:var(--panel);color:var(--ink)">Listen</button></div><small id="h2msg" style="color:var(--soft)"></small></div><button type="button" class="cancel" id="h2done">Done</button></dialog>
+<audio id="au" preload="auto"></audio>
+<script src="/stories.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-const DEF_HOME="2027-11-01";
-const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
-const set=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
-const pad=n=>String(n).padStart(2,"0");
-const now=new Date();
-const TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
-const dnum=s=>{const[y,m,d]=s.split("-").map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
-const DAY=dnum(TODAY);
-const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const nice=s=>{const[y,m,d]=s.split("-").map(Number);return MON[m-1]+" "+d};
-const url=id=>"https://drive.google.com/file/d/"+encodeURIComponent(id)+"/view";
-const COLORS=["--t1","--t2","--t3","--t4","--t5","--t6"];
-const BOOKS=["📕","📗","📘","📙","📔","📒"];
+"use strict";
+const $=id=>document.getElementById(id),SB="https://mazzewarqaggymzjbnll.supabase.co/rest/v1/rpc/",AK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1henpld2FycWFnZ3ltempibmxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2MjQ2MjgsImV4cCI6MjA5OTIwMDYyOH0.azsdRl514nmyO5z7i1H7gJ1fvn8rFSVuI7URjn11SJE";
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}},j:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
-function demo(L){if(!/[?&]demo=1/.test(location.search))return L;
- L.stories=["Goodnight Moon","The Very Hungry Caterpillar","Brown Bear, Brown Bear","Llama Llama Red Pajama","Guess How Much I Love You"].map((t,i)=>({title:t,id:"demo"+i}));
- L.everyday=[{id:"d1"},{id:"d2"}];L.holidays.forEach((h,i)=>{if(i<4)h.id="h"+i});L.holidays[0].date="2026-12-01";return L}
-
-function render(L){
- L=demo(L);
- const home=get("bl_home",DEF_HOME),bday=get("bl_bday","");
- const left=dnum(home)-DAY;
- $("count").innerHTML=left>0?`<b>${left}</b><span>${left===1?"day":"days"} until Dad's home</span>`:`<b>🎉</b><span>Dad's home!</span>`;
- const S=(L.stories||[]).filter(s=>s&&s.id),E=(L.everyday||[]).filter(s=>s&&s.id);
- const tIdx=S.length?((DAY%S.length)+S.length)%S.length:-1;
- const tn=$("tonight");
- if(S.length){tn.href=url(S[tIdx].id);tn.classList.remove("off");$("tonightName").textContent=S[tIdx].title}
- else{tn.removeAttribute("href");tn.classList.add("off");$("tonightName").textContent="Coming soon"}
- const he=$("hello");
- if(E.length){he.href=url(E[((DAY%E.length)+E.length)%E.length].id);he.classList.remove("off");$("helloSub").textContent="A new one every day"}
- else{he.removeAttribute("href");he.classList.add("off");$("helloSub").textContent="Coming soon"}
- $("stories").innerHTML=S.length?`<div class="grid">${S.map((s,i)=>`<a class="tile${i===tIdx?" tonight":""}" style="background:var(${COLORS[i%6]})" href="${esc(url(s.id))}" target="_blank" rel="noopener"><div class="bk">${BOOKS[i%6]}</div><div><div class="tag">${i===tIdx?"TONIGHT":""}</div><div class="nm">${esc(s.title)}</div></div></a>`).join("")}</div>`
-  :`<div class="empty">📚 Dad's stories will show up here.</div>`;
- const H=(L.holidays||[]).map(h=>({...h,date:h.key==="bday-baby"&&!h.date?bday:h.date})).filter(h=>h.id&&h.date).sort((a,b)=>a.date<b.date?-1:1);
- const todays=H.find(h=>h.date===TODAY);
- $("today").innerHTML=todays?`<a class="big bh" href="${esc(url(todays.id))}" target="_blank" rel="noopener"><div class="ic">${todays.emoji}</div><div class="tx"><div class="l1">Happy ${esc(todays.title)}!</div><div class="l2">Dad made a video for today</div></div></a>`:"";
- $("holidays").innerHTML=H.length?H.map(h=>{const open=h.date<=TODAY;
-  return open?`<a class="row" href="${esc(url(h.id))}" target="_blank" rel="noopener"><div class="em">${h.emoji}</div><div><div class="nm">${esc(h.title)}</div><div class="sub">${nice(h.date)}</div></div><div class="go">Watch</div></a>`
-  :`<div class="row locked"><div class="em">${h.emoji}</div><div><div class="nm">${esc(h.title)}</div><div class="sub">Opens ${nice(h.date)}</div></div><div class="go">🔒</div></div>`}).join("")
-  :`<div class="empty">🎁 Holiday videos will show up here and open on the day.</div>`;
-}
-let LIB={stories:[],everyday:[],holidays:[]};
-fetch("/library.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{LIB=j;render(LIB)}).catch(()=>render(LIB));
-render(LIB);
-$("edit").onclick=()=>{$("home").value=get("bl_home",DEF_HOME);$("bday").value=get("bl_bday","");$("dlg").showModal()};
-$("dlg").addEventListener("close",()=>{if($("dlg").returnValue==="save"){set("bl_home",$("home").value);set("bl_bday",$("bday").value);render(LIB)}});
+const pad=n=>String(n).padStart(2,"0"),ymd=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dnum=s=>{const[y,m,d]=s.split("-").map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const nice=s=>new Date(s+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+const isDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||"");
+const ST=BED.stories;
+const HOL=[["valentines","Valentine's Day","❤️","2027-02-14"],["easter","Easter","🐣","2027-03-28"],["mothers","Mother's Day","🌷","2027-05-09"],["bday-little","","🧁","bday_little"],["july4","4th of July","🎆","2027-07-04"],["halloween","Halloween","🎃","2027-10-31"],["bday-big","","🎂","bday_big"]];
+let KEY=ls.get("bl_key")||"",CFG=ls.j("bl_cfg",{}),V=new Map(); // V: id -> {id,n,secs,mime,blob,at,dirty}
+const N=()=>({B:CFG.big||"Big Kit",L:CFG.little||"Little Kit"}),fill=t=>t.replace(/\{([BL])\}/g,(_,k)=>N()[k]);
+const hols=()=>HOL.map(([k,t,e,d])=>({id:"hol:"+k,t:t||(k==="bday-big"?N().B:N().L)+"'s birthday",e,d:/^bday/.test(d)?CFG[d]:d})).filter(h=>isDate(h.d)).sort((a,b)=>a.d<b.d?-1:1);
+/* ---------- phone storage: every recording is kept here first, then sent ---------- */
+let dbp;const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open("bedtime",1);r.onupgradeneeded=()=>r.result.createObjectStore("clips",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const tx=async(m,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction("clips",m),q=f(t.objectStore("clips"));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const toB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+const fromB64=(b,m)=>{const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:m})};
+const keep=async c=>{V.set(c.id,c);const buf=await c.blob.arrayBuffer();await tx("readwrite",s=>s.put({...c,blob:null,buf}))};
+const rpc=async(f,a)=>{const r=await fetch(SB+f,{method:"POST",headers:{apikey:AK,Authorization:"Bearer "+AK,"Content-Type":"application/json"},body:JSON.stringify(a)});if(!r.ok)throw new Error("http "+r.status);return r.json()};
+/* ---------- sync ---------- */
+let busy=null;
+const sync=()=>busy||(busy=doSync().catch(()=>false).finally(()=>{busy=null}));
+async function push(){for(const c of [...V.values()].filter(c=>c.dirty)){const r=await rpc("bedtime_voice_put",{k:KEY,i:c.id,m:c.mime.split(";")[0],s:c.secs,b64:await toB64(c.blob)});
+  if(r.ok){if(V.get(c.id)===c){c.dirty=0;c.n=r.n;await keep(c)}}else{c.err=r.error}}}
+async function doSync(){if(!KEY)return false;const r=await rpc("bedtime_open",{k:KEY});
+ if(!r.ok){if(r.error==="bad"){KEY="";ls.set("bl_key",null);paint()}return false}
+ CFG=r.cfg||{};ls.set("bl_cfg",JSON.stringify(CFG));paint();await push();
+ const live=new Set(r.voice.map(v=>v.id));
+ for(const [id,c] of V)if(!c.dirty&&!live.has(id)&&!(c.n>Math.max(0,...r.voice.map(v=>v.n)))){V.delete(id);tx("readwrite",s=>s.delete(id)).catch(()=>{})}
+ for(const v of r.voice){const h=V.get(v.id);if(h&&(h.dirty||h.n>=v.n))continue;const g=await rpc("bedtime_voice_get",{k:KEY,i:v.id});if(g.ok){await keep({id:v.id,n:g.n,secs:g.secs,mime:g.mime,blob:fromB64(g.b64,g.mime),at:v.at});paint()}}
+ paint();return true}
+/* ---------- sound ---------- */
+const au=$("au"),SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";let aurl="",onend=null;
+au.onended=()=>{const f=onend;onend=null;if(f)f()};
+const hush=()=>{onend=null;au.pause()};
+const play=(id,then)=>{hush();const c=V.get(id);if(aurl)URL.revokeObjectURL(aurl);aurl="";if(!c){au.src=SIL;au.play().catch(()=>{});return false} // silent play keeps the phone's sound unlocked
+ aurl=URL.createObjectURL(c.blob);au.src=aurl;onend=then||null;au.play().catch(()=>{});return true};
+let wl=null;const awake=async on=>{try{if(on&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}else if(!on&&wl){await wl.release();wl=null}}catch(e){}};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;if(open)awake(true);const t=ymd();if(t!==drawn)paint();sync()});
+/* ---------- recorder ---------- */
+let R=null;
+async function recStart(max,tick,done){if(R)return;if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error("none");
+ R={};let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){R=null;throw e}
+ const mt=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(m=>MediaRecorder.isTypeSupported(m)),mr=new MediaRecorder(st,{...(mt?{mimeType:mt}:{}),audioBitsPerSecond:64000}),ch=[],t0=Date.now();
+ R={mr,drop:false};const iv=setInterval(()=>{const s=(Date.now()-t0)/1000;tick(s);if(s>=max)recStop()},200);
+ mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+ mr.onstop=()=>{clearInterval(iv);st.getTracks().forEach(t=>t.stop());const d=R&&R.drop;R=null;const secs=(Date.now()-t0)/1000,mime=(mr.mimeType||mt||"audio/mp4").split(";")[0];done(d||secs<.6||!ch.length?null:{blob:new Blob(ch,{type:mime}),mime,secs})};
+ mr.start()}
+const recStop=drop=>{if(R&&R.mr&&R.mr.state!=="inactive"){R.drop=!!drop;R.mr.stop()}};
+const micErr=e=>e&&e.name==="NotAllowedError"?"The microphone is off for this app. Turn it on in iPhone Settings, then try again.":"This phone can't record here. Try your iPhone.";
+const mmss=s=>Math.floor(s/60)+":"+pad(Math.floor(s%60));
+/* one button pair: record, stop, listen */
+function recorder(go,lis,msg,getId,max,after){const draw=()=>{const c=V.get(getId());go.textContent=c?"Record again":"Record";go.classList.remove("live");lis.hidden=!c;msg.textContent=c?(c.dirty?(c.err?"Saved on this phone only. It couldn't be sent.":"Saved on this phone. Sends when you're online."):"Saved for the girls."):""};
+ go.onclick=async()=>{if(R){recStop();return}hush();const id=getId();msg.textContent="Getting the microphone";
+  try{await recStart(max,s=>{go.classList.add("live");go.textContent="Stop";lis.hidden=true;msg.textContent=mmss(s)},async c=>{if(!c){draw();if(!V.get(id))msg.textContent="Nothing saved. Try again.";return}
+   const k={id,n:(V.get(id)||{}).n||0,...c,at:new Date().toISOString(),dirty:1};try{await keep(k)}catch(e){}draw();after(id);try{await push()}catch(e){}draw();after(id)})}
+  catch(e){go.textContent="Record";msg.textContent=micErr(e)}};
+ lis.onclick=()=>play(getId());return draw}
+/* ---------- full screens ---------- */
+let open="";
+const FS=["reader","end","hello","night","room"];
+function show(id){if(open!==id){hush();recStop(true)}open=id;FS.forEach(f=>$(f).hidden=f!==id);document.body.classList.toggle("lock",!!id);awake(!!id&&id!=="room");if(!id){paint();window.scrollTo(0,0)}}
+/* ---------- reader ---------- */
+let cur=null,pg=0,mode="read",timer=0;
+const vid=(s,i)=>"st:"+s.id+":"+i,has=s=>s.pages.filter((_,i)=>V.has(vid(s,i))).length;
+const recDraw=recorder($("rgo"),$("rplay"),$("rmsg"),()=>vid(cur,pg),60,()=>{dots();$("next").classList.toggle("hot",V.has(vid(cur,pg)))});
+const dots=()=>{$("dots").innerHTML=cur.pages.map((_,i)=>`<i class="${i===pg?"on":mode==="rec"&&V.has(vid(cur,i))?"has":""}"></i>`).join("")};
+function page(){clearTimeout(timer);recStop(true);const p=cur.pages[pg],t=fill(p[0]);$("pic").innerHTML=BED.svg(p[1](),"");$("say").textContent=t;$("prev").disabled=!pg;$("next").classList.toggle("hot",mode==="rec"&&V.has(vid(cur,pg)));dots();$("rec").hidden=mode!=="rec";
+ if(mode==="rec"){hush();recDraw()}else play(vid(cur,pg),()=>{timer=setTimeout(()=>{if(open==="reader"&&mode==="read")turn(1)},1100)})}
+function start(s,m="read"){cur=s;pg=0;mode=m;show("reader");page()}
+function turn(d){if(open!=="reader")return;const n=pg+d;if(n<0)return;if(n>=cur.pages.length){clearTimeout(timer);if(mode==="rec")return room();$("endt").textContent=`Goodnight, ${N().B}. Goodnight, ${N().L}.`;$("endmoon").innerHTML=bigMoon();show("end");return}pg=n;page()}
+$("prev").onclick=()=>turn(-1);$("next").onclick=()=>turn(1);
+let sx=null,sy=0;const pic=$("pic");
+pic.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY});
+pic.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){turn(dx<0?1:-1);return}
+ const t=e.target.closest&&e.target.closest(".t");if(t){t.classList.remove("hop");void t.getBoundingClientRect();t.classList.add("hop")}});
+pic.addEventListener("pointercancel",()=>{sx=null});pic.style.touchAction="none";
+document.addEventListener("keydown",e=>{if(document.querySelector("dialog[open]"))return;if(open==="reader"&&e.key==="ArrowRight")turn(1);if(open==="reader"&&e.key==="ArrowLeft")turn(-1);if(open&&e.key==="Escape")leave()});
+const leave=()=>{clearTimeout(timer);if(open==="reader"&&mode==="rec")room();else show("")};
+document.querySelectorAll("[data-x]").forEach(b=>b.onclick=leave);
+$("endx").onclick=()=>show("");$("again").onclick=()=>start(cur);$("endnight").onclick=()=>nightOn();
+/* ---------- moon ---------- */
+const bigMoon=()=>`<svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="58" fill="#ffeeb8" opacity=".07"/><circle r="48" fill="#ffeeb8" opacity=".1"/><circle r="38" fill="#3d4877"/><path d="${BED.moonPath(BED.phase(),38)}" fill="#ffeeb8" transform="rotate(-14)"/><g opacity=".07"><circle cx="-11" cy="-8" r="8"/><circle cx="11" cy="12" r="5.500"/><circle cx="8" cy="-16" r="4"/></g></svg>`;
+const nightOn=()=>{$("night").innerHTML=bigMoon();show("night")};
+$("night").onclick=()=>show("");$("nightb").onclick=$("moonb").onclick=nightOn;
+/* ---------- hello ---------- */
+let hid="";
+const hellos=()=>[...V.values()].filter(c=>c.id.startsWith("hi:")).sort((a,b)=>b.id.localeCompare(a.id));
+const todayHello=()=>{const h=hellos();if(!h.length)return null;return Date.now()-Number(h[0].id.slice(3))<20*36e5?h[0]:h[dnum(ymd())%h.length]};
+function hear(id,t){hid=id;$("ht").textContent=t;$("hmoon").innerHTML=bigMoon();show("hello");play(id)}
+$("hplay").onclick=()=>play(hid);
+$("hellob").onclick=()=>{if(!KEY)return ask(()=>{});const h=todayHello();if(h)hear(h.id,`Hi, ${N().B}! Hi, ${N().L}!`)};
+/* ---------- recording room ---------- */
+let hr="",hrDraw=recorder($("h2go"),$("h2play"),$("h2msg"),()=>hr,180,()=>room());
+function helloRec(id,t){hr=id;$("hrt").textContent=t;hrDraw();$("hrec").showModal()}
+$("h2done").onclick=()=>$("hrec").close();$("hrec").addEventListener("close",()=>{recStop(true);hush();room()});
+function room(){const h=hellos().length;$("roomin").innerHTML=`<h3>Record for the girls</h3><p>Read each page in your own voice. It plays at bedtime.</p><h2>Stories</h2>${ST.map((s,i)=>{const n=has(s);return`<button class="row" data-s="${i}"><span style="flex:1;min-width:0"><span class="nm">${esc(s.title)}</span><span class="sub">${n===s.pages.length?"All pages recorded":n?n+" of "+s.pages.length+" pages":"About 2 minutes"}</span><span class="bar" style="display:block"><i style="width:${n/s.pages.length*100}%"></i></span></span><span class="go">${n?"Open":"Record"}</span></button>`}).join("")}
+ <h2>A quick hello</h2><button class="row" data-h="new"><span class="em">👋</span><span><span class="nm">Say hi for tonight</span><span class="sub">${h?h+(h===1?" hello saved":" hellos saved"):"Shows up on their screen today"}</span></span><span class="go">Record</span></button>
+ <h2>Save one for a big day</h2>${hols().filter(x=>x.d>=ymd()).map(x=>`<button class="row" data-d="${x.id}"><span class="em">${x.e}</span><span><span class="nm">${esc(x.t)}</span><span class="sub">${V.has(x.id)?"Recorded. Opens":"Opens"} ${nice(x.d)}</span></span><span class="go">${V.has(x.id)?"Open":"Record"}</span></button>`).join("")}`;
+ $("roomin").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>start(ST[b.dataset.s],"rec"));
+ $("roomin").querySelector("[data-h]").onclick=()=>helloRec("hi:"+Date.now(),"Say hi for tonight");
+ $("roomin").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>helloRec(b.dataset.d,hols().find(x=>x.id===b.dataset.d).t));
+ if(open!=="room")show("room")}
+/* ---------- passcode, names and dates ---------- */
+let then=null;
+const ask=f=>{if(KEY)return f();then=f;$("perr").textContent="";$("pass").value="";$("passd").showModal()};
+$("passf").onsubmit=async e=>{e.preventDefault();const k=$("pass").value,b=e.target.querySelector(".save");b.disabled=true;$("perr").textContent="Checking";
+ try{const r=await rpc("bedtime_open",{k});if(r.ok){KEY=k;ls.set("bl_key",k);CFG=r.cfg||{};ls.set("bl_cfg",JSON.stringify(CFG));$("passd").close();paint();const f=then;then=null;if(f)f();sync()}else $("perr").textContent=r.error==="wait"?"Too many tries. Wait 15 minutes.":"That's not it. Try again."}
+ catch(x){$("perr").textContent="No connection. Try again when you're online."}b.disabled=false};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+$("recb").onclick=()=>ask(room);
+$("setb").onclick=()=>ask(()=>{$("nbig").value=CFG.big||"";$("nlit").value=CFG.little||"";$("daway").value=CFG.away||"";$("dhome").value=CFG.home||"";$("serr").textContent="";$("setd").showModal()});
+$("setf").onsubmit=async e=>{e.preventDefault();try{const r=await rpc("bedtime_cfg_put",{k:KEY,c:{big:$("nbig").value.trim(),little:$("nlit").value.trim(),away:$("daway").value,home:$("dhome").value}});if(!r.ok)throw 0;CFG=r.cfg;ls.set("bl_cfg",JSON.stringify(CFG));$("setd").close();paint()}catch(x){$("serr").textContent="Not saved. Check your connection and try again."}};
+/* ---------- home ---------- */
+let drawn="";
+function paint(){drawn=ymd();const t=drawn,day=dnum(t),tn=ST[day%ST.length];
+ const nm=BED.moonName();$("mname").textContent="Tonight: "+nm;$("moonb").innerHTML=bigMoon();
+ const a=CFG.away,h=CFG.home,left=isDate(h)?dnum(h)-day:null,gone=isDate(a)&&t>=a;
+ $("sleeps").hidden=!(gone&&left!=null&&left>-14);if(!$("sleeps").hidden)$("sleeps").innerHTML=left>0?`<b>${left}</b><span>${left===1?"sleep":"sleeps"} until Dad's home</span>`:`<b>🎉</b><span>Dad's home!</span>`;
+ $("tonightName").textContent=tn.title+(has(tn)?", read by Dad":"");$("tonight").onclick=()=>start(tn);
+ const hi=todayHello();$("hellob").hidden=!!KEY&&!hi;$("helloSub").textContent=KEY?"Tap to hear his voice":"Unlock to hear his voice";
+ $("stories").innerHTML=ST.map((s,i)=>`<button class="tile${s===tn?" now":""}"${s===tn?' style="order:-1"':""} data-i="${i}">${BED.svg(s.cover(),"")}${s===tn?`<span class="tag on">Tonight</span>`:has(s)?`<span class="tag">Dad's voice</span>`:""}<span class="cap">${esc(s.title)}</span></button>`).join("");
+ $("stories").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>start(ST[b.dataset.i]));
+ const H=hols().filter(x=>V.has(x.id)),td=H.find(x=>x.d===t);
+ $("today").innerHTML=td?`<button class="big b2"><span class="ic" style="font-size:26px">${td.e}</span><span class="tx"><span class="l1">${/birthday$/.test(td.t)?"Happy birthday!":"Happy "+esc(td.t)+"!"}</span><span class="l2">Dad has a message for today</span></span></button>`:"";if(td)$("today").firstChild.onclick=()=>hear(td.id,/birthday$/.test(td.t)?"Happy birthday!":"Happy "+td.t+"!");
+ $("holsec").hidden=!H.length;$("holidays").innerHTML=H.map(x=>x.d<=t?`<button class="row" data-id="${x.id}"><span class="em">${x.e}</span><span><span class="nm">${esc(x.t)}</span><span class="sub">${nice(x.d)}</span></span><span class="go">Play</span></button>`:`<div class="row wait"><span class="em">${x.e}</span><span><span class="nm">${esc(x.t)}</span><span class="sub">Opens ${nice(x.d)}</span></span><span class="go">Not yet</span></div>`).join("");
+ $("holidays").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{const x=H.find(q=>q.id===b.dataset.id);hear(x.id,x.t)})}
+{let o="",s=9;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<34;i++)o+=`<circle class="${i%3?"":"tw"}" cx="${(r()*100).toFixed(1)}%" cy="${(r()*100).toFixed(1)}%" r="${(.6+r()*1.2).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.6).toFixed(2)}"/>`;$("st").innerHTML=o}
+paint();
+tx("readonly",s=>s.getAll()).then(a=>{for(const c of a||[])if(!V.has(c.id))V.set(c.id,{...c,buf:null,blob:new Blob([c.buf],{type:c.mime})});if(!open)paint()}).catch(()=>{}).then(sync);
+addEventListener("online",sync);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 </script>
 </body>

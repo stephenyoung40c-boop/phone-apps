@@ -6,6 +6,7 @@ This repo and every page it serves are public. Assume a stranger reads all of it
 - Passwords, passcodes, sync keys, tokens, or account, card or government ID numbers.
 - Family money: pay, balances, Katie's deal amounts. What a mover or a store charges is fine.
 - The family's home address, or anything from the family tree. In Charleston Life's saved rows, also no children's names or dates away.
+- Where Stephen is deployed. Say "away" or "where Stephen is", never the country or base (his OPSEC rule, 2026-12-27). Poland Lift's own name is the one exception.
 - Real people, brands or amounts in new sample data. Make them up, as `family-tree/demo.json` does. Samples already in an app stay as they are (Stephen's call, 2026-12-24).
 
 The Supabase address and its public ("anon" or "publishable") key are in the pages on purpose. They open only what the database rules allow, so the rules are the lock. A `service_role` or `sb_secret_` key never goes in a page.
@@ -14,6 +15,7 @@ The Supabase address and its public ("anon" or "publishable") key are in the pag
 | Data | Who can read it | Who can change it |
 |---|---|---|
 | Public rows of `app_content`, and `mc_items` and `mc_timeline` | Anyone | AI and scheduled tasks, through the Supabase connector. From a phone, only `otd_check`, which ticks an existing to-do. |
+| Bedtime Library voices, names and dates (`private.bedtime_voice`, `private.bedtime_cfg`; same passcode as Katie HQ) | Only a database function that checks the passcode first | The same functions. A new take never erases the old one. |
 | Poland Lift, Katie HQ, Family Tree | Only a database function that checks the key or passcode first | The same functions |
 | Photos, alert phones and other private pieces | Server only, in the `private` schema or Vault | Server only |
 

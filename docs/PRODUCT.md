@@ -10,7 +10,7 @@ These are home screen apps for one family, not products for the public. Judge a 
 | Poland Lift | Stephen, mid-workout, often with weak signal | Today's weights with the reason. A logged set is never lost, online or off. |
 | Katie HQ | Katie: her brand deals, inbox and posts | AI drafts, Katie sends: nothing goes out without her two taps. |
 | Family Tree | Relatives of any age | Every fact shows how sure it is. What relatives add stays "not checked" until someone checks it. |
-| Dad's Bedtime Library | The girls, at bedtime | One big button for tonight's story. |
+| Dad's Bedtime Library | The girls, at bedtime | One big button for tonight's story, in Dad's own voice. Works with no signal. A recording is never lost. |
 | Bride Workout Plan | His sister-in-law, at the gym | This week's plan and last time's weight. |
 
 ## How to decide

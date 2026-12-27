@@ -206,7 +206,7 @@ function road(){const A="2026-12-01",K="2027-01-29",P="2027-02-03",H="2027-10-30
   const kn=daysTo(K),pn=daysTo(P),hn=daysTo(H),dn=s=>(Date.parse(s)-Date.parse(A))/864e5;
   const pct=t<P?Math.max(0,Math.min(1,dn(t)/dn(P)))*50:50+Math.min(1,(Date.parse(t)-Date.parse(P))/(Date.parse(H)-Date.parse(P)))*50;
   const c=(n,l,past)=>`<div><b>${n>0?n:"✓"}</b>${n>0?(n===1?"day ":"days ")+l:past}</div>`;
-  return`<div class="road" role="img" aria-label="Move-out, then Poland, then home"><div class="rb"><i style="width:${pct.toFixed(1)}%"></i><span style="left:${(dn(K)/dn(P)*50).toFixed(1)}%"></span><span style="left:50%"></span><span style="left:100%"></span></div><div class="rl">${c(kn,"to keys","Keys in")}${c(pn,"to Poland","In Poland")}${c(hn,"to home, about","Home")}</div></div>`}
+  return`<div class="road" role="img" aria-label="Move-out, then away, then home"><div class="rb"><i style="width:${pct.toFixed(1)}%"></i><span style="left:${(dn(K)/dn(P)*50).toFixed(1)}%"></span><span style="left:50%"></span><span style="left:100%"></span></div><div class="rl">${c(kn,"to keys","Keys in")}${c(pn,"to leaving","Away")}${c(hn,"to home, about","Home")}</div></div>`}
 function render(d){
   const nx=otdNext(d.otd);
   lastD=d;IX=null;

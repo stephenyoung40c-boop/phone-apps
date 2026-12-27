@@ -32,7 +32,7 @@ Open the stable address (README.md) in a browser about 390px wide (500 is fine i
 | poland-lift | Without a key: Start, tick set 1, reload | "1 of N sets done" is still there. Tap Cancel twice to discard. Never tap "Finish and save". |
 | katie-command-center | Open `/` and then `/?preview`, and open the Inbox tab | `/` shows only the passcode screen. The preview shows sample cards on both tabs. Press nothing inside a card. |
 | family-tree | Open `/#demo` and tap a person, then open `/?gate` | The sample person's page shows facts with how sure each is, and `<b>` shows as plain text. `/?gate` shows only the passcode screen. |
-| dads-bedtime-library | Open `/?demo=1`, then `/` | The demo shows tonight's story. `/` shows real stories, or "Coming soon" while `library.json` is empty. |
+| dads-bedtime-library | Tap "Tonight's story", go to the last page, then open the night light | Every page shows a picture and words, and the end screen says goodnight. Without the passcode the names read "Big Kit" and "Little Kit". Never record or type the passcode. |
 | bride-workout-plan | Type a weight in Day 1, then reload | The weight is still there. Clear it. |
 
 Then try what you changed, the way its user would.

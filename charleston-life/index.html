@@ -902,7 +902,7 @@ const HI={heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${HI[k]||""}</svg>`;
 let HD=null;const byS=new Set();
 const pol=tz=>{try{return new Date().toLocaleTimeString("en-US",{timeZone:tz,hour:"numeric",minute:"2-digit"})}catch(_){return""}};
-const tick=()=>document.querySelectorAll("[data-tz]").forEach(el=>{const t=pol(el.dataset.tz);el.textContent=t?"It's "+t+" in Poland":el.dataset.n});
+const tick=()=>document.querySelectorAll("[data-tz]").forEach(el=>{const t=pol(el.dataset.tz);el.textContent=t?"It's "+t+" where Stephen is":el.dataset.n});
 setInterval(tick,30000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")tick()});
 const rowTxt=(s,r)=>[s.t,s.n,r.n,r.d,...(r.b||[]).map(b=>b[0])].join(" ").toLowerCase();
 const renderHandoff=h=>{const box=document.getElementById("hand");if(!box||!h||!Array.isArray(h.sections)||!h.sections.length)return;
