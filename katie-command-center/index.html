@@ -721,7 +721,7 @@ function vDoFirst(open,due,wd,dls){const C=[],seen=k=>C.find(c=>sameB(c.k,k));
   const mail=isReplyT(t);
   C.push({k,text:doText(raw,t.brand),n:d?d.n:null,date:d?d.date:"",fee:feeOf(t),paid:paidOf(t),mail,r:t.rank||99,go:{t:t.id},brand:bShort(t.brand)})});
  (dls||[]).forEach(x=>{if(!x.brand||x.n>14)return;const k=bKey(x.brand);if(seen(k))return;const d=dealsAll().find(d=>sameB(bKey(d.brand),k)),tc=(D.today||[]).find(t=>sameB(bKey(t.brand||""),k));const fee=d?+d.amount||0:tc?feeOf(tc):0;
-  C.push({k,text:x.do||doText(String(x.what||"").replace(/^[^:]{1,40}:\s*/,""),x.brand),n:x.n,date:x.date,fee,paid:fee>0,mail:false,r:40,go:{dl:x.id},brand:bShort(x.brand)})});
+  C.push({k,text:x.do||String(x.what||""),n:x.n,date:x.date,fee,paid:fee>0,mail:false,r:40,go:{dl:x.id},brand:bShort(x.brand)})});
  const NX=nextItems().filter(x=>x.tick&&!x.dn&&x.brand&&dlAgreed(x));
  dealsAll().forEach(d=>{const k=bKey(d.brand),st=String(d.stage||""),amt=+d.amount||0;if(seen(k)||/^(paid|passed|declined)/i.test(st))return;
   const dl=NX.filter(x=>sameB(bKey(x.brand),k)).sort((a,b)=>a.n-b.n)[0];let text="",n=dl?dl.n:null,date=dl?dl.date:"";
