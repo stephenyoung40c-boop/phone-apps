@@ -651,7 +651,8 @@ function nextItems(){const L=[],t0=iso(),dm=doneMap();
  dealsAll().forEach(d=>{if(/^invoiced/i.test(d.stage||"")&&d.expect)L.push({date:d.expect,what:"Payment from "+d.brand,note:money(d.amount)+(d.expectNote&&!/^you set/i.test(d.expectNote)?" · estimate":""),deal:d.key,pay:true})});
  return L.map(x=>({...x,n:daysFrom(x.date)})).filter(x=>x.n!==null).sort((a,b)=>a.n-b.n||(a.tick?0:1)-(b.tick?0:1))}
 // Today is one list in three parts: Your turn, Waiting on them, Done. A brand due date that belongs to a Today card shows on that card instead of on its own line.
-const waitAsk=t=>/^(nothing to do[;,.]?\s*)?wait/i.test(String(t.ask||"").trim());
+// "Nothing to do; answered in momfluence" and the like wait on the brand; a bare "Nothing to do" is done.
+const waitAsk=t=>/^(nothing to do[;,.]?\s*)?wait/i.test(String(t.ask||"").trim())||/^nothing to do[;,.]\s*\S/i.test(String(t.ask||"").trim());
 const closedAsk=t=>/^nothing to do\.?$/i.test(String(t.ask||"").trim());
 const repSide=link=>{const r=repTag(link);return r?r[0]:""};
 function dueCard(x){const wd=new Date(pd(x.date)).toLocaleDateString("en-US",{weekday:"short"});
