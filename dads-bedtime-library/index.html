@@ -103,6 +103,14 @@ dialog input{width:100%;font:inherit;font-size:18px;padding:13px;border-radius:1
 #room{justify-content:flex-start;align-items:stretch;text-align:left;overflow:auto;background:var(--bg);color:var(--ink);padding:calc(18px + env(safe-area-inset-top)) 16px 40px;display:block}
 #room .in{max-width:560px;margin:0 auto}#room h3{font:500 28px/1.1 var(--serif);margin:6px 56px 4px 0}#room .x{background:var(--panel);color:var(--ink)}
 #room p{color:var(--soft);margin:0 0 8px}
+#mail,#photo{justify-content:flex-start;align-items:stretch;text-align:left;overflow:auto;background:var(--bg);color:var(--ink);padding:calc(18px + env(safe-area-inset-top)) 16px 40px;display:block}
+#mail .in{max-width:560px;margin:0 auto}#mail h3{font:500 28px/1.1 var(--serif);margin:6px 56px 4px 0}#mail .x{background:var(--panel);color:var(--ink)}#mail p{color:var(--soft);margin:0 0 8px}
+#mail .two .save{margin-top:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px}#mail .two .alt{background:var(--navy);color:var(--on-navy)}
+.ph{border:0;padding:0;background:var(--panel);border-radius:16px;overflow:hidden;text-align:left;width:100%;display:block}.ph img,.ph .no{display:block;width:100%;aspect-ratio:1;object-fit:cover}.ph .no{display:grid;place-items:center;color:var(--soft);font-weight:700;font-size:15px}
+.ph span.c{display:block;padding:9px 12px 11px;font-size:15px;color:var(--ink2);overflow-wrap:anywhere}
+.nw{display:inline-block;background:var(--gold);color:#14171c;border-radius:99px;font-size:12px;font-weight:800;padding:1px 8px;margin-left:6px;vertical-align:2px}
+#photo{background:#05080f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px}#photo img{max-width:100%;max-height:70vh;border-radius:12px}#photo p{margin:14px 0 0;text-align:center;font-size:18px}
+.full[hidden]{display:none!important}
 .bar{height:6px;border-radius:6px;background:var(--line);margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
 .tw{animation:tw 4s ease-in-out infinite}.sway{animation:sway 6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 .sway[style]{transform-box:view-box}.drift{animation:drift 9s ease-in-out infinite}.float{animation:float 5s ease-in-out infinite}
@@ -132,6 +140,7 @@ dialog input{width:100%;font:inherit;font-size:18px;padding:13px;border-radius:1
  <div id="today"></div>
  <button id="tonight" class="big b1"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.500z"/></svg></span><span class="tx"><span class="l1">Tonight's story</span><span class="l2" id="tonightName"></span></span></button>
  <button id="hellob" class="big b2" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg></span><span class="tx"><span class="l1">Hello from Dad</span><span class="l2" id="helloSub"></span></span></button>
+ <button id="mailb" class="big" style="background:var(--panel)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 6.500A1.500 1.500 0 0 1 4.500 5h15A1.500 1.500 0 0 1 21 6.500v11a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500zm2.200.7 6.800 5.300 6.800-5.300z"/></svg></span><span class="tx"><span class="l1" id="mailT">Send Dad something</span><span class="l2" id="mailSub"></span></span></button>
  <h2>All the stories</h2>
  <div id="stories" class="grid"></div>
  <section id="holsec" hidden><h2>Holiday surprises</h2><div id="holidays"></div></section>
@@ -145,7 +154,10 @@ dialog input{width:100%;font:inherit;font-size:18px;padding:13px;border-radius:1
 <div class="full" id="hello" hidden role="dialog" aria-modal="true" aria-label="Hello from Dad"><button class="x" data-x aria-label="Close">✕</button><div id="hmoon"></div><h3 id="ht"></h3><button class="save" id="hplay">Play again</button></div>
 <button class="full" id="night" hidden aria-label="Night light is on. Tap to turn it off."></button>
 <div class="full" id="room" hidden role="dialog" aria-modal="true" aria-label="Record"><button class="x" data-x aria-label="Close">✕</button><div class="in" id="roomin"></div></div>
-<dialog id="passd"><form id="passf"><h3>Unlock Dad's voice</h3><p>Use the Katie HQ passcode. This phone remembers it.</p><label for="pass">Passcode</label><input type="password" id="pass" autocomplete="current-password" required><p class="err" id="perr" role="alert"></p><button class="save" style="margin-top:4px">Unlock</button><button type="button" class="cancel" data-close>Cancel</button></form></dialog>
+<div class="full" id="mail" hidden role="dialog" aria-modal="true" aria-label="From home"><button class="x" data-x aria-label="Close">✕</button><div class="in" id="mailin"></div></div>
+<div class="full" id="photo" hidden role="dialog" aria-modal="true" aria-label="Photo"><button class="x" data-x aria-label="Close">✕</button><img id="phimg" alt=""><p id="phcap"></p></div>
+<dialog id="capd"><form id="capf"><h3>Send this to Dad?</h3><img id="capimg" alt="The photo you picked" style="width:100%;max-height:38vh;object-fit:contain;border-radius:14px;background:var(--panel)"><label for="capt">What's happening? (optional)</label><input id="capt" maxlength="200" autocomplete="off"><p class="err" id="caperr" role="alert"></p><button class="save" style="margin-top:4px">Send to Dad</button><button type="button" class="cancel" data-close>Cancel</button></form></dialog>
+<dialog id="passd"><form id="passf"><h3>Unlock the family parts</h3><p>Use the Katie HQ passcode. This phone remembers it.</p><label for="pass">Passcode</label><input type="password" id="pass" autocomplete="current-password" required><p class="err" id="perr" role="alert"></p><button class="save" style="margin-top:4px">Unlock</button><button type="button" class="cancel" data-close>Cancel</button></form></dialog>
 <dialog id="setd"><form id="setf"><h3>Names and dates</h3><div class="two"><div><label for="nbig">Big sister</label><input id="nbig" maxlength="20" required></div><div><label for="nlit">Little sister</label><input id="nlit" maxlength="20" required></div></div>
  <label for="daway">Dad leaves</label><input type="date" id="daway"><label for="dhome">Dad comes home</label><input type="date" id="dhome"><p class="err" id="serr" role="alert"></p><button class="save" style="margin-top:4px">Save</button><button type="button" class="cancel" data-close>Cancel</button></form></dialog>
 <dialog id="hrec"><h3 id="hrt"></h3><p id="hrp">Say hi, sing, or tell them about your day. Up to 3 minutes.</p><div class="rec" style="padding:16px 0 0"><div class="recbtns"><button class="r" id="h2go">Record</button><button id="h2play" hidden style="background:var(--panel);color:var(--ink)">Listen</button></div><small id="h2msg" style="color:var(--soft)"></small></div><button type="button" class="cancel" id="h2done">Done</button></dialog>
@@ -172,18 +184,28 @@ const toB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(St
 const fromB64=(b,m)=>{const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:m})};
 const keep=async c=>{V.set(c.id,c);const buf=await c.blob.arrayBuffer();await tx("readwrite",s=>s.put({...c,blob:null,buf}))};
 const rpc=async(f,a)=>{const r=await fetch(SB+f,{method:"POST",headers:{apikey:AK,Authorization:"Bearer "+AK,"Content-Type":"application/json"},body:JSON.stringify(a)});if(!r.ok)throw new Error("http "+r.status);return r.json()};
+/* ---------- from home to Dad: v:<time> voice, p:<time> photo. HL is the list, V holds the files on this phone ---------- */
+let HL=ls.j("bl_home",[]),MINE=ls.j("bl_mine",[]);const isHome=id=>/^[vp]:/.test(id),setHL=l=>{HL=l;ls.set("bl_home",JSON.stringify(l))};
+const homeAll=()=>[...HL,...[...V.values()].filter(c=>isHome(c.id)&&c.dirty&&!HL.some(h=>h.id===c.id))].sort((a,b)=>Number(b.id.slice(2))-Number(a.id.slice(2)));
+const seen=()=>Number(ls.get("bl_seen")||0),fresh=()=>HL.filter(h=>h.n>seen()&&!MINE.includes(h.id));
+async function fetchHome(id){const h=HL.find(x=>x.id===id);if(!h||V.has(id))return V.get(id);const g=await rpc("bedtime_home_get",{k:KEY,i:id});if(!g.ok)return null;const c={...h,mime:g.mime,blob:fromB64(g.b64,g.mime)};await keep(c).catch(()=>{});return c}
+async function syncHome(){const r=await rpc("bedtime_home_list",{k:KEY});if(!r.ok)return;setHL(r.items);const live=new Set(HL.map(h=>h.id));
+ for(const [id,c] of V)if(isHome(id)&&!c.dirty&&!live.has(id)){V.delete(id);tx("readwrite",s=>s.delete(id)).catch(()=>{})}
+ redraw();for(const h of HL.slice(0,60))if(!V.has(h.id)){try{await fetchHome(h.id)}catch(e){break}if(open==="mail")mailList()}}
+const redraw=()=>{if(open==="mail")mailList();else if(!open)paint()};
 /* ---------- sync ---------- */
 let busy=null;
 const sync=()=>busy||(busy=doSync().catch(()=>false).finally(()=>{busy=null}));
-async function push(){for(const c of [...V.values()].filter(c=>c.dirty)){const r=await rpc("bedtime_voice_put",{k:KEY,i:c.id,m:c.mime.split(";")[0],s:c.secs,b64:await toB64(c.blob)});
-  if(r.ok){if(V.get(c.id)===c){c.dirty=0;c.n=r.n;await keep(c)}}else{c.err=r.error}}}
+async function push(){for(const c of [...V.values()].filter(c=>c.dirty)){const m=c.mime.split(";")[0],b64=await toB64(c.blob),r=isHome(c.id)?await rpc("bedtime_home_put",{k:KEY,i:c.id,m,s:c.secs||0,c:c.cap||"",b64,taken:c.at}):await rpc("bedtime_voice_put",{k:KEY,i:c.id,m,s:c.secs,b64});
+  if(r.ok){if(isHome(c.id)&&!HL.some(h=>h.id===c.id))setHL([{id:c.id,n:r.n,mime:m,secs:c.secs||0,cap:c.cap||"",at:c.at},...HL]);if(V.get(c.id)===c){c.dirty=0;c.n=r.n;await keep(c)}}else{c.err=r.error}}}
 async function doSync(){if(!KEY)return false;const r=await rpc("bedtime_open",{k:KEY});
  if(!r.ok){if(r.error==="bad"){KEY="";ls.set("bl_key",null);paint()}return false}
  CFG=r.cfg||{};ls.set("bl_cfg",JSON.stringify(CFG));paint();await push();
  const live=new Set(r.voice.map(v=>v.id));
- for(const [id,c] of V)if(!c.dirty&&!live.has(id)&&!(c.n>Math.max(0,...r.voice.map(v=>v.n)))){V.delete(id);tx("readwrite",s=>s.delete(id)).catch(()=>{})}
+ for(const [id,c] of V)if(!isHome(id)&&!c.dirty&&!live.has(id)&&!(c.n>Math.max(0,...r.voice.map(v=>v.n)))){V.delete(id);tx("readwrite",s=>s.delete(id)).catch(()=>{})}
  for(const v of r.voice){const h=V.get(v.id);if(h&&(h.dirty||h.n>=v.n))continue;const g=await rpc("bedtime_voice_get",{k:KEY,i:v.id});if(g.ok){await keep({id:v.id,n:g.n,secs:g.secs,mime:g.mime,blob:fromB64(g.b64,g.mime),at:v.at});paint()}}
- paint();return true}
+await syncHome().catch(()=>{});
+ if(!open)paint();return true}
 /* ---------- sound ---------- */
 const au=$("au"),SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";let aurl="",onend=null;
 au.onended=()=>{const f=onend;onend=null;if(f)f()};
@@ -205,7 +227,7 @@ const recStop=drop=>{if(R&&R.mr&&R.mr.state!=="inactive"){R.drop=!!drop;R.mr.sto
 const micErr=e=>e&&e.name==="NotAllowedError"?"The microphone is off for this app. Turn it on in iPhone Settings, then try again.":"This phone can't record here. Try your iPhone.";
 const mmss=s=>Math.floor(s/60)+":"+pad(Math.floor(s%60));
 /* one button pair: record, stop, listen */
-function recorder(go,lis,msg,getId,max,after){const draw=()=>{const c=V.get(getId());go.textContent=c?"Record again":"Record";go.classList.remove("live");lis.hidden=!c;msg.textContent=c?(c.dirty?(c.err?"Saved on this phone only. It couldn't be sent.":"Saved on this phone. Sends when you're online."):"Saved for the girls."):""};
+function recorder(go,lis,msg,getId,max,after){const draw=()=>{const c=V.get(getId());go.textContent=c?"Record again":"Record";go.classList.remove("live");lis.hidden=!c;msg.textContent=c?(c.dirty?(c.err?"Saved on this phone only. It couldn't be sent.":"Saved on this phone. Sends when you're online."):"Saved for "+(isHome(getId())?"Dad":"the girls")+"."):""};
  go.onclick=async()=>{if(R){recStop();return}hush();const id=getId();msg.textContent="Getting the microphone";
   try{await recStart(max,s=>{go.classList.add("live");go.textContent="Stop";lis.hidden=true;msg.textContent=mmss(s)},async c=>{if(!c){draw();if(!V.get(id))msg.textContent="Nothing saved. Try again.";return}
    const k={id,n:(V.get(id)||{}).n||0,...c,at:new Date().toISOString(),dirty:1};try{await keep(k)}catch(e){}draw();after(id);try{await push()}catch(e){}draw();after(id)})}
@@ -213,8 +235,8 @@ function recorder(go,lis,msg,getId,max,after){const draw=()=>{const c=V.get(getI
  lis.onclick=()=>play(getId());return draw}
 /* ---------- full screens ---------- */
 let open="";
-const FS=["reader","end","hello","night","room"];
-function show(id){if(open!==id){hush();recStop(true)}open=id;FS.forEach(f=>$(f).hidden=f!==id);document.body.classList.toggle("lock",!!id);awake(!!id&&id!=="room");if(!id){paint();window.scrollTo(0,0)}}
+const FS=["reader","end","hello","night","room","mail","photo"];
+function show(id){if(open!==id){hush();recStop(true)}open=id;FS.forEach(f=>$(f).hidden=f!==id);document.body.classList.toggle("lock",!!id);awake(!!id&&id!=="room"&&id!=="mail");if(!id){paint();window.scrollTo(0,0)}}
 /* ---------- reader ---------- */
 let cur=null,pg=0,mode="read",timer=0;
 const vid=(s,i)=>"st:"+s.id+":"+i,has=s=>s.pages.filter((_,i)=>V.has(vid(s,i))).length;
@@ -231,7 +253,7 @@ pic.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx,dy
  const t=e.target.closest&&e.target.closest(".t");if(t){t.classList.remove("hop");void t.getBoundingClientRect();t.classList.add("hop")}});
 pic.addEventListener("pointercancel",()=>{sx=null});pic.style.touchAction="none";
 document.addEventListener("keydown",e=>{if(document.querySelector("dialog[open]"))return;if(open==="reader"&&e.key==="ArrowRight")turn(1);if(open==="reader"&&e.key==="ArrowLeft")turn(-1);if(open&&e.key==="Escape")leave()});
-const leave=()=>{clearTimeout(timer);if(open==="reader"&&mode==="rec")room();else show("")};
+const leave=()=>{clearTimeout(timer);if(open==="reader"&&mode==="rec")room();else if(open==="photo")mail();else show("")};
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=leave);
 $("endx").onclick=()=>show("");$("again").onclick=()=>start(cur);$("endnight").onclick=()=>nightOn();
 /* ---------- moon ---------- */
@@ -246,16 +268,50 @@ function hear(id,t){hid=id;$("ht").textContent=t;$("hmoon").innerHTML=bigMoon();
 $("hplay").onclick=()=>play(hid);
 $("hellob").onclick=()=>{if(!KEY)return ask(()=>{});const h=todayHello();if(h)hear(h.id,`Hi, ${N().B}! Hi, ${N().L}!`)};
 /* ---------- recording room ---------- */
-let hr="",hrDraw=recorder($("h2go"),$("h2play"),$("h2msg"),()=>hr,180,()=>room());
+let hr="",hrDraw=recorder($("h2go"),$("h2play"),$("h2msg"),()=>hr,180,id=>{if(isHome(id)){if(!MINE.includes(id)){MINE.push(id);ls.set("bl_mine",JSON.stringify(MINE.slice(-500)))}mail()}else room()});
 function helloRec(id,t){hr=id;$("hrt").textContent=t;hrDraw();$("hrec").showModal()}
-$("h2done").onclick=()=>$("hrec").close();$("hrec").addEventListener("close",()=>{recStop(true);hush();room()});
+$("h2done").onclick=()=>$("hrec").close();$("hrec").addEventListener("close",()=>{recStop(true);hush();isHome(hr)?mail():room()});
 function room(){const h=hellos().length;$("roomin").innerHTML=`<h3>Record for the girls</h3><p>Read each page in your own voice. It plays at bedtime.</p><h2>Stories</h2>${ST.map((s,i)=>{const n=has(s);return`<button class="row" data-s="${i}"><span style="flex:1;min-width:0"><span class="nm">${esc(s.title)}</span><span class="sub">${n===s.pages.length?"All pages recorded":n?n+" of "+s.pages.length+" pages":"About 2 minutes"}</span><span class="bar" style="display:block"><i style="width:${n/s.pages.length*100}%"></i></span></span><span class="go">${n?"Open":"Record"}</span></button>`}).join("")}
  <h2>A quick hello</h2><button class="row" data-h="new"><span class="em">👋</span><span><span class="nm">Say hi for tonight</span><span class="sub">${h?h+(h===1?" hello saved":" hellos saved"):"Shows up on their screen today"}</span></span><span class="go">Record</span></button>
  <h2>Save one for a big day</h2>${hols().filter(x=>x.d>=ymd()).map(x=>`<button class="row" data-d="${x.id}"><span class="em">${x.e}</span><span><span class="nm">${esc(x.t)}</span><span class="sub">${V.has(x.id)?"Recorded. Opens":"Opens"} ${nice(x.d)}</span></span><span class="go">${V.has(x.id)?"Open":"Record"}</span></button>`).join("")}`;
  $("roomin").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>start(ST[b.dataset.s],"rec"));
- $("roomin").querySelector("[data-h]").onclick=()=>helloRec("hi:"+Date.now(),"Say hi for tonight");
- $("roomin").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>helloRec(b.dataset.d,hols().find(x=>x.id===b.dataset.d).t));
+ $("roomin").querySelector("[data-h]").onclick=()=>{$("hrp").textContent="Say hi, sing, or tell them about your day. Up to 3 minutes.";helloRec("hi:"+Date.now(),"Say hi for tonight")};
+ $("roomin").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{$("hrp").textContent="Say hi, sing, or tell them about your day. Up to 3 minutes.";helloRec(b.dataset.d,hols().find(x=>x.id===b.dataset.d).t)});
  if(open!=="room")show("room")}
+/* ---------- from home ---------- */
+const when=t=>new Date(t).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}),urls=new Map();
+const url=id=>{const c=V.get(id);if(!c)return"";if(!urls.has(id))urls.set(id,URL.createObjectURL(c.blob));return urls.get(id)};
+let newIds=new Set(),armedDel="";
+function mail(){if(open!=="mail"){newIds=new Set(fresh().map(h=>h.id));if(HL.length)ls.set("bl_seen",Math.max(seen(),...HL.map(h=>h.n)))}mailList();if(open!=="mail")show("mail")}
+function mailList(){const L=homeAll(),by=new Map();for(const h of L){const k=new Date(h.at).toLocaleDateString("en-US",{month:"long",year:"numeric"});if(!by.has(k))by.set(k,[]);by.get(k).push(h)}
+ const tag=h=>(newIds.has(h.id)?'<span class="nw">New</span>':"")+(V.get(h.id)&&V.get(h.id).dirty?`<br><small>${V.get(h.id).err==="full"?"Not sent: the library is full.":V.get(h.id).err?"Not sent. It's saved on this phone.":"Sends when you're online."}</small>`:"");
+ $("mailin").innerHTML=`<h3>From home</h3><p>Everything here is kept for Dad, and for the girls to look back on.</p><div class="two"><button class="save" id="mrec">Record a hello</button><label class="save alt" style="cursor:pointer">Add a photo<input type="file" id="mpic" accept="image/*" hidden></label></div>
+ ${L.length?[...by].map(([k,xs])=>{const P=xs.filter(h=>h.id[0]==="p"),A=xs.filter(h=>h.id[0]==="v");return`<h2>${k}</h2>${A.map(h=>`<button class="row" data-v="${h.id}"><span class="em">🎙️</span><span style="min-width:0"><span class="nm">${when(h.at)}${tag(h)}</span><span class="sub">${mmss(h.secs||0)}</span></span><span class="go">Play</span></button>`).join("")}${P.length?`<div class="grid">${P.map(h=>`<button class="ph" data-p="${h.id}">${url(h.id)?`<img src="${url(h.id)}" alt="${esc(h.cap||"Photo from "+when(h.at))}">`:`<span class="no">Tap to load</span>`}<span class="c">${h.cap?esc(h.cap)+"<br>":""}${when(h.at)}${tag(h)}</span></button>`).join("")}</div>`:""}`}).join("")+`<div class="foot"><button class="ghost" id="msave">Save a copy of everything</button><button class="ghost" id="mdel">Remove the last one</button></div>`:`<div class="row wait" style="margin-top:16px"><span class="em">💌</span><span class="nm">Nothing yet. A giggle counts.</span></div>`}`;
+ $("mrec").onclick=()=>{$("hrp").textContent="Let the girls say hi, sing, or babble. Up to 3 minutes.";helloRec("v:"+Date.now(),"Record for Dad")};
+ $("mpic").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)pickPhoto(f)};
+ $("mailin").querySelectorAll("[data-v]").forEach(b=>b.onclick=async()=>{const g=b.querySelector(".go"),id=b.dataset.v;if(!V.has(id)){play("");g.textContent="Loading";try{await fetchHome(id)}catch(e){}}if(!V.has(id)){g.textContent="Offline";return}g.textContent="Playing";play(id,()=>{g.textContent="Play"})});
+ $("mailin").querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{const id=b.dataset.p,h=homeAll().find(x=>x.id===id);if(!V.has(id)){b.querySelector(".no").textContent="Loading";try{await fetchHome(id)}catch(e){}if(!V.has(id)){b.querySelector(".no").textContent="You're offline";return}}$("phimg").src=url(id);$("phimg").alt=h.cap||"Photo from home";$("phcap").textContent=(h.cap?h.cap+" · ":"")+when(h.at);show("photo")});
+ const d=$("mdel");if(d){const id=L[0].id,mine=MINE.includes(id);d.hidden=!mine;d.textContent=armedDel===id?"Tap again to remove it":"Remove the last one";d.onclick=async()=>{if(armedDel!==id){armedDel=id;d.textContent="Tap again to remove it";return}armedDel="";
+   if(HL.some(h=>h.id===id)){try{const r=await rpc("bedtime_home_hide",{k:KEY,i:id});if(!r.ok)throw 0}catch(e){d.textContent="Not removed. You're offline.";return}}
+   setHL(HL.filter(h=>h.id!==id));V.delete(id);tx("readwrite",s=>s.delete(id)).catch(()=>{});mailList()}}
+ const sv=$("msave");if(sv)sv.onclick=()=>keepsake(sv)}
+let picked=null;
+async function pickPhoto(f){const u=URL.createObjectURL(f);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});let max=1600,q=.82,b=null;
+  for(let t=0;t<4;t++){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);b=await new Promise(r=>c.toBlob(r,"image/jpeg",q));if(b&&b.size<6e5)break;max=Math.round(max*.8)}
+  if(!b)throw 0;picked=b;$("capimg").src=URL.createObjectURL(b);$("capt").value="";$("caperr").textContent="";$("capd").showModal()}
+ catch(e){alertRow("That photo didn't open. Try another one.")}finally{URL.revokeObjectURL(u)}}
+const alertRow=t=>{const p=document.createElement("p");p.className="err";p.setAttribute("role","alert");p.textContent=t;$("mailin").querySelector(".two").after(p)};
+$("capf").onsubmit=async e=>{e.preventDefault();if(!picked)return;const c={id:"p:"+Date.now(),n:0,mime:"image/jpeg",secs:0,cap:$("capt").value.trim(),blob:picked,at:new Date().toISOString(),dirty:1};picked=null;MINE.push(c.id);ls.set("bl_mine",JSON.stringify(MINE.slice(-500)));
+ try{await keep(c)}catch(x){V.set(c.id,c)}$("capd").close();mailList();try{await push()}catch(x){}if(open==="mail")mailList()};
+/* One file with every photo and voice from home, plus Dad's own recordings. It opens in any browser, with no app and no internet. */
+let ready=null;
+async function keepsake(b){if(ready){const f=ready;ready=null;b.textContent="Save a copy of everything";try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==="AbortError")return}const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();return}
+ b.disabled=true;const L=homeAll().slice().reverse();let i=0,miss=0;for(const h of L){b.textContent=`Getting ${++i} of ${L.length}`;if(!V.has(h.id)){try{await fetchHome(h.id)}catch(e){}}if(!V.has(h.id))miss++}
+ const src=async id=>{const c=V.get(id);return`data:${c.mime.split(";")[0]};base64,${await toB64(c.blob)}`},out=[`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>While Dad was away</title><style>body{font:18px/1.5 Georgia,serif;max-width:640px;margin:0 auto;padding:24px;color:#14171c}h1{color:#162e51}img{width:100%;border-radius:12px}audio{width:100%}figure{margin:26px 0}figcaption{color:#4b5260}</style><h1>While Dad was away</h1>`];
+ for(const h of L)if(V.has(h.id))out.push(`<figure>${h.id[0]==="p"?`<img src="${await src(h.id)}" alt="">`:`<audio controls src="${await src(h.id)}"></audio>`}<figcaption>${h.cap?esc(h.cap)+" · ":""}${new Date(h.at).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</figcaption></figure>`);
+ const D=[...V.values()].filter(c=>!isHome(c.id)&&!c.id.startsWith("st:"));if(D.length){out.push("<h1>From Dad</h1>");for(const c of D.sort((a,z)=>String(a.at).localeCompare(String(z.at))))out.push(`<figure><audio controls src="${await src(c.id)}"></audio><figcaption>${new Date(c.at).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</figcaption></figure>`)}
+ ready=new File(out,"While-Dad-was-away.html",{type:"text/html"});b.disabled=false;b.textContent=miss?`Save it (${miss} missing)`:"Ready. Tap to save"}
+$("mailb").onclick=()=>ask(mail);
 /* ---------- passcode, names and dates ---------- */
 let then=null;
 const ask=f=>{if(KEY)return f();then=f;$("perr").textContent="";$("pass").value="";$("passd").showModal()};
@@ -274,6 +330,7 @@ function paint(){drawn=ymd();const t=drawn,day=dnum(t),tn=ST[day%ST.length];
  $("sleeps").hidden=!(gone&&left!=null&&left>-14);if(!$("sleeps").hidden)$("sleeps").innerHTML=left>0?`<b>${left}</b><span>${left===1?"sleep":"sleeps"} until Dad's home</span>`:`<b>🎉</b><span>Dad's home!</span>`;
  $("tonightName").textContent=tn.title+(has(tn)?", read by Dad":"");$("tonight").onclick=()=>start(tn);
  const hi=todayHello();$("hellob").hidden=!!KEY&&!hi;$("helloSub").textContent=KEY?"Tap to hear his voice":"Unlock to hear his voice";
+ {const f=fresh().length;$("mailT").textContent=f?"New from home":"Send Dad something";$("mailSub").textContent=!KEY?"A voice hello or a photo":f?f+(f===1?" hello or photo":" hellos and photos")+" to open":HL.length?HL.length+" saved so far":"A voice hello or a photo"}
  $("stories").innerHTML=ST.map((s,i)=>`<button class="tile${s===tn?" now":""}"${s===tn?' style="order:-1"':""} data-i="${i}">${BED.svg(s.cover(),"")}${s===tn?`<span class="tag on">Tonight</span>`:has(s)?`<span class="tag">Dad's voice</span>`:""}<span class="cap">${esc(s.title)}</span></button>`).join("");
  $("stories").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>start(ST[b.dataset.i]));
  const H=hols().filter(x=>V.has(x.id)),td=H.find(x=>x.d===t);

@@ -381,7 +381,7 @@ function header(){const [l,c]=syncLabel();return `<div class="top" style="displa
 function band(){const [l,c]=syncLabel();return `<div class="band"><div class="in"><span class="brand">The Katie Young</span><span style="display:flex;align-items:center;gap:4px"><button class="sync ${c}" id="syncBtn">${l}</button><button class="icon-btn" id="find" aria-label="Search">${ico("search")}</button><button class="icon-btn" id="gear" aria-label="Settings">${ico("gear")}</button></span></div></div>`}
 function openToday(){return (D.today||[]).filter(t=>!isDone(t.id)&&!snoozedUntil(t.id))}
 function nav(){const open=todayParts().yourN,mail=mailCount()+igCount()+dmCount();const tabs=[["today","Today"],["money","Money"],["inbox","Inbox"],["posts","Posts"],["grow","Grow"],["pitch","Pitch"]];
- return `<nav><div class="in">${tabs.map(([id,l])=>`<button data-tab="${id}" class="${tab===id?"on":""}" aria-label="${l}">${ico(id)}${l}${id==="today"&&open?`<span class="badge">${open}</span>`:id==="inbox"&&mail?`<span class="badge">${mail>99?"99+":mail}</span>`:""}</button>`).join("")}</div></nav>`}
+ return `<nav><div class="in">${tabs.map(([id,l])=>`<button data-tab="${id}" class="${tab===id?"on":""}" aria-label="${l}">${ico(id)}${l}${id==="today"&&open?`<span class="badge">${open}</span>`:id==="pitch"&&pfReady().length?`<span class="badge">${pfReady().length}</span>`:id==="inbox"&&mail?`<span class="badge">${mail>99?"99+":mail}</span>`:""}</button>`).join("")}</div></nav>`}
 
 function actRow(id,title,link,draftable){const u=safeUrl(link),pend=itemAsks(id);const hasDraft=pend.some(a=>a.kind==="draft"),hasDecide=pend.some(a=>a.kind==="decide");
  return `<div class="links">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}
@@ -836,7 +836,7 @@ function quietDraft(q){const t=q.text||"",d=dealsAll().find(x=>thr(x.link)===q.i
   :/upcoming (campaign|project|collab)|future (campaign|project|partnership|collab)/i.test(t)?"I hope you're having a great week! I wanted to follow up and see if you have any upcoming campaigns that would be a good fit. I would love to work together again!\n\nLooking forward to hearing from you!"
   :"I hope you're having a great week! I wanted to follow up on my last email and see if you're still interested in working together. Please let me know if you need any additional information from me.\n\nLooking forward to hearing from you!";
  return `Hi ${m[1]||nm||"there"},\n\n${mid}\n\nBest,\nKatie`}
-function quietR(id){const q=MAILT&&(QUIET.items||[]).find(x=>x.id===id);if(!q||Date.now()-Date.parse(q.at)<7*864e5)return null;const text=quietDraft(q);return text?{text,last:q.last,at:q.at,q}:null}
+function quietR(id){if(isPitchThread(id))return null;const q=MAILT&&(QUIET.items||[]).find(x=>x.id===id);if(!q||Date.now()-Date.parse(q.at)<7*864e5)return null;const text=quietDraft(q);return text?{text,last:q.last,at:q.at,q}:null}
 const quietList=()=>MAILT?(QUIET.items||[]).filter(q=>emR(q.id).q&&emReady(q.id)):[];
 async function loadQuiet(){if(!MAILT||loadQuiet.on||Date.now()-(QUIET.at||0)<6*36e5||Date.now()-(loadQuiet.try||0)<30*6e4)return;loadQuiet.on=true;loadQuiet.try=Date.now();
  const j=await mailAct("quiet",{});loadQuiet.on=false;if(!j.ok||!Array.isArray(j.items))return;QUIET={at:Date.now(),items:j.items};try{localStorage.setItem("kcc_quiet",JSON.stringify(QUIET))}catch(e){}
@@ -1572,15 +1572,52 @@ function bindPitch(){document.querySelectorAll("[data-pit]").forEach(x=>{const b
   if(!j.ok){unarm(b,"Send pitch");toast(PITERR[j.error]||mailErr(j.error));return}
   delete PED[brand];savePED();const n=notes();n.pit={...(n.pit||{}),[brand]:{to,at:new Date().toISOString()}};await saveNotes(n);await put("done",{...doneMap(),["p-"+brand]:stamp()});render();toast("Pitch sent.")}})}
 
+// ---------- Pitch follow-ups. Status comes from pitchlog (checked twice a day), drafts from pitchfollow. She taps Send twice; one follow-up per pitch. ----------
+const PLOG=()=>((D.pitchlog||{}).items||[]).filter(x=>x&&x.id),PFOL=x=>((D.pitchfollow||{}).items||{})[x.id]||{};
+const pfId=x=>{try{return /^[0-9a-f]{8,16}$/.test(x.thread||"")?BigInt("0x"+x.thread).toString():""}catch(e){return""}};
+const pfOpen=x=>["sent","auto","bounced"].includes(x.status),pfMark=x=>(notes().pfu||{})[x.id]||null;
+// About a week after the pitch, on a Tuesday to Friday.
+function pfOn(x){const f=PFOL(x);if(f.on)return f.on;const d=pd(x.sent);if(!d)return"";d.setDate(d.getDate()+7);while([0,1,6].includes(d.getDay()))d.setDate(d.getDate()+1);return isoD(d)}
+const pfText=x=>PFOL(x).text||`Hi ${x.brand.replace(/\s*\(.*$/,"")} team,\n\nI hope you're having a great week! I wanted to follow up on my idea from ${fmtD(x.sent)}. I would love to work together, and I'm happy to send over my media kit and rates!\n\nIf there is a better person to talk to, could you please point me their way?\n\nBest,\nKatie`;
+const pfReady=()=>PLOG().filter(x=>pfOpen(x)&&!pfMark(x)&&!PFOL(x).hold&&pfId(x)&&daysFrom(pfOn(x))<=0).sort((a,b)=>pfOn(a).localeCompare(pfOn(b)));
+const isPitchThread=id=>PLOG().some(x=>pfOpen(x)&&pfId(x)===id);
+const pfNorm=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+// The pitch card for a brand she already pitched another way shows that instead of a second send button.
+const pfFor=c=>{const b=pfNorm(c.brand);return PLOG().find(x=>!PFOL(x).fresh&&(PFOL(x).card===c.brand||pfNorm(x.brand).startsWith(b)))};
+const PFERR={early:"It's too soon. Wait about a week after the pitch.",answered:"They wrote back. Check your inbox first.",replied:"You already followed up on this one.",noreply:"There's no good address to follow up with.",gone:"That pitch isn't in Gmail anymore."};
+const PFST={replied:["g","They answered"],paid:["g","Paid offer"],gifted:["t","Product or commission only"],declined:["t","Not now"]};
+function pfCard(x){const id=pfId(x),key="fu-"+x.id,e=PED["fu:"+x.id]||{},T=THREADS[id];
+ return `<div class="card"><h3>${esc(x.brand)}</h3><div class="muted" style="margin-top:4px">Pitched ${fmtD(x.sent)}. ${x.status==="auto"?"Only an automatic reply.":x.status==="bounced"?"It bounced.":"No answer."}</div>${x.note?`<div class="muted" style="font-size:14px;margin-top:4px">${esc(x.note)}</div>`:""}
+ <details class="reply" data-k="${key}"${OPEN[key]?" open":""}><summary>${ico("mail")}Follow-up ready to send</summary><div class="em" data-fu="${esc(x.id)}"><div class="muted" style="font-size:14px;margin-top:8px">Goes to the same people, in the same email: ${esc(x.subject||"")}</div><div class="thr">${T&&T.open?threadHtml(T):""}</div>
+ <textarea data-futext aria-label="Follow-up to ${esc(x.brand)}" maxlength="6000" style="min-height:210px">${esc("t"in e?e.t:pfText(x))}</textarea>
+ <div class="links">${MAILT?`<button class="btn p" data-fusend>Send follow-up</button><button class="btn" data-furead>${T&&T.open?"Hide pitch":"Read my pitch"}</button>`:`<button class="btn p" data-mconnect>Connect my email to send</button>`}<button class="btn" data-fuskip>Skip</button></div></div></details></div>`}
+function vFollow(){const L=PLOG();if(!L.length)return"";const R=pfReady(),H=L.filter(x=>PFST[x.status]),W=L.filter(x=>pfOpen(x)&&!R.includes(x)).sort((a,b)=>pfOn(a).localeCompare(pfOn(b)));
+ const row=(x,r)=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="row"><b style="min-width:0">${esc(x.brand)}</b>${r}</div>${x.note?`<div class="muted" style="font-size:14px;margin-top:3px">${esc(x.note)}</div>`:""}</div>`;
+ const w=x=>{const m=pfMark(x),f=PFOL(x);return m?`<span class="pill ${m.v==="r"?"g":"t"}">${m.v==="r"?"Followed up "+fmtD(m.at.slice(0,10)):"Skipped"}</span>${m.v==="x"?` <button class="lnk" data-fuundo="${esc(x.id)}">Undo</button>`:""}`:f.hold?`<span class="pill t">No follow-up</span>`:`<span class="pill t">Follow up ${fmtD(pfOn(x))}</span>`};
+ return `<div class="muted" style="margin:0 2px 10px">${L.length} pitches sent, ${H.length} answered.${!R.length&&W.some(x=>!pfMark(x)&&!PFOL(x).hold)?` Next follow-ups: ${fmtD(pfOn(W.find(x=>!pfMark(x)&&!PFOL(x).hold)))}.`:""}</div>`
+ +(R.length?fold("pf-ready","Follow up now",R.map(pfCard).join(""),R.length,true):"")
+ +(H.length?fold("pf-heard","Heard back",H.map(x=>row(x,`<span class="pill ${PFST[x.status][0]}">${PFST[x.status][1]}${x.status==="paid"&&+x.fee?" $"+(+x.fee).toLocaleString("en-US"):""}</span>`)).join(""),H.length,false):"")
+ +(W.length?fold("pf-wait","Waiting on them",W.map(x=>row(PFOL(x).hold?{...x,note:PFOL(x).hold}:x,w(x))).join(""),W.length,false):"")}
+async function pfSet(id,v){const n=notes(),m={...(n.pfu||{})};if(v)m[id]={v,at:new Date().toISOString()};else delete m[id];n.pfu=m;await saveNotes(n);render()}
+function bindFollow(){document.querySelectorAll("[data-fuundo]").forEach(b=>b.onclick=()=>pfSet(b.dataset.fuundo,""));
+ document.querySelectorAll("[data-fu]").forEach(el=>{const x=PLOG().find(y=>y.id===el.dataset.fu);if(!x)return;const id=pfId(x),k="fu:"+x.id,ta=el.querySelector("[data-futext]"),b=el.querySelector("[data-fusend]"),rd=el.querySelector("[data-furead]");
+  ta.oninput=()=>{PED[k]={t:ta.value};savePED();if(b&&b.dataset.armed)unarm(b,"Send follow-up")};
+  el.querySelector("[data-fuskip]").onclick=e=>{if(armed(e.currentTarget,"Tap again to skip"))pfSet(x.id,"x")};
+  if(rd)rd.onclick=async()=>{const T0=THREADS[id];if(T0&&T0.open){T0.open=false;render();return}rd.disabled=true;rd.textContent="Opening…";const T=await getThread(id,true);if(T.error){rd.disabled=false;rd.textContent="Read my pitch";toast(mailErr(T.error));return}T.open=true;render()};
+  if(b)b.onclick=async()=>{const text=ta.value.trim();if(!text){toast("Write a message first.");return}if(/\[[^\]\n]{2,60}\]/.test(text)){toast(MAILERR.blank);return}
+   if(!armed(b,"Tap again to send to "+x.brand))return;clearTimeout(b._t);b.disabled=true;b.textContent="Sending…";const j=await mailAct("follow",{id,text});
+   if(!j.ok){unarm(b,"Send follow-up");toast(PFERR[j.error]||mailErr(j.error));if(j.error==="replied")pfSet(x.id,"r");return}
+   delete PED[k];savePED();await pfSet(x.id,"r");toast("Follow-up sent.")}})}
+
 function vPitch(){const p=D.pitch||[];
  return `<h1 style="margin:6px 0 4px">Pitch</h1>
- ${typeof D.pitchNote==="string"?`<p class="muted" style="margin:4px 2px 12px">${esc(D.pitchNote)}</p>`:`<div style="height:12px"></div>`}${vLookup()}${vPeers()}${vKit()}
+ ${typeof D.pitchNote==="string"?`<p class="muted" style="margin:4px 2px 12px">${esc(D.pitchNote)}</p>`:`<div style="height:12px"></div>`}${vFollow()}${vLookup()}${vPeers()}${vKit()}
  
- ${(()=>{const cats=[...new Set(p.map(x=>x.cat))];const card=x=>{const id="p-"+x.brand,on=!!doneMap()[id];return `<div class="card"><div class="row"><h3>${esc(x.brand)}</h3><span class="pill t">${esc(x.cat)}</span></div>
+ ${(()=>{const cats=[...new Set(p.map(x=>x.cat))];const card=x=>{const id="p-"+x.brand,was=pfFor(x),on=!!doneMap()[id]||!!was;return `<div class="card"><div class="row"><h3>${esc(x.brand)}</h3><span class="pill t">${esc(x.cat)}</span></div>
  <div class="muted" style="margin-top:4px">${esc(x.why)} · ${esc(x.pay)}</div><div style="margin-top:8px;font-size:14.5px"><b>Next:</b> ${esc(x.next)}</div>${x.reach?`<div class="muted" style="font-size:13px;margin-top:6px">${esc(x.reach)}</div>`:""}
  ${(()=>{const m=(notes().pit||{})[x.brand];return m?`<div class="muted" style="font-size:14px;margin-top:6px;overflow-wrap:anywhere">Sent to ${esc(m.to)} ${agoTxt(m.at)}.</div>`:""})()}
- ${x.email&&x.draft?on?"":vPitchSend(x):x.draft?`<details style="margin-top:8px"><summary class="hint">Draft pitch</summary><div class="draft">${esc(x.draft)}</div></details>`:""}
- <div class="links">${x.draft&&!x.email&&!/^No pitch needed/.test(x.draft)?`<button class="btn" data-pcopy="${esc(x.brand)}">Copy pitch</button>`:""}${/^https:\/\//.test(x.link||"")?`<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:""}<button class="btn${on?" p":""}" data-done="${esc(id)}">${on?"Pitched":"Mark pitched"}</button></div></div>`};return cats.map((c,i)=>{const xs=p.filter(x=>x.cat===c);return fold("p-"+slug(c),esc(c),xs.map(card).join(""),xs.filter(x=>!doneMap()["p-"+x.brand]).length,i===0)}).join("")})()}`}
+ ${was?`<div class="muted" style="font-size:14px;margin-top:6px">You pitched them ${fmtD(was.sent)}. The follow-up is above.</div>`:""}${x.email&&x.draft?on?"":vPitchSend(x):x.draft?`<details style="margin-top:8px"><summary class="hint">Draft pitch</summary><div class="draft">${esc(x.draft)}</div></details>`:""}
+ <div class="links">${x.draft&&!x.email&&!/^No pitch needed/.test(x.draft)?`<button class="btn" data-pcopy="${esc(x.brand)}">Copy pitch</button>`:""}${/^https:\/\//.test(x.link||"")?`<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:""}${was?"":`<button class="btn${on?" p":""}" data-done="${esc(id)}">${on?"Pitched":"Mark pitched"}</button>`}</div></div>`};return cats.map((c,i)=>{const xs=p.filter(x=>x.cat===c);return fold("p-"+slug(c),esc(c),xs.map(card).join(""),xs.filter(x=>!doneMap()["p-"+x.brand]&&!pfFor(x)).length,i===0)}).join("")})()}`}
 
 function settings(){const last=Object.values(UPD).sort().pop()||"";
  const el=document.createElement("div");el.className="sheet";el.innerHTML=`<div class="pane"><h3>Settings</h3>
@@ -1719,7 +1756,7 @@ function render(){if(!D)return;
  const cm=$("#clearMine");if(cm)cm.onclick=()=>{put("mytasks",(D.mytasks||[]).filter(m=>!m.done));render()};
  $("#gear").onclick=settings;
  $("#find").onclick=searchSheet;
- bindMail(document.getElementById("app"));bindPitch();bindShop();
+ bindMail(document.getElementById("app"));bindPitch();bindFollow();bindShop();
  document.querySelectorAll("[data-con]").forEach(b=>b.onclick=()=>conSheet(b.dataset.con));
  document.querySelectorAll("[data-alon]").forEach(b=>b.onclick=()=>alertsOn(b));
  document.querySelectorAll("[data-alno]").forEach(b=>b.onclick=()=>{saveAL({no:1});render();toast("You can turn them on in Settings.")});
@@ -1801,6 +1838,7 @@ if(PREVIEW){QUIET={at:0,items:[]};INV={};setTimeout(loadQuiet);const w=+(new URL
   D.deadlines.push({id:"dl-nope",date:day(5),what:"Nopeco: video window opens",brand:"Nopeco"},{id:"dl-glow",date:day(3),what:"Glowly: post due",brand:"Glowly"},{id:"dl-gift",date:day(2),what:"LMNT: box ships",do:"Tell LMNT when their box arrives",brand:"LMNT"},{id:"dl-allara-reel",date:day(3),what:"Allara: finished Reel 1 due",do:"Film and send Allara's Reel 1",brand:"Allara Health"});
   D.done={...(D.done||{}),c:new Date().toISOString()};}
  {const old=D.today[3];old.link="https://mail.google.com/#all/thread-f:11111";D.notes={...(D.notes||{}),em:{11111:{v:"r",at:"2026-12-22T01:00:00Z",last:"1",side:"n"}}};old.about="A calorie and food tracking app. They're offering $60 per Reel.";D.inbox[0].about="Makes the AirBeam hair tool. They're offering a paid collab, amount not stated.";D.inbox[0].link="https://mail.google.com/#all/thread-f:22222";D.emreplies={at:"2026-12-22T00:00:00Z",items:{11111:{last:"1",why:"Asks once for their real top number.",text:"Hi Maria,\n\nThanks for being upfront about it.\n\nWhat's the most your team could do as a flat fee for one Reel?\n\nBest,\nKatie"},22222:{last:"1",why:"Counters at $800 for both.",text:"Hi Hazel,\n\nFor two videos, my rate is $800 total.\n\nBest,\nKatie",no:{why:"Declines and leaves the door open.",text:"Hi Hazel,\n\nThank you so much for thinking of me! I'm going to pass on this one, but I'd love to work together in the future.\n\nBest,\nKatie"}}}};
+  {const ago=n=>isoD(new Date(Date.now()-n*864e5));D.pitchlog={at:new Date().toISOString(),items:[{id:"p-s1",brand:"Sample Snacks",sent:ago(12),status:"sent",thread:"1a2b3c4d5e6f7a8b",subject:"A snack idea"},{id:"p-s2",brand:"Sample Shades (agency)",sent:ago(11),status:"auto",note:"Back Monday",thread:"1a2b3c4d5e6f7a8c",subject:"Beach day"},{id:"p-s3",brand:"Sample Bottles",sent:ago(2),status:"sent",thread:"1a2b3c4d5e6f7a8d",subject:"Water"},{id:"p-s4",brand:"Sample Rings",sent:ago(10),status:"auto",thread:"1a2b3c4d5e6f7a8e",subject:"Sleep"},{id:"p-s5",brand:"Sample Washer",sent:ago(9),status:"declined",note:"Nothing right now; she's on their list",thread:"1a2b3c4d5e6f7a8f",subject:"Re: Washer"}]};D.pitchfollow={items:{"p-s1":{text:"Hi Sam,\n\nHappy New Year! I wanted to follow up on my snack idea.\n\nBest,\nKatie"},"p-s4":{hold:"This inbox only answers media.",fresh:true}}}}
   D.links=[{t:"Social Media folder",d:"Google Drive",u:"https://drive.google.com/"},{t:"Media kit",d:"Canva",u:"https://www.canva.com/"}];
   mailAct=async(route,b)=>route==="recent"?{ok:true,items:[{id:"33333",from:"Jasmine Wu",subject:"Collaboration opportunity: Grownsy x Katie Young",at:new Date(Date.now()-864e5).toISOString(),unread:true},{id:"22222",from:"Hazel S",subject:"TYMO AIRBEAM 2026 Paid collaboration",at:new Date(Date.now()-2*864e5).toISOString()}]}
    :route==="thread"?{ok:true,subject:"Sample",last:"1",to:["brand@example.com"],cc:[],replied:false,noreply:false,messages:[{me:false,name:"Brand",at:new Date(Date.now()-3*864e5).toISOString(),text:"Hi Katie,\n\nWe love your page!",files:[]},{me:true,name:"Katie",at:new Date(Date.now()-2*864e5).toISOString(),text:"Tell me more!",files:[]},{me:false,name:"Brand",at:new Date(Date.now()-864e5).toISOString(),text:"Our offer is $200 for two videos.",files:["brief.pdf"]}]}

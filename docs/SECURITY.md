@@ -15,7 +15,7 @@ The Supabase address and its public ("anon" or "publishable") key are in the pag
 | Data | Who can read it | Who can change it |
 |---|---|---|
 | Public rows of `app_content`, and `mc_items` and `mc_timeline` | Anyone | AI and scheduled tasks, through the Supabase connector. From a phone, only `otd_check`, which ticks an existing to-do. |
-| Bedtime Library voices, names and dates (`private.bedtime_voice`, `private.bedtime_cfg`; same passcode as Katie HQ) | Only a database function that checks the passcode first | The same functions. A new take never erases the old one. |
+| Bedtime Library voices, names and dates (`private.bedtime_voice`, `private.bedtime_home` (hellos and photos sent to Dad), `private.bedtime_cfg`; same passcode as Katie HQ) | Only a database function that checks the passcode first | The same functions. A new take never erases the old one. |
 | Charleston Life's days-until-home settings (`app_content` row `charleston-life-away`, not public) | Only the database function `cl_away`. It gives anyone the days left, the clock difference and the call hours, never the dates or the time zone's name. | AI, through the Supabase connector |
 | Poland Lift, Katie HQ, Family Tree | Only a database function that checks the key or passcode first | The same functions |
 | Photos, alert phones and other private pieces | Server only, in the `private` schema or Vault | Server only |
