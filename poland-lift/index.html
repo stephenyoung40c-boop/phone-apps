@@ -14,7 +14,7 @@
 <link rel="icon" href="/apple-touch-icon.png">
 <title>Poland Lift</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* VOICE: a gym whiteboard that already did the math; terse, sure, no clutter.
    IDEA: the loaded barbell. Today's top weight is shown as plates on a bar.
@@ -89,7 +89,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left}
 th{font-size:13px;color:var(--mut);font-weight:600}
 td.r,th.r{text-align:right;white-space:nowrap}
-.sync{font-size:12px;color:var(--mut);text-align:center;margin-top:6px}
+.sync{max-width:560px;margin:0 auto;padding:12px 14px 0;display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:1.35;color:var(--mut)}
+.sync:before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.sync.ok:before{background:var(--grn)}.sync.here,.sync.warn{color:var(--ink)}.sync.here:before,.sync.warn:before{background:var(--yel)}.sync.warn{font-weight:600}.sync.bad{color:var(--dnc);font-weight:700}.sync.bad:before{background:var(--red)}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--grn);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;display:none;max-width:92vw;text-align:center}
 .toast.on{display:block}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -123,6 +125,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 </style>
 </head>
 <body>
+<div class="sync wait" id="sync" role="status"></div>
 <div class="wrap" id="app"><h1>Poland Lift</h1><p class="sub">Loading your program…</p></div>
 <div class="timer" id="timer"><div><span class="big" id="tleft">1:30</span><button type="button" id="tplus">+30 s</button><button type="button" id="tskip">Done</button></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -228,52 +231,175 @@ const parseT=v=>{v=String(v||"").trim();if(!v)return null;if(v.includes(":")){co
 const rid=()=>Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-/* ---------- local store + db sync ---------- */
-const blank=()=>({state:{week:1,weekStart:null,done:{},e1:{},e1h:{},acc:{},unit:"lb",aftDate:"2027-06-07",goals:{},updatedAt:0},coach:null,logs:{},aft:{},plan:null,note:"",pending:[]});
-let L;try{L=Object.assign(blank(),JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){L=blank()}
+/* ---------- local store + db sync ----------
+   Every change is written to this phone first (localStorage, plus a second copy in IndexedDB), then queued in L.pending and sent.
+   L.base holds what the database last had for the records that change; L.ver is each record's fingerprint. A send lands only if the
+   database still has that fingerprint. Otherwise the two are merged, so a change made somewhere else is never overwritten. */
+const blank=()=>({state:{week:1,weekStart:null,done:{},e1:{},e1h:{},acc:{},unit:"lb",aftDate:"2027-06-07",goals:{},updatedAt:0},coach:null,logs:{},aft:{},plan:null,note:"",pending:[],base:{},ver:{}});
+const shape=o=>{const l=Object.assign(blank(),o&&typeof o==="object"?o:{});if(!Array.isArray(l.pending))l.pending=[];return l};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+let L,lastRaw=lsGet(LS),lsGood=false,okL=true,okD=true,idbOK=null,N=+lsGet(LS+"_n")||0,quiet=0;
+try{L=shape(JSON.parse(lastRaw||"{}"));lsGood=!!lastRaw}catch(e){L=blank();lsSet(LS+"_bad",lastRaw)}
+let draft=null;try{draft=JSON.parse(lsGet(LS+"_draft")||"null")}catch(e){}
 const S=()=>L.state;
-const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(L))}catch(e){}};
 const SB="https://mazzewarqaggymzjbnll.supabase.co",SBK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1henpld2FycWFnZ3ltempibmxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2MjQ2MjgsImV4cCI6MjA5OTIwMDYyOH0.azsdRl514nmyO5z7i1H7gJ1fvn8rFSVuI7URjn11SJE";
-let KEY="";try{KEY=localStorage.getItem("polandlift_k")||"";const m=location.hash.match(/k=([A-Za-z0-9]+)/);if(m){KEY=m[1];localStorage.setItem("polandlift_k",KEY);history.replaceState(null,"",location.pathname)}}catch(e){}
-const rpc=(fn,body)=>{const ac=typeof AbortController!=="undefined"?new AbortController():null,to=setTimeout(()=>ac&&ac.abort(),10000);
- return fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",signal:ac?ac.signal:undefined,headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>{clearTimeout(to);if(!r.ok)throw new Error("http "+r.status);return r.json()},e=>{clearTimeout(to);throw e})};
-const waitMsg=()=>{const n=L.pending.length;return n?`Saved on this phone. ${n} change${n>1?"s":""} will sync when you have signal.`:"Saved on this phone."};
-let DB=null,badKey=false,syncMsg=KEY?waitMsg():"Not synced. Enter your sync key in Settings.";
-function put(path,data){
- const[c,id]=path.split("/");
- if(path==="state/coach")L.coach=data;else if(c==="state")L.state=data;else if(c==="log")L.logs[id]=data;else if(c==="aft")L.aft[id]=data;else if(path==="notes/stephen")L.note=data.text;
- L.pending=L.pending.filter(p=>p.path!==path);L.pending.push({path,data});saveLocal();flush();
+let KEY=lsGet("polandlift_k")||"";try{const m=location.hash.match(/k=([A-Za-z0-9]+)/);if(m){KEY=m[1];lsSet("polandlift_k",KEY);history.replaceState(null,"",location.pathname)}}catch(e){}
+/* the second copy: survives a damaged or missed localStorage write */
+const idb=(()=>{let h=null,busy=false,more=false;
+ const open=()=>h||(h=new Promise((ok,no)=>{const r=indexedDB.open("polandlift",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>{h=null;no(r.error)}}));
+ const get=async()=>{const d=await open();return new Promise((ok,no)=>{const r=d.transaction("kv").objectStore("kv").get("all");r.onsuccess=()=>ok(r.result?JSON.parse(r.result):null);r.onerror=()=>no(r.error)})};
+ const write=async()=>{if(busy){more=true;return}busy=true;
+  try{do{more=false;const d=await open(),v=JSON.stringify({n:N,L,draft,k:KEY});
+   await new Promise((ok,no)=>{const t=d.transaction("kv","readwrite",{durability:"strict"});t.objectStore("kv").put(v,"all");t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}while(more);idbOK=true}
+  catch(e){idbOK=false;h=null}
+  busy=false;paint()};
+ return{get,write}})();
+function saveLocal(){
+ const raw=lsGet(LS);if(raw&&raw!==lastRaw){try{absorb(shape(JSON.parse(raw)))}catch(e){}} /* another window of the app saved since */
+ const v=JSON.stringify(L);okL=lsSet(LS,v);N++;if(okL)lastRaw=v;if(okL&&okD)lsSet(LS+"_n",N)
+ idb.write();
 }
-let flushing=false;
-async function flush(){
- if(!DB||flushing){if(!DB&&KEY&&!badKey){syncMsg=waitMsg();const el=$("#sync");if(el)el.textContent=syncMsg}return}flushing=true;
- try{while(L.pending.length){const p=L.pending[0];await rpc("lift_put",{k:KEY,p:p.path,d:p.data});L.pending.shift();saveLocal()}syncMsg="Synced"}
- catch(e){DB=null;syncMsg=waitMsg()}
- flushing=false;const el=$("#sync");if(el)el.textContent=syncMsg;
+/* a finished workout's draft is only cleared once the workout itself is stored; the count only moves when both are, so a gap is seen on the next open */
+function saveDraft(){if(!okL)saveLocal();if(draft||okL)okD=lsSet(LS+"_draft",JSON.stringify(draft));N++;if(okL&&okD)lsSet(LS+"_n",N);idb.write();paint()}
+
+/* comparing and merging */
+const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+const canon=x=>Array.isArray(x)?"["+x.map(v=>canon(v===undefined?null:v)).join()+"]":isObj(x)?"{"+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+canon(x[k])).join()+"}":JSON.stringify(x)??"null";
+const same=(a,b)=>canon(a)===canon(b);
+/* b: what both started from, m: this phone, t: the database. If both changed it, `mine` decides. */
+const pick=(b,m,t,mine)=>same(m,t)||same(t,b)?m:same(m,b)?t:mine?m:t;
+const mergeKeys=(b,m,t,f)=>{const o={};b=b||{};m=m||{};t=t||{};new Set([...Object.keys(t),...Object.keys(m)]).forEach(k=>{const v=f(b[k],m[k],t[k],k);if(v!==undefined)o[k]=v});return o};
+function mergeState(b,m,t){
+ b=b||{};const nm=(+m.updatedAt||0)>=(+t.updatedAt||0),later=(x,y)=>String((x||{}).at||"")>=String((y||{}).at||"");
+ const o=mergeKeys(b,m,t,(bv,mv,tv,k)=>
+  k==="acc"?mergeKeys(bv,mv,tv,(x,y,z)=>pick(x,y,z,later(y,z))):
+  k==="e1h"?mergeKeys({},mv,tv,(x,y,z)=>{const seen=new Set(),a=[...(z||[]),...(y||[])].filter(r=>{const c=canon(r);return!seen.has(c)&&seen.add(c)});a.sort((p,q)=>String(p[0]).localeCompare(String(q[0])));while(a.length>80)a.splice(1,1);return a}):
+  ["e1","e1a","goals","anchor"].includes(k)&&(isObj(mv)||isObj(tv))?mergeKeys(bv,mv,tv,(x,y,z)=>pick(x,y,z,nm)):pick(bv,mv,tv,nm));
+ /* a max set outside the app always comes through; normMax then starts from it */
+ for(const k in t.e1||{}){const ta=(t.e1a||{})[k];if(b.e1?t.e1[k]!==b.e1[k]&&ta===(b.e1a||{})[k]:ta!=null&&t.e1[k]!==ta)o.e1[k]=t.e1[k]}
+ /* the week and its ticks belong together */
+ if(m.week===t.week)o.done=mergeKeys(b.week===m.week?b.done:{},m.done,t.done,(x,y,z)=>pick(x,y,z,nm));
+ else{const w=b.week!=null&&m.week===b.week?t:b.week!=null&&t.week===b.week?m:m.week>t.week?m:t;o.week=w.week;o.done=clone(w.done||{});o.weekStart=w.weekStart??null}
+ if(m.week===t.week&&m.weekStart&&t.weekStart)o.weekStart=m.weekStart<t.weekStart?m.weekStart:t.weekStart;
+ if(plan().sessions.every(x=>o.done[x.id])){o.week++;o.done={};o.weekStart=null}
+ o.updatedAt=Math.max(+m.updatedAt||0,+t.updatedAt||0)+1;
+ return o;
 }
-async function connect(){
- if(!KEY){render();return}
- try{
-  const all=await rpc("lift_get",{k:KEY});DB=true;badKey=false;
-  const has=p=>L.pending.some(x=>x.path===p);
-  const st=all["state/main"];
-  if(st){if((+st.updatedAt||0)>(+S().updatedAt||0)&&!has("state/main"))L.state=Object.assign(blank().state,clone(st))}
-  const co=all["state/coach"];if(co&&!has("state/coach")&&(+co.updatedAt||0)>=(+(L.coach||{}).updatedAt||0))L.coach=clone(co);else if(L.coach&&!has("state/coach")&&(+L.coach.updatedAt||0)>(+(co||{}).updatedAt||0))L.pending.push({path:"state/coach",data:L.coach});
-  L.plan=all["plan/current"]&&validPlan(all["plan/current"])?clone(all["plan/current"]):null;
-  const nt=all["notes/stephen"];if(nt&&!has("notes/stephen"))L.note=String(nt.text||"");
-  for(const k in all){const[c,id]=k.split("/");if(c==="log"&&!has(k))L.logs[id]=clone(all[k]);else if(c==="aft"&&!has(k))L.aft[id]=clone(all[k])}
-  if(!st&&!has("state/main"))L.pending.push({path:"state/main",data:S()});
-  else if(st&&(+S().updatedAt||0)>(+st.updatedAt||0)&&!has("state/main"))L.pending.push({path:"state/main",data:S()});
-  for(const id in L.logs)if(!all["log/"+id]&&!has("log/"+id))L.pending.push({path:"log/"+id,data:L.logs[id]});
-  for(const id in L.aft)if(!all["aft/"+id]&&!has("aft/"+id))L.pending.push({path:"aft/"+id,data:L.aft[id]});
-  syncMsg="Synced";saveLocal();
- }catch(e){DB=null;if(String(e.message).includes("http 4")){badKey=true;syncMsg="Sync key not recognized. Check it in Settings."}else syncMsg=waitMsg()}
- if(view!=="session")render();else{const el=$("#sync");if(el)el.textContent=syncMsg}flush();
+function mergeCoach(b,m,t){
+ b=b||{};const nm=(+m.updatedAt||0)>=(+t.updatedAt||0),by=x=>Object.fromEntries(((x||{}).gyms||[]).map(g=>[g.id,g]));
+ return Object.assign(mergeKeys(b,m,t,(x,y,z)=>pick(x,y,z,nm)),{gyms:Object.values(mergeKeys(by(b),by(m),by(t),(x,y,z)=>pick(x,y,z,nm))),updatedAt:Math.max(+m.updatedAt||0,+t.updatedAt||0)+1});
 }
-window.addEventListener("online",()=>{if(DB)flush();else connect()});
-setInterval(()=>{if(L.pending.length&&navigator.onLine!==false){if(DB)flush();else if(KEY&&!badKey)connect()}},60000);
-try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(DB)flush();if(view!=="session")connect()}});
+const mergeNote=(m,t)=>{const a=String(t.text||""),b=String(m.text||"");return a.includes(b)?t:b.includes(a)?m:{...m,text:b+"\n\n"+a}};
+/* one finished workout, two versions: the phone never edits a workout after saving it, so the database copy is a later correction. It counts; the phone's copy is kept inside it as `alt`, which nothing adds up. */
+function mergeLog(m,t){
+ const bare=x=>{const{alt,...r}=x;return r},alts=[...(t.alt||[])];
+ [...(m.alt||[]),bare(m)].forEach(x=>{if(!same(x,bare(t))&&!alts.some(y=>same(x,y)))alts.push(x)});
+ return alts.length?{...t,alt:alts}:t;
+}
+
+/* records by path */
+const pend=path=>L.pending.find(p=>p.path===path);
+const norm=(path,d)=>path==="state/main"?Object.assign(blank().state,clone(d)):clone(d);
+const held=path=>path==="state/main"||path==="state/coach"||path==="notes/stephen"; /* records that change, so they need a base to merge from */
+function getRec(path){const[c,id]=path.split("/");return path==="state/main"?L.state:path==="state/coach"?L.coach:c==="log"?L.logs[id]:c==="aft"?L.aft[id]:(pend(path)||{}).data}
+function setRec(path,d){const[c,id]=path.split("/");if(path==="state/main")L.state=d;else if(path==="state/coach")L.coach=d;else if(c==="log")L.logs[id]=d;else if(c==="aft")L.aft[id]=d;else if(path==="notes/stephen")L.note=String(d.text||"")}
+function queue(path,data){const o=pend(path);L.pending=L.pending.filter(p=>p!==o);L.pending.push({path,data,at:(o&&o.at)||Date.now()})}
+function put(path,data){setRec(path,data);queue(path,data);if(!quiet){saveLocal();sync()}}
+function adopt(path,t,v){t=norm(path,t);setRec(path,t);L.ver[path]=v;if(held(path))L.base[path]=clone(t)}
+/* the database has a version this phone hasn't seen, and the phone has a change of its own */
+function meet(path,t,v){
+ t=norm(path,t);const p=pend(path),m=getRec(path),b=L.base[path];
+ const out=!m||same(m,t)?t:path==="state/main"?mergeState(b,m,t):path==="state/coach"?mergeCoach(b,m,t):path==="notes/stephen"?mergeNote(m,t):mergeLog(m,t);
+ adopt(path,t,v);
+ L.pending=L.pending.filter(x=>x!==p);
+ if(!same(out,t)){const d=clone(out);setRec(path,d);L.pending.push({path,data:d,at:(p&&p.at)||Date.now()})}
+}
+/* take in everything the database has */
+function take(all){
+ L.pending.forEach(p=>{delete p.no});
+ const pl=all["plan/current"];L.plan=pl&&validPlan(pl.d)?clone(pl.d):null;
+ for(const path in all){const{d:t,v}=all[path],c=path.split("/")[0];if(!isObj(t)||!(held(path)||c==="log"||c==="aft"))continue;
+  const p=pend(path),m=getRec(path);
+  if(p){if(L.ver[path]!==v)meet(path,t,v);continue}
+  if(c==="log"||c==="aft"||path==="notes/stephen"||!m)adopt(path,t,v);
+  else if(L.ver[path]===v&&same(m,L.base[path]))continue;
+  else if(L.base[path]?!same(m,L.base[path]):(+m.updatedAt||0)>(+t.updatedAt||0))meet(path,t,v);
+  else adopt(path,t,v)}
+ for(const id in L.logs)if(!all["log/"+id]&&!pend("log/"+id))queue("log/"+id,L.logs[id]);
+ for(const id in L.aft)if(!all["aft/"+id]&&!pend("aft/"+id))queue("aft/"+id,L.aft[id]);
+ ["state/main","state/coach"].forEach(path=>{const m=getRec(path);if(m&&m.updatedAt&&!all[path]&&!pend(path))queue(path,m)});
+}
+/* take in another copy of this phone's own store: a second window, or the IndexedDB copy */
+function absorb(o){
+ ["logs","aft"].forEach(k=>{for(const id in o[k])if(!L[k][id])L[k][id]=o[k][id]});
+ const mine=pend("state/main"),st=o.state||{};let ch=false;
+ if((+st.updatedAt||0)>(+S().updatedAt||0)&&!same(st,S())){ch=!!mine;L.state=mine?mergeState(L.base["state/main"],S(),norm("state/main",st)):norm("state/main",st)}
+ if(o.coach&&(+o.coach.updatedAt||0)>(+(L.coach||{}).updatedAt||0))L.coach=o.coach;
+ o.pending.forEach(p=>{if(!pend(p.path)){if(p.path==="notes/stephen")L.note=String(p.data.text||"");L.pending.push({...p,data:getRec(p.path)||p.data})}});
+ if(ch)queue("state/main",S());
+ if(!L.plan)L.plan=o.plan;
+ for(const k in o.ver)if(!L.ver[k]){L.ver[k]=o.ver[k];if(o.base[k])L.base[k]=o.base[k]}
+}
+
+/* talking to the database */
+function rpc(fn,body){ /* the time limit covers the whole answer, so a stalled signal can't hold up syncing */
+ const ac=new AbortController();let to;
+ const stop=new Promise((_,no)=>{to=setTimeout(()=>{no(new Error("timeout"));ac.abort()},12000)});
+ const go=fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",signal:ac.signal,headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json"},body:JSON.stringify(body)})
+  .then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok||!isObj(j)){const e=new Error("http "+r.status);e.code=j&&j.code;e.why=j&&j.message;throw e}return j});
+ return Promise.race([go,stop]).finally(()=>clearTimeout(to));
+}
+let DB=null,badKey=false,busy=null,again=false,tries=0,retry=null;
+async function send(){
+ let p,met=0;
+ while((p=L.pending.find(x=>!x.no))){
+  const path=p.path,sent=JSON.stringify(getRec(path)||p.data);let r;
+  try{r=await rpc("lift_push",{k:KEY,p:path,d:JSON.parse(sent),v:L.ver[path]||null})}
+  catch(e){if(e.code!=="P0001")throw e;p.no=String(e.why||"refused");saveLocal();continue} /* the database refuses this one record: keep it, send the rest */
+  if(r.ok===true){L.ver[path]=r.v;if(held(path))L.base[path]=norm(path,JSON.parse(sent));L.pending=L.pending.filter(x=>x!==p)} /* by identity: a change made while this was sending stays queued */
+  else if(r.ok===false&&isObj(r.d)&&++met<6)meet(path,r.d,r.v);
+  else throw new Error("unclear answer");
+  saveLocal();
+ }
+}
+/* one sync at a time. full: also fetch what changed elsewhere */
+function sync(full){
+ if(!KEY||(badKey&&!full)){paint();return Promise.resolve()}
+ if(busy){if(full)again=true;return busy}
+ clearTimeout(retry);let need=full||!DB;
+ busy=(async()=>{
+  for(let first=true;first||again;first=false){
+   if(again){again=false;need=true}
+   try{if(need){const k=KEY,was=canon([L.logs,L.aft,L.state,L.coach,L.plan,L.note]),all=await rpc("lift_pull",{k});if(k!==KEY){again=true;continue}
+     take(all);DB=true;badKey=false;saveLocal();if(was!==canon([L.logs,L.aft,L.state,L.coach,L.plan,L.note]))refresh()}
+    need=false;paint();await send();tries=0}
+   catch(e){DB=null;badKey=e.code==="28000"}
+  }
+  busy=null;paint();
+  if(!badKey&&L.pending.some(p=>!p.no)){clearTimeout(retry);retry=setTimeout(()=>sync(),DB?0:[4,10,20,40,60][Math.min(tries++,4)]*1000)}
+ })();
+ paint();return busy;
+}
+window.addEventListener("online",()=>{tries=0;sync(true)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){tries=0;sync(true)}else idb.write()});
+let kept=null;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(v=>{kept=v}).catch(()=>{})}catch(e){}
+
+/* where his sets are, in words, on every screen */
+function where(){
+ const n=L.pending.length,w=L.pending.filter(p=>p.path.startsWith("log/")).length,open=!!(draft&&draft.items&&draft.items.some(x=>x.sets.some(t=>t.on)));
+ const what=w?`${w} workout${w>1?"s":""}`:n?"Your last change":"";
+ if(!(okL&&okD)&&idbOK!==true&&(n||open))return["bad","Not saved on this phone: its storage is full. "+(open?"Write these sets down.":"Keep the app open until this says Synced.")];
+ const here=open?`This workout is on this phone only until you finish.${w?` So ${w>1?"are":"is"} ${w} earlier one${w>1?"s":""}.`:""}`:n?`${what} ${w>1?"are":"is"} on this phone only.`:"";
+ if(!KEY||badKey)return["warn",(here||"Not synced.")+(badKey?" Sync key not recognized.":" Add your sync key in Settings.")];
+ if(L.pending.some(p=>p.no))return["warn",(here||"")+" The database refused it. Tell Claude."];
+ if(open)return["here",here];
+ if(n){if(busy&&DB)return["wait","Syncing…"];const old=Math.min(...L.pending.map(p=>p.at||Date.now())),d=Date.now()-old>36e5*20?` Waiting since ${new Date(old).toLocaleDateString("en-US",{month:"short",day:"numeric"})}.`:"";return["warn",here+(d||" Syncs when you have signal.")]}
+ return DB?["ok","Synced"]:busy?["wait","Checking…"]:["idle","No signal. Nothing waiting to sync."];
+}
+function paint(){const el=document.getElementById("sync");if(!el)return;const[c,t]=where();if(el.className!=="sync "+c)el.className="sync "+c;if(el.textContent!==t)el.textContent=t}
+/* new data came in: redraw, but never under his fingers */
+let touched=false;
+function refresh(){const a=document.activeElement;if(view==="session"||touched||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return;redraw()}
 function validPlan(p){return p&&Array.isArray(p.sessions)&&p.sessions.length&&p.sessions.every(s=>s&&s.id&&Array.isArray(s.ex))}
 const plan=()=>L.plan||DEF_PLAN;
 const macro=()=>(plan().macro&&plan().macro.length?plan().macro:DEF_PLAN.macro);
@@ -595,16 +721,14 @@ function barSVG(dispW){
 }
 
 /* ---------- views ---------- */
-let view="today",cur=null,draft=null;
-try{draft=JSON.parse(localStorage.getItem(LS+"_draft")||"null")}catch(e){}
-const saveDraft=()=>{try{localStorage.setItem(LS+"_draft",JSON.stringify(draft))}catch(e){}};
+let view="today",cur=null;
 function render(){
  const a=$("#app");
  if(draft&&view==="today")view="session";
  syncBlock();
  a.innerHTML=view==="session"?vSession():view==="plan"?vPlan():view==="aft"?vAFT():view==="log"?vLog():view==="set"?vSet():vToday();
  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===(view==="session"?"today":view)));
- bind();
+ bind();touched=false;paint();readyLine();
 }
 function head(){
  const s=S(),ph=phase(),b=blockOf(s.week);
@@ -613,7 +737,7 @@ function head(){
  return`<div class="top"><div><h1>Week ${s.week}</h1><div class="sub">${ph.peak?"":ph.blk?esc(ph.blk.name)+" · ":"Block "+b+" · "}${esc(tag)}${ck?` · Poland ${esc(ck)}`:""}</div></div>${dl!=null&&dl>=0?`<span class="pill${dl<=28?" red":""}">AFT in ${dl} d</span>`:""}</div>`;
 }
 function syncCard(){
- return`<div class="card"><h2>Sync</h2><label class="l" for="skey">Sync key</label><input class="in" id="skey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(KEY)}"><button class="btn${KEY&&DB?" ghost":""}" type="button" id="saveKey">${KEY&&DB?"Synced · update key":"Save and sync"}</button></div>`;
+ return`<div class="card"><h2>Sync</h2><label class="l" for="skey">Sync key</label><input class="in" id="skey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(KEY)}"><button class="btn${KEY&&DB?" ghost":""}" type="button" id="saveKey">${KEY&&DB?"Update key":"Save and sync"}</button><p class="sub" id="ready" style="margin:10px 0 0"></p></div>`;
 }
 function vToday(){
  const s=S(),nx=nextUp(),aj=adjFor(nx.id),bs=buildSession(nx,"gym",aj),ph0=bs.ph;
@@ -632,7 +756,7 @@ function vToday(){
  const nDone=Object.keys(s.done).length,stale=s.weekStart&&days(s.weekStart,today())>=8&&nDone;
  const setup=needMax?`<div class="card"><h2>Set your starting maxes</h2><p class="sub">A recent heavy set is enough. The app sets every target from these and keeps updating them as you log.</p>${["squat","bench","deadlift"].map(k=>`<div class="set" style="grid-template-columns:76px minmax(0,1fr) minmax(0,1fr)"><b>${LIFTS[k]}</b><div class="fld"><input inputmode="decimal" id="mx-${k}-w" placeholder="${toD(s.e1[k])||""}" aria-label="${LIFTS[k]} weight"><i>${U()}</i></div><div class="fld"><input inputmode="numeric" id="mx-${k}-r" placeholder="reps" aria-label="${LIFTS[k]} reps"><i>reps</i></div></div>`).join("")}<button class="btn ghost" type="button" id="saveMax">Save maxes</button><p class="sub" style="margin-top:10px">Or import your old planner's export in Settings.</p></div>`:"";
  return head()+(!KEY||badKey?syncCard():"")+setup+hero+
-  `<div class="card"><div class="sub" style="margin-bottom:8px">This week · ${nDone} of ${plan().sessions.length} done · tap any to do it instead</div><div class="week">${chips}</div>${stale?`<button class="btn ghost" type="button" id="nextWeek">Move on to week ${s.week+1}</button>`:""}</div><div class="sync" id="sync">${esc(syncMsg)}</div>`;
+  `<div class="card"><div class="sub" style="margin-bottom:8px">This week · ${nDone} of ${plan().sessions.length} done · tap any to do it instead</div><div class="week">${chips}</div>${stale?`<button class="btn ghost" type="button" id="nextWeek">Move on to week ${s.week+1}</button>`:""}</div>`;
 }
 const ARW={up:"▲ Up",down:"▼ Lighter",hold:"= Same",new:"New"};
 const whyLine=x=>x.why?`<div class="why ${x.dir||"hold"}"><i>${ARW[x.dir]||ARW.hold}</i><span>${esc(x.why)}</span></div>`:"";
@@ -657,10 +781,11 @@ function setAdj(f){
  if(view==="session"&&draft){draft.adj=a;rebuildDraft()}
 }
 const mkItems=xs=>xs.map(x=>({...x,sets:x.sets.map(t=>({w:t.w,r:t.r,on:false}))}));
+const newId=(d,sid)=>d+"-"+sid+"-"+rid(); /* set at the start, so finishing the same workout twice can only save it once */
 function startSession(id,mode){
  const sd=plan().sessions.find(x=>x.id===id);if(!sd)return;
  const keep=draft&&draft.sid===id?draft:null,adj=keep&&keep.adj||adjFor(id),bs=buildSession(sd,mode,adj);
- draft={sid:id,mode:bs.mode,adj,wasRough:!!adj.rough,picks:{},date:keep?keep.date:today(),runLog:keep?keep.runLog:{},note:keep?keep.note:"",items:mkItems(bs.items),run:bs.run};
+ draft={id:keep&&keep.id||newId(keep?keep.date:today(),id),sid:id,mode:bs.mode,adj,wasRough:!!adj.rough,picks:{},date:keep?keep.date:today(),runLog:keep?keep.runLog:{},note:keep?keep.note:"",items:mkItems(bs.items),run:bs.run};
  kitOpen=false;saveDraft();view="session";render();window.scrollTo(0,0);
 }
 /* reshape a session that's open: finished sets stay exactly as logged, only what's left changes */
@@ -680,7 +805,7 @@ function mockOffer(){const m=aftBoard().miss.map(r=>r.k).filter(k=>k!=="mdl");if
  return`<button class="btn ghost" type="button" id="mock">Make it an AFT baseline</button><p class="sub" style="margin:8px 0 0">Push-ups, sprint-drag-carry, plank and 2 miles in test order. Fills ${m.length===aftBoard().miss.length?`all ${m.length}`:`${m.length} of the ${aftBoard().miss.length}`} blanks in your projected score.</p>`}
 function startMock(){
  const sd=plan().sessions.find(x=>x.run==="int")||nextUp(),ev=(i,n,t,aft,note)=>({i,n,t,aft,alts:[],rest:300,rl:t==="hold"?"s":"reps",pre:t==="max",sub:note,why:"",sets:[{w:null,r:null,on:false}]});
- draft={sid:sd.id,mode:"mock",adj:{rough:false,short:0},picks:{},date:today(),runLog:{},note:"",run:{text:"AFT baseline",fields:["sdc","tt"]},
+ draft={id:newId(today(),sd.id),sid:sd.id,mode:"mock",adj:{rough:false,short:0},picks:{},date:today(),runLog:{},note:"",run:{text:"AFT baseline",fields:["sdc","tt"]},
   items:[ev(0,"Hand-Release Push-Up","max","hrp","2 minutes, full test standard"),ev(1,"Plank","hold","plk","One max hold")]};
  saveDraft();view="session";render();window.scrollTo(0,0);
 }
@@ -782,7 +907,7 @@ function vLog(){
  const rows=["squat","bench","deadlift"].map(k=>{const h=s.e1h[k]||[],first=h.length?h[0][1]:null,now=coach(k).tm;return`<tr><td>${LIFTS[k]}</td><td class="r">${first?toD(first):"–"}</td><td class="r"><b>${now?toD(now):"–"}</b></td><td class="r">${first&&now?(now>=first?"+":"")+toD(Math.round(now-first)):""}</td></tr>`}).join("");
  return`<div class="top"><div><h1>Progress</h1><div class="sub">${logs.length} sessions logged</div></div></div>
  <div class="card"><h2>Estimated maxes (${U()})</h2><table><tr><th>Lift</th><th class="r">Start</th><th class="r">Now</th><th class="r">Change</th></tr>${rows}</table>${Object.keys(LIFTS).map(k=>{const c=coach(k);return c.why?`<div class="why ${c.dir}"><i>${LIFTS[k]}</i><span>${esc(c.why)}</span></div>`:""}).join("")}</div>
- <div class="card"><h2>Recent sessions</h2>${logs.length?`<ul class="prev hist">${logs.slice(0,30).map(l=>`<li><b>${esc(l.date)}</b> · ${esc(l.name)} <span class="muted">wk ${esc(l.week)}</span><div class="sub">${esc(l.summary||"")}</div></li>`).join("")}</ul>`:`<p class="sub">Nothing yet. Your first session shows up here.</p>`}</div>`;
+ <div class="card"><h2>Recent sessions</h2>${logs.length?`<ul class="prev hist">${logs.slice(0,30).map(l=>`<li><b>${esc(l.date)}</b> · ${esc(l.name)} <span class="muted">wk ${esc(l.week)}</span><div class="sub">${pend("log/"+l.id)?`<b>On this phone only.</b> `:""}${esc(l.summary||"")}</div></li>`).join("")}</ul>`:`<p class="sub">Nothing yet. Your first session shows up here.</p>`}</div>`;
 }
 function vSet(){
  const s=S();
@@ -796,13 +921,17 @@ function vSet(){
  <div class="card"><h2>Week</h2><p class="sub">Week ${s.week}. Weeks move on by themselves once all five sessions are done.</p><div class="grid2"><button class="btn ghost" type="button" id="wkDown">Back a week</button><button class="btn ghost" type="button" id="wkUp">Next week</button></div></div>
  <div class="card"><h2>Backup</h2><p class="sub">Everything lives on this phone and in the database. This saves a copy to Files too.</p><button class="btn ghost" type="button" id="backup">Download backup</button></div>
  <div class="card"><h2>Import old planner</h2><p class="sub">In the old planner tap Export data, then pick that file here. It brings in your best squat, bench and deadlift.</p><input class="in" type="file" id="imp" accept="application/json,.json" style="padding-top:12px"></div>
- <div class="sync" id="sync">${esc(syncMsg)}</div>`;
+ `;
 }
 
 /* ---------- finishing a session ---------- */
 function finish(){
+ let msg;quiet++;try{msg=saveSession()}finally{quiet--} /* one write for the whole workout, so it's all there or not at all */
+ saveLocal();draft=null;saveDraft();sync();view="today";toast(msg);render();window.scrollTo(0,0);
+}
+function saveSession(){
  const d=draft,s=S(),ph=phase(),sd=plan().sessions.find(x=>x.id===d.sid);
- const id=d.date+"-"+d.sid+"-"+rid(),aftAdd=[];const sum=[];
+ const id=d.id||newId(d.date,d.sid),aftAdd=[];const sum=[];
  const a=d.adj||{},dl=isDeload(ph)||(ph.peak&&ph.out===1);
  const items=d.items.map(x=>{const o={n:x.n,main:x.main||null,t:x.t,sets:x.sets.filter(t=>t.on).map(t=>({w:t.w,r:t.r}))};if(x.main&&x.tg)o.tg=x.tg;if(x.main&&x.rir!=null)o.rir=x.rir;return o}).filter(x=>x.sets.length);
  d.items.forEach((x,ix)=>{
@@ -825,12 +954,19 @@ function finish(){
   const dn=x.sets.filter(t=>t.on&&t.r);sum.unshift(`${LIFTS[k]} ${Math.max(...dn.map(t=>toD(t.w)||0))}×${dn[dn.length-1].r}, est max ${toD(c.tm)}`)});
  log.summary=(d.mode==="field"?"Field · ":d.mode==="mock"?"AFT baseline · ":a.rough?"Rough day · ":"")+(sum.join(" · ")||items.map(x=>x.n).slice(0,3).join(", "));
  put("log/"+id,log);
- aftAdd.forEach(([ev,val])=>{const aid=d.date+"-"+ev+"-"+rid();put("aft/"+aid,{date:d.date,ev,val,kind:"practice",src:id})});
+ aftAdd.forEach(([ev,val])=>{const aid=d.date+"-"+ev+"-"+id.slice(-5);put("aft/"+aid,{date:d.date,ev,val,kind:"practice",src:id})});
  if(!s.weekStart)s.weekStart=d.date;s.done[d.sid]=id;
  let msg="Saved.";
  if(plan().sessions.every(x=>s.done[x.id])){s.week++;s.done={};s.weekStart=null;msg=`Week done. On to week ${s.week}.`}
- commit();draft=null;saveDraft();view="today";
- toast(sum.length?msg+" "+sum[0]:msg);render();window.scrollTo(0,0);
+ commit();
+ return sum.length?msg+" "+sum[0]:msg;
+}
+/* Settings: is a copy of the app stored, and will the phone keep it */
+async function readyLine(){
+ const el=$("#ready");if(!el)return;let page=false,keep=kept;
+ try{page=!!(await caches.match("/"))&&!!(await navigator.serviceWorker.getRegistration())}catch(e){}
+ try{if(navigator.storage&&navigator.storage.persisted)keep=await navigator.storage.persisted()}catch(e){}
+ el.textContent=(page?"Ready to open with no signal.":"Not ready for no signal yet. Close and reopen the app once while you're online.")+(keep===false?" This phone may clear unsynced workouts if its storage runs very low, so open the app when you next have signal.":"");
 }
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),3200)}
 
@@ -856,7 +992,7 @@ function bind(){
  const on=(id,f)=>{const el=document.getElementById(id);if(el)el.onclick=f};
  on("backup",()=>{try{const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),data:L},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="poland-lift-backup-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){toast("Couldn't make the file.")}});
  document.querySelectorAll("[data-tz]").forEach(b=>b.onclick=()=>{S().tz=b.dataset.tz;commit();render()});
- on("saveKey",async()=>{const v=($("#skey").value||"").trim().replace(/^.*k=/,"").replace(/[^A-Za-z0-9]/g,"");if(!v){toast("Enter your sync key.");return}KEY=v;try{localStorage.setItem("polandlift_k",KEY)}catch(e){}DB=null;syncMsg="Connecting…";render();await connect();toast(DB?"Synced.":badKey?"Key not recognized.":"Saved. Will sync when online.")});
+ on("saveKey",async()=>{const v=($("#skey").value||"").trim().replace(/^.*k=/,"").replace(/[^A-Za-z0-9]/g,"");if(!v){toast("Enter your sync key.");return}KEY=v;lsSet("polandlift_k",KEY);DB=null;badKey=false;idb.write();render();await sync(true);render();toast(DB?"Synced.":badKey?"Key not recognized.":"Saved. Will sync when online.")});
  on("saveMax",()=>{["squat","bench","deadlift"].forEach(k=>{const w=fromD($("#mx-"+k+"-w").value),r=parseInt($("#mx-"+k+"-r").value)||1;if(w){setMax(k,epley(w,Math.min(r,12)));S().e1h[k]=[[today(),S().e1[k]]]}});commit();toast("Maxes saved.");render()});
  on("nextWeek",()=>{S().week++;S().done={};S().weekStart=null;commit();render()});
  on("cancel",()=>{if(cancelArmed){draft=null;saveDraft();view="today";cancelArmed=false;render()}else{cancelArmed=true;$("#cancel").textContent="Tap again to discard";setTimeout(()=>{cancelArmed=false;const c=$("#cancel");if(c)c.textContent="Cancel"},3000)}});
@@ -903,7 +1039,23 @@ function bind(){
 function redraw(){const y=window.scrollY;render();window.scrollTo(0,y)}
 let cancelArmed=false;
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.v==="today"&&draft?"session":t.dataset.v;render();window.scrollTo(0,0)});
-render();connect();
+document.addEventListener("input",()=>{touched=true});
+/* open from this phone; use the second copy only if the first is missing, damaged or behind */
+(async()=>{
+ const had=lsGood,n0=N;let shown=false;
+ const second=c=>{
+  if(!c||!c.L||(had&&(c.n||0)<=n0))return;
+  if(!had&&!shown){L=shape(c.L);draft=draft||c.draft||null;KEY=KEY||c.k||"";if(KEY)lsSet("polandlift_k",KEY)}
+  else{absorb(shape(c.L));if(!shown||!draft)draft=c.draft||null}
+  if(draft&&draft.id&&L.logs[draft.id])draft=null;
+  N=Math.max(N,c.n||0);saveLocal();saveDraft();if(shown){refresh();sync()}
+ };
+ const got=idb.get().catch(()=>null);got.then(second); /* a slow answer still counts, it just arrives after the first screen */
+ await Promise.race([got,new Promise(r=>setTimeout(r,had?700:3000))]);await null;shown=true;
+ if(draft&&!draft.id){draft.id=newId(draft.date||today(),draft.sid);saveDraft()}
+ if(draft&&L.logs[draft.id]){draft=null;saveDraft()} /* it was saved just before the app closed */
+ render();sync(true);
+})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 }
 </script>

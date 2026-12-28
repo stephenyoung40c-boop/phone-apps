@@ -44,5 +44,5 @@ union all select 'all','without a passcode only the three public tables can be r
 union all select 'all','public rows are only the ones meant to be public',
   not exists (select 1 from app_content where is_public and app not in ('out-the-door','charleston-life','charleston-life-planner')), (select string_agg(app, ', ') from app_content where is_public)
 union all select 'all','no new function is open to everyone (each of these checks a passcode itself, except otd_check, which only ticks a to-do, and cl_away, which only answers what the Charleston Life cover shows)',
-  not exists (select 1 from open_fn where proname <> all (array['otd_check','cl_away','lift_get','lift_put','katie_get','katie_get_since','katie_put','family_open','family_more','family_add_save','family_add_undo','family_photo_get','family_setup','bedtime_open','bedtime_voice_get','bedtime_voice_put','bedtime_voice_hide','bedtime_cfg_put'])),
+  not exists (select 1 from open_fn where proname <> all (array['otd_check','cl_away','lift_get','lift_put','lift_pull','lift_push','katie_get','katie_get_since','katie_put','family_open','family_more','family_add_save','family_add_undo','family_photo_get','family_setup','bedtime_open','bedtime_voice_get','bedtime_voice_put','bedtime_voice_hide','bedtime_cfg_put'])),
   (select string_agg(proname, ', ' order by proname) from open_fn);
