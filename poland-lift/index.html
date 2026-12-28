@@ -966,7 +966,7 @@ async function readyLine(){
  const el=$("#ready");if(!el)return;let page=false,keep=kept;
  try{page=!!(await caches.match("/"))&&!!(await navigator.serviceWorker.getRegistration())}catch(e){}
  try{if(navigator.storage&&navigator.storage.persisted)keep=await navigator.storage.persisted()}catch(e){}
- el.textContent=(page?"Ready to open with no signal.":"Not ready for no signal yet. Close and reopen the app once while you're online.")+(keep===false?" This phone may clear unsynced workouts if its storage runs very low, so open the app when you next have signal.":"");
+ el.textContent=(page?"Ready to open with no signal.":"Not ready for no signal yet. Keep this open a moment while you're online.")+(keep===false?" If this phone runs out of storage it can clear workouts that haven't synced.":"");
 }
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),3200)}
 
@@ -1056,7 +1056,7 @@ document.addEventListener("input",()=>{touched=true});
  if(draft&&L.logs[draft.id]){draft=null;saveDraft()} /* it was saved just before the app closed */
  render();sync(true);
 })();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});navigator.serviceWorker.ready.then(readyLine).catch(()=>{})}
 }
 </script>
 </body>
