@@ -28,7 +28,7 @@ Open the stable address (README.md) in a browser about 390px wide (500 is fine i
 |---|---|---|
 | out-the-door | Open "Do next" and add "App check". Open `/?go=<id of an open to-do>` | "App check" is still there after the reload, and the list opened at that to-do. Remove "App check" with its ×. `/cal/<same id>.ics` returns that date. |
 | mission-control | Read the footer, then search "library" | The board shows how many are tracked. After a second or two the footer says "Read-only", not "saved copy". The search finds Charleston Life places. |
-| charleston-life | Tap "Plan our day" | A plan shows a leave time, weather, a stop with hours or "check hours", and drive times. Weather and tides are filled in. |
+| charleston-life | Tap "Plan our day" | A plan shows a leave time, weather, a stop with hours or "check hours", and drive times. Weather and tides are filled in. `/?away` shows the days-until-home cover with made-up numbers. |
 | poland-lift | Without a key: Start, tick set 1, reload | "1 of N sets done" is still there. Tap Cancel twice to discard. Never tap "Finish and save". |
 | katie-command-center | Open `/` and then `/?preview`, and open the Inbox tab | `/` shows only the passcode screen. The preview shows sample cards on both tabs. Press nothing inside a card. |
 | family-tree | Open `/#demo` and tap a person, then open `/?gate` | The sample person's page shows facts with how sure each is, and `<b>` shows as plain text. `/?gate` shows only the passcode screen. |

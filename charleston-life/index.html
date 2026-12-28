@@ -671,7 +671,7 @@ nav.tabs .ind{background:var(--navy);box-shadow:none}
 <p class="who">Katie, Kennedy and Caroline · Awendaw</p>
 <h1>Charleston Life</h1>
 <p class="tw" aria-hidden="true"><span id="tw">Beach mornings.</span><i></i></p>
-<div class="count"><div class="big"><b id="cdays">–</b><span id="clab">days until the Lowcountry</span></div><a class="cnx" id="cnext" href="#wkbox" hidden></a></div>
+<div class="count"><div class="big"><b id="cdays">–</b><span id="clab">days until the Lowcountry</span></div><div class="cnx" id="caway" hidden><small id="cawt"></small><b id="cawc"></b></div><a class="cnx" id="cnext" href="#wkbox" hidden></a></div>
 <div class="prog" id="cprog" hidden><div class="t"><span>To-dos done</span><span id="cpt"></span></div><div class="tr"><i id="cpb"></i></div></div>
 </div>
 </header>
@@ -941,11 +941,38 @@ const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec
 const n0=new Date(),today=new Date(n0.getFullYear(),n0.getMonth(),n0.getDate());
 const dt=d=>{const[y,m,dd]=String(d).split("-").map(Number);return new Date(y,m-1,dd)};
 
-/* countdown to the move, then days in the Lowcountry */
-(()=>{const move=new Date(2027,1,1),d=Math.round((move-today)/864e5),b=$("cdays"),l=$("clab");if(!b)return;
- const n=Math.abs(d),lab=d>0?(d===1?"day until the Lowcountry":"days until the Lowcountry"):(n===0?"Welcome to the Lowcountry":(n===1?"day in the Lowcountry":"days in the Lowcountry"));
- l.textContent=lab;if(d<=0&&n===0){b.textContent="🌴";return}
- if(RM){b.textContent=n;return}let t0=null;const step=t=>{if(!t0)t0=t;const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);b.textContent=Math.round(n*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)})();
+/* cover countdown: the move, then days in the Lowcountry, or days until Stephen is home while the database says he's away.
+   Its dates stay in a private row: cl_away() answers "off", or only what this view shows. */
+(()=>{const b=$("cdays"),l=$("clab"),box=$("caway");if(!b)return;
+ const CK="cl-away-v1",U="https://mazzewarqaggymzjbnll.supabase.co/rest/v1/rpc/cl_away",SBK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1henpld2FycWFnZ3ltempibmxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2MjQ2MjgsImV4cCI6MjA5OTIwMDYyOH0.azsdRl514nmyO5z7i1H7gJ1fvn8rFSVuI7URjn11SJE";
+ let raf=0,shown="",A=null;try{A=JSON.parse(localStorage.getItem(CK))}catch(_){}
+ const day=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+ const show=(n,lab)=>{const key=n+lab;if(key===shown)return;const first=!shown;shown=key;l.textContent=lab;cancelAnimationFrame(raf);
+  if(typeof n==="string"||RM||!first){b.textContent=n;return}
+  let t0=null;const step=t=>{if(!t0)t0=t;const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);b.textContent=Math.round(n*e);if(p<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+ const move=()=>{const d=Math.round((new Date(2027,1,1)-day())/864e5),n=Math.abs(d);
+  show(n||"🌴",d>0?(d===1?"day until the Lowcountry":"days until the Lowcountry"):(n===0?"Welcome to the Lowcountry":(n===1?"day in the Lowcountry":"days in the Lowcountry")))};
+ const hm=t=>new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}),span=(x,y)=>{x=hm(x);y=hm(y);return (x.slice(-2)===y.slice(-2)?x.slice(0,-3):x)+" to "+y};
+ /* times he's free and the girls are up, minus the nap, for the day that starts at d */
+ const slots=(r,d,off)=>{const y=d.getFullYear(),m=d.getMonth(),q=d.getDate(),at=x=>new Date(y,m,q,0,x).getTime(),his=x=>Date.UTC(y,m,q,0,x-off);
+  let nap=r.nap;try{const v=JSON.parse(localStorage.getItem("cl-plan-prefs-v1"));if(v&&"nap" in v)nap=v.nap==null?null:[v.nap,v.nap+135]}catch(_){}
+  const f=r.his[d.getDay()%6?"weekday":"weekend"],s=Math.max(his(f[0]),at(r.girls[0])),e=Math.min(his(f[1]),at(r.girls[1]));
+  return(nap?[[s,Math.min(e,at(nap[0]))],[Math.max(s,at(nap[1])),e]]:[[s,e]]).filter(w=>w[1]-w[0]>=18e5)};
+ const draw=()=>{const r=A&&A.r;if(!r||!r.on){box.hidden=true;return move()}
+  const t=day(),[y,m,q]=r.today.split("-").map(Number),old=Math.round((t-new Date(y,m-1,q))/864e5),n=r.days-old;
+  if(n>0)show(n,(n===1?"day":"days")+" until Stephen is home, give or take");else show("Soon","Stephen will be home any day now");
+  if(old>2||old<-1){box.hidden=true;return}
+  const now=Date.now(),o=old>0?r.off[2]:r.off[0],h=new Date(now+o*6e4),tm=h.toLocaleTimeString("en-US",{timeZone:"UTC",hour:"numeric",minute:"2-digit"}),
+   wd=h.getUTCDay()===t.getDay()?"":" "+DN[h.getUTCDay()];
+  $("cawt").textContent="It's "+tm+wd+" where Stephen is";
+  const w=slots(r,t,old>0?r.off[2]:r.off[1]).find(x=>x[1]-now>=6e5),nx=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1),v=w?null:slots(r,nx,r.off[2])[0];
+  $("cawc").textContent=w?(now>=w[0]?"Good time to call: now until "+hm(w[1]):"Good time to call: "+span(w[0],w[1])):v?"Good time to call: tomorrow, "+span(v[0],v[1]):"";
+  box.hidden=false};
+ const pull=()=>fetch(U,{headers:{apikey:SBK,Authorization:"Bearer "+SBK},cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(r=>{if(!r||typeof r.on!=="boolean")return;A={r};try{localStorage.setItem(CK,JSON.stringify(A))}catch(_){}draw()}).catch(()=>{});
+ /* ?away shows the view early with made-up numbers */
+ if(new URLSearchParams(location.search).has("away")){const o=180-new Date().getTimezoneOffset(),n=day();
+  A={r:{on:true,today:[n.getFullYear(),n.getMonth()+1,n.getDate()].join("-"),days:123,off:[o,o,o],his:{weekday:[900,1260],weekend:[600,1260]},girls:[480,1170],nap:[750,885]}};draw();setInterval(draw,30000);return}
+ draw();pull();setInterval(draw,30000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){draw();pull()}})})();
 
 /* typewriter */
 (()=>{const el=$("tw");if(!el)return;const W=["Beach days with the girls","Story time and splash pads","Pilates, coffee, sunshine","Sunday church at LifePark","Sunsets on Shem Creek","Our Lowcountry year"];

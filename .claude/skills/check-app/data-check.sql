@@ -31,6 +31,8 @@ union all select 'charleston-life','events are still ahead, and the family guide
 union all select 'charleston-life','planner places are there and their hours were checked recently',
   (select jsonb_array_length(j->'places')>0 and jsonb_array_length(j->'food')>0 and current_date-(j->>'checked')::date <= coalesce((j->>'stale_days')::int,150) from pl),
   (select 'checked '||(j->>'checked') from pl)
+union all select 'charleston-life','the days-until-home settings are there, private, and the app can ask for them',
+  exists (select 1 from c where app='charleston-life-away' and j ?& array['start','back','tz','his','girls','nap']) and not (select is_public from app_content where app='charleston-life-away') and (public.cl_away()->'on') is not null, null
 union all select 'mission-control','the board and its timeline are there', (select count(*) from mc_items)>0 and (select count(*) from mc_timeline)>0, (select count(*) from mc_items)||' items'
 union all select 'mission-control','no dollar amounts on the board',
   not exists (select 1 from mc_timeline where text ~ '\$\s?\d') and not exists (select 1 from mc_items where concat_ws(' ',name,key_line,countdown_label,schedule,status_note,sync) ~ '\$\s?\d'), null
@@ -41,6 +43,6 @@ union all select 'all','without a passcode only the three public tables can be r
   not exists (select 1 from reach r left join expected e using(relname) where e.relname is null or r.cmd<>'SELECT'), (select string_agg(relname||' '||cmd, ', ' order by 1) from reach)
 union all select 'all','public rows are only the ones meant to be public',
   not exists (select 1 from app_content where is_public and app not in ('out-the-door','charleston-life','charleston-life-planner')), (select string_agg(app, ', ') from app_content where is_public)
-union all select 'all','no new function is open to everyone (each of these checks a passcode itself, except otd_check, which only ticks a to-do)',
-  not exists (select 1 from open_fn where proname <> all (array['otd_check','lift_get','lift_put','katie_get','katie_get_since','katie_put','family_open','family_more','family_add_save','family_add_undo','family_photo_get','family_setup','bedtime_open','bedtime_voice_get','bedtime_voice_put','bedtime_voice_hide','bedtime_cfg_put'])),
+union all select 'all','no new function is open to everyone (each of these checks a passcode itself, except otd_check, which only ticks a to-do, and cl_away, which only answers what the Charleston Life cover shows)',
+  not exists (select 1 from open_fn where proname <> all (array['otd_check','cl_away','lift_get','lift_put','katie_get','katie_get_since','katie_put','family_open','family_more','family_add_save','family_add_undo','family_photo_get','family_setup','bedtime_open','bedtime_voice_get','bedtime_voice_put','bedtime_voice_hide','bedtime_cfg_put'])),
   (select string_agg(proname, ', ' order by proname) from open_fn);
