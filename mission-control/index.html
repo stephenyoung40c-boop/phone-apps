@@ -59,6 +59,21 @@ h1{font-family:var(--serif);font-size:42px;line-height:1.05;font-weight:500;lett
 .road .rl b{display:block;font-family:var(--serif);font-size:22px;font-weight:500;color:var(--navy)}
 @media (prefers-reduced-motion:no-preference){.brief,.up,.week,.road{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}.week{animation-delay:.06s}.road{animation-delay:.12s}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 .cap{font-family:var(--serif);font-size:24px;font-weight:500;margin:28px 2px 6px}
+.cap small{float:right;font:600 13px/2.4 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink3)}
+.td{border-bottom:1px solid var(--line)}.td:last-child{border:0}
+.td label{display:flex;gap:14px;align-items:flex-start;padding:12px 2px;min-height:56px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.td input{flex:none;appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:1px 0 0;border:2px solid var(--ink3);border-radius:50%;background:var(--card);display:grid;place-content:center;cursor:pointer}
+.td input:checked{background:var(--green);border-color:var(--green)}
+.td input:checked:before{content:"";width:12px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.td input:focus-visible{outline:3px solid color-mix(in srgb,var(--navy) 45%,transparent);outline-offset:2px}
+.td span{min-width:0;flex:1}.td b{display:block;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.td em{display:block;font-style:normal;font-size:13.5px;font-weight:600;color:var(--navy);margin-top:2px}.td em i{font-style:normal;font-weight:400;color:var(--ink2)}
+.td em.late{color:var(--red)}
+.td small{display:block;font-size:14px;color:var(--ink2);line-height:1.4;margin-top:3px}
+.td.ok b{text-decoration:line-through;color:var(--ink3)}
+.td .tb{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px 42px}.td .tb a{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:999px;background:var(--panel);color:var(--navy);font-weight:600;font-size:14px}
+.td.hit{background:var(--panel);border-radius:12px}
+details.grp .tds{padding:0 0 10px}
 details.grp{border-bottom:1px solid var(--line)}
 details.grp summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 2px;min-height:62px;cursor:pointer}
 details.grp summary::-webkit-details-marker{display:none}
@@ -152,7 +167,7 @@ footer{color:var(--ink3);font-size:12.5px;padding:24px 0 0;text-align:center}
 <footer class="wrap" id="foot"></footer>
 <script>
 const SB="https://mazzewarqaggymzjbnll.supabase.co/rest/v1/",KEY="sb_publishable_00g4UjRHj6wfqkzmNah3kQ_0Pq2znkn",CK="mc-cache-v1",OK="mc-open-v1";
-const SV={apps:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',trackers:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',channels:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',runs:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',timeline:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',attn:'<path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0z"/>'};
+const SV={apps:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',trackers:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',channels:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',runs:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',timeline:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',todo:'<path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>',attn:'<path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0z"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SV[k]}</svg>`;
 const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>';
 const GROUPS=[["apps","Apps",["apps"]],["trackers","Trackers",["pages","sheets"]],["channels","Channels and projects",["channels"]],["runs","Scheduled runs",["runs"]]];
@@ -189,7 +204,7 @@ function card(it){
   const cc=CM[it.cat]?` style="--c:${CM[it.cat][2]}"`:"";
   return`<${open} class="card" data-i="${esc(it.id)}"${cc}><span class="dot ${esc(it.status)}"></span><div class="ct">${icon(it)}</div><div class="nm">${esc(it.name)}</div>${warn}${kl?`<div class="kl">${esc(kl)}</div>`:""}${meta.length?`<div class="meta">${meta.join(" · ")}</div>`:""}</${href?"a":"div"}>`}
 function badge(L){const r=L.filter(i=>i.status==="red").length,y=L.filter(i=>i.status==="yellow").length;return r?`<span class="badge bad">${r} need a look</span>`:y?`<span class="badge warn">${y} to watch</span>`:`<span class="badge">All good</span>`}
-function group(id,label,sub,inner,b,forceOpen){const o=forceOpen||openSet.has(id);return`<details class="grp g-${id}" data-id="${id}"${o?" open":""}><summary><span class="gi">${svg(id)}</span><span class="gt"><b>${esc(label)}</b><small>${sub}</small></span>${b||""}${CHEV}</summary>${inner}</details>`}
+function group(id,label,sub,inner,b,forceOpen){const o=forceOpen||openSet.has(id);return`<details class="grp g-${id}" data-id="${id}"${o?" open":""}><summary><span class="gi">${svg(SV[id]?id:"todo")}</span><span class="gt"><b>${esc(label)}</b><small>${sub}</small></span>${b||""}${CHEV}</summary>${inner}</details>`}
 function otdNext(t){const today=ymd(new Date());return(Array.isArray(t)?t:[]).filter(e=>e&&e.date>=today&&e.text).sort((a,b)=>a.date.localeCompare(b.date))[0]}
 const when=n=>n===0?"Today":n===1?"Tomorrow":n<7?"In "+n+" days":"";
 // A tracker checked by the Sunday sync goes yellow by itself when that check is over 9 days old
@@ -199,8 +214,31 @@ function agenda(all,otd){const L=[];const today=ymd(new Date());
   all.forEach(i=>{if(i.countdown_to&&i.countdown_to>=today&&i.id!=="out-the-door"&&i.id!=="ch-move-out"&&i.id!=="cash-flow")L.push({date:i.countdown_to,text:String(i.countdown_label||i.name).replace(/^(to|until) (the )?/i,"").replace(/^./,c=>c.toUpperCase()),src:i.name,url:i.url})});
   all.forEach(i=>{if(i.grp==="runs"&&i.next_run&&Date.parse(i.next_run)>Date.now())L.push({date:ymd(new Date(i.next_run)),text:i.name,src:"Runs by itself",auto:true})});
   return L.sort((a,b)=>a.date.localeCompare(b.date)||(a.auto?1:0)-(b.auto?1:0))}
-// Dated to-dos from Out the Door that slipped past their day and aren't marked done
-function overdue(t){const today=ymd(new Date());return(Array.isArray(t)?t:[]).filter(x=>x&&!x.done&&x.due&&x.due<today&&x.t).sort((a,b)=>a.due.localeCompare(b.due))}
+// ---------- To do: one list from two rows, each to-do stored once ----------
+// Move-out to-dos live in Out the Door's row, everything else in mission-control-todo. A tick here saves to the row the to-do came from.
+const TPK="mc-ticks-v1",DAY=864e5;
+let TP={};try{TP=JSON.parse(localStorage.getItem(TPK)||"{}")||{}}catch(e){}
+const saveTP=()=>{try{localStorage.setItem(TPK,JSON.stringify(TP))}catch(e){}};
+function todos(d){const m=d.mine||{},aim=m.aim||{},from=m.from||"";
+  const L=arr(m.todos).filter(x=>x&&x.id&&x.t).map(x=>({...x,key:"mc|"+x.id,day:x.due||"",d:x.d||"",cat:x.cat||"setup"}))
+    .concat(arr(d.todos).filter(x=>x&&x.id&&x.t&&(!x.done||x.due&&x.due>=from)).map(x=>({key:"otd|"+x.id,t:title(x.t),d:parts(x.d).slice(0,2).join(" "),day:x.due||aim[x.id]||"",k:x.due?"due":"aim",done:x.done,b:x.b,cat:"move"})));
+  return L.map(x=>({...x,done:x.key in TP?TP[x.key]:!!x.done})).sort((a,b)=>(a.day||"9").localeCompare(b.day||"9")||(a.k==="aim"?1:0)-(b.k==="aim"?1:0))}
+const tdRow=x=>{const n=x.day?daysTo(x.day):0,late=!x.done&&x.day&&n<0,w=x.day?({on:"",aim:"Aim for "}[x.k]??"Due ")+(late?day(x.day)+", "+-n+(n===-1?" day":" days")+" late":n===0?"today":n===1?"tomorrow":day(x.day)):"No set date",bs=arr(x.b).filter(l=>l&&/^(tel:|https:)/.test(l[1]));
+  return`<div class="td${x.done?" ok":""}" data-k="${esc(x.key)}"><label><input type="checkbox" data-tk="${esc(x.key)}"${x.done?" checked":""}><span><b>${esc(x.t)}</b><em${late?' class="late"':""}>${esc(w.replace(/^./,c=>c.toUpperCase()))}<i>${x.who?" · "+esc(x.who):""}${CM[x.cat]?" · "+esc(x.cat==="move"?"Move":CM[x.cat][1]):""}</i></em>${x.d?`<small>${esc(x.d)}</small>`:""}</span></label>${bs.length?`<div class="tb">${bs.map(l=>`<a href="${esc(l[1])}"${/^tel:/.test(l[1])?"":' target="_blank" rel="noopener"'}>${esc(l[0])}</a>`).join("")}</div>`:""}</div>`};
+// The next four stay open; the rest sit in one drop-down per week, Monday to Sunday
+function todoBox(T,t0){if(!T.length)return"";
+  const open=T.filter(x=>!x.done&&!(x.day&&x.day<t0)),done=T.filter(x=>x.done),top=open.filter(x=>x.day).slice(0,4),G=new Map(),ms=x=>Date.parse(x+"T00:00:00Z"),wk=x=>{const t=ms(x);return new Date(t-(new Date(t).getUTCDay()+6)%7*DAY).toISOString().slice(0,10)};
+  open.filter(x=>!top.includes(x)).forEach(x=>{const k=x.day?wk(x.day):"z";G.has(k)||G.set(k,[]);G.get(k).push(x)});
+  const md=t=>new Date(t).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric"}),name=k=>k==="z"?"No set date":k===wk(t0)?"Rest of this week":md(ms(k))+" to "+md(ms(k)+6*DAY).replace(md(ms(k)).slice(0,4),""),cnt=(L,w)=>L.length+" "+(w||(L.length===1?"to-do":"to-dos"));
+  let h=`<div class="cap">To do <small>${done.length} of ${T.length} done</small></div>${top.map(tdRow).join("")}`;
+  [...G.keys()].sort().forEach(k=>{h+=group("wk-"+k,name(k),cnt(G.get(k)),`<div class="tds">${G.get(k).map(tdRow).join("")}</div>`,"")});
+  if(done.length)h+=group("wk-done","Done",cnt(done),`<div class="tds">${done.slice().reverse().map(tdRow).join("")}</div>`,"");
+  return h}
+let tpBusy=null,tpT=0;
+const pushTicks=()=>tpBusy||(tpBusy=(async()=>{for(const key of Object.keys(TP)){const v=TP[key],[src,id]=key.split("|");try{const r=await fetch(SB+"rpc/"+(src==="otd"?"otd_check":"mc_check"),{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_id:id,p_done:v})});if(!r.ok)break;
+    [lastD&&lastD.todos,lastD&&lastD.mine&&lastD.mine.todos][src==="otd"?0:1]?.forEach(x=>{if(x&&x.id===id)x.done=v});if(TP[key]===v)delete TP[key];saveTP();try{const c={...lastD};delete c.cached;localStorage.setItem(CK,JSON.stringify(c))}catch(e){}}catch(e){break}}})().finally(()=>{tpBusy=null}));
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.tk;if(!k)return;TP[k]=e.target.checked;saveTP();e.target.closest(".td").classList.toggle("ok",e.target.checked);clearTimeout(tpT);
+  pushTicks().then(pushTicks).then(()=>{clearTimeout(tpT);tpT=setTimeout(()=>{if(!lastD)return;const y=scrollY;render(lastD);scrollTo(0,y)},900)})});
 const link=u=>/^https:\/\//.test(u||"")?u:"";
 function road(){const A="2026-12-01",K="2027-01-29",P="2027-02-03",H="2027-10-30",t=ymd(new Date());if(t>H)return"";
   const kn=daysTo(K),pn=daysTo(P),hn=daysTo(H),dn=s=>(Date.parse(s)-Date.parse(A))/864e5;
@@ -224,8 +262,9 @@ function render(d){
   all.filter(i=>i.countdown_to&&daysTo(i.countdown_to)>=0).sort((a,b)=>a.countdown_to.localeCompare(b.countdown_to)).forEach(i=>{if(seen.has(i.countdown_to)||skip.has(i.countdown_to)&&ymd(new Date())<="2027-10-30")return;seen.add(i.countdown_to);tiles.push(i)});
   let h="";
   if(first){const n=daysTo(first.date),u=link(first.url);h+=`<section class="brief"><h2>${esc(when(n)||"Next up")}, ${fmtDay(first.date+"T18:00:00Z")}</h2><div class="bt">${esc(first.text)}</div>${u?`<a class="go" href="${esc(u)}" target="_blank" rel="noopener">Open ${esc(first.src)}</a>`:""}</section>`}
-  const od=overdue(d.todos);
-  if(od.length)h+=`<div class="cap">Past due</div><div class="week">${od.map(x=>{const dt=new Date(x.due+"T18:00:00Z"),f=o=>dt.toLocaleDateString("en-US",{timeZone:TZ,...o}),n=-daysTo(x.due),b=(x.b||[]).find(l=>/^tel:/.test(l[1]));return`<div class="wk"><div class="dd" style="color:var(--red)">${f({weekday:"short"})}<b style="color:var(--red)">${f({day:"numeric"})}</b>${f({month:"short"})}</div><div class="wx">${esc(x.t)}<small>${n} ${n===1?"day":"days"} late. If it's done, check it off in Out the Door.</small>${b?`<a href="${esc(b[1])}" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--navy)">${esc(b[0])}</a>`:""}</div></div>`}).join("")}</div>`;
+  const T=todos(d),t0=ymd(new Date()),od=T.filter(x=>!x.done&&x.day&&x.day<t0);
+  if(od.length)h+=`<div class="cap">Past due</div>${od.map(tdRow).join("")}`;
+  h+=todoBox(T,t0);
   h+=road();
   if(rest.length)h+=`<div class="cap">Coming up</div><div class="week">${rest.map(a=>{const dt=new Date(a.date+"T18:00:00Z"),f=o=>dt.toLocaleDateString("en-US",{timeZone:TZ,...o}),u=link(a.url),t=u?"a":"div";return`<${t} class="wk"${u?` href="${esc(u)}" target="_blank" rel="noopener"`:""}><div class="dd">${f({weekday:"short"})}<b>${f({day:"numeric"})}</b>${f({month:"short"})}</div><div class="wx">${esc(a.text)}<small>${esc(a.src)}${when(daysTo(a.date))?" · "+when(daysTo(a.date)):""}</small></div></${t}>`}).join("")}</div>`;
   if(tiles.length)h+=`<div class="up">${tiles.slice(0,4).map((i,k)=>{const n=daysTo(i.countdown_to);return`<div class="tile"><strong>${n}</strong><div class="lb">${n===1?"day":"days"} ${esc(i.countdown_label||"")}</div></div>`}).join("")}</div>`;
@@ -243,7 +282,7 @@ function render(d){
   document.getElementById("main").innerHTML=h;
   document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{filt=b.dataset.cat||null;const y=scrollY;render(lastD);scrollTo(0,y)}));
   document.querySelectorAll("details.grp").forEach(el=>el.addEventListener("toggle",()=>{const id=el.dataset.id;if(id==="attn"||filt)return;el.open?openSet.add(id):openSet.delete(id);localStorage.setItem(OK,JSON.stringify([...openSet]))}));
-  document.getElementById("foot").textContent=d.cached?"Showing saved copy. Reopen when online to refresh.":"Read-only. Tap a card to open it.";
+  document.getElementById("foot").textContent=d.cached?"Showing saved copy. Reopen when online to refresh.":"Read-only, apart from the to-do ticks. Tap a card to open it.";
   if(qv())find();
 }
 // ---------- Search everything: the board, Out the Door and Charleston Life ----------
@@ -275,6 +314,7 @@ function index(){const L=[],t0=ymd(new Date()),d=lastD||{},put=o=>{o.t=title(o.t
   arr(d.items).filter(i=>i.active!==false&&!(i.sunset_on&&daysTo(i.sunset_on)<0)).forEach(i=>{const c=CM[i.cat],g=GROUPS.find(x=>x[2].includes(i.grp));
     put({t:i.name,s:[i.grp==="runs"?i.schedule||"Runs by itself":g?({apps:"App",trackers:"Tracker",channels:"Channel or project"})[g[0]]:"",i.countdown_to&&i.countdown_to>=t0?day(i.countdown_to):""].filter(Boolean).join(" · "),d:i.key_line,raw:[i.key_line,i.countdown_label,i.grp,c&&c[1]].join(" "),c:i.cat,u:web(i.url),i:i.id,w:i.grp==="apps"?6:4})});
   arr(d.todos).forEach(x=>{if(!x||!x.t)return;put({t:x.t,s:"Out the Door · "+(x.done?"Done":x.due?(x.due<t0?"Past due since ":"Due ")+day(x.due):"To-do"),d:x.d,raw:[x.d,"to-do todo",...arr(x.b).map(b=>b[0])].join(" "),c:"move",u:OTD+"?go="+encodeURIComponent(x.id),a:act(arr(x.b)[0]),w:x.done?-1:4,old:x.done,on:x.due})});
+  arr((d.mine||{}).todos).forEach(x=>{if(!x||!x.t)return;const dn=("mc|"+x.id) in TP?TP["mc|"+x.id]:x.done;put({t:x.t,s:"To do · "+(dn?"Done":x.due?(x.due<t0?"Past due since ":x.k==="aim"?"Aim for ":"")+day(x.due):"No set date"),d:x.d,raw:[x.d,x.who,"to-do todo",(CM[x.cat]||[])[1]].join(" "),c:x.cat,i:"mc|"+x.id,w:dn?-1:5,old:dn,on:x.due})});
   arr(d.otd).forEach(x=>{if(!x||!x.text||!x.date)return;const p=x.date<t0;put({t:x.text.split(/;|\.(?:\s|$)/)[0],s:"Out the Door · "+day(x.date),raw:[x.text,x.label,"date"].join(" "),c:"move",u:OTD+"?go="+encodeURIComponent("d-"+(x.id||slug(x.text))),w:p?-3:3,old:p,on:x.date})});
   arr(d.sections).forEach((s,k)=>arr(s.items).forEach((x,j)=>{if(x&&x.text)put({t:x.text,s:"Out the Door · "+s.title,raw:arr(x.links).map(l=>l[0]).join(" "),c:"move",u:OTD+"?go=s"+k+"i"+j,a:act(arr(x.links)[0]),w:0})}));
   if(FC){arr(FC.pl).forEach(x=>{const own=web(x.u),dp=CL+"?q="+encodeURIComponent(x.n)+"#"+x.id,c=tel(x.p);put({t:x.n,s:"Charleston Life · "+x.s,d:x.d,raw:[x.d,x.m].join(" "),c:"family",u:FC.deep?dp:own||CL,a:c?["Call",c]:FC.deep&&own?["Website",own]:null,w:1})});
@@ -296,7 +336,8 @@ function find(){const q=qv(),R=$("res");$("qx").hidden=!$("q").value;R.hidden=!q
   const m=$("qm");if(m)m.onclick=()=>{more=true;find()};
   R.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>show(b.dataset.show))}
 // Items with no page of their own open on the board
-function show(id){const it=arr(lastD.items).find(i=>i.id===id);if(!it)return;const g=GROUPS.find(x=>x[2].includes(it.grp));if(g)openSet.add(g[0]);filt=null;$("q").value="";render(lastD);find();
+function show(id){if(id.includes("|")){filt=null;$("q").value="";find();render(lastD);const el=document.querySelector(`.td[data-k="${CSS.escape(id)}"]`);if(el){const g=el.closest("details");if(g)g.open=true;setTimeout(()=>{el.scrollIntoView({block:"center"});el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),2200)},60)}return}
+  const it=arr(lastD.items).find(i=>i.id===id);if(!it)return;const g=GROUPS.find(x=>x[2].includes(it.grp));if(g)openSet.add(g[0]);filt=null;$("q").value="";render(lastD);find();
   const el=[...document.querySelectorAll(".card")].filter(c=>c.dataset.i===id).pop();if(el){el.scrollIntoView({block:"center"});el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),2200)}}
 $("q").addEventListener("focus",loadCL);
 $("q").addEventListener("input",()=>{more=false;loadCL();find()});
@@ -304,8 +345,9 @@ $("find").addEventListener("submit",e=>{e.preventDefault();$("q").blur()});
 $("qx").addEventListener("click",()=>{$("q").value="";find();$("q").focus()});
 async function get(p){const r=await fetch(SB+p,{headers:{apikey:KEY,Authorization:"Bearer "+KEY},cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
 async function load(){
+  await pushTicks();
   try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(c)render({...c,cached:true})}catch(e){}
-  try{const [items,timeline,otd]=await Promise.all([get("mc_items?select=*&order=sort.asc"),get("mc_timeline?select=at,item_id,text&order=at.desc&limit=25"),get("app_content?select=timeline:content->timeline,todos:content->todos,sections:content->sections&app=eq.out-the-door").catch(()=>[])]);const d={items,timeline,otd:(otd[0]||{}).timeline||[],todos:(otd[0]||{}).todos||[],sections:(otd[0]||{}).sections||[]};localStorage.setItem(CK,JSON.stringify(d));render(d)}
+  try{const [items,timeline,otd,mine]=await Promise.all([get("mc_items?select=*&order=sort.asc"),get("mc_timeline?select=at,item_id,text&order=at.desc&limit=25"),get("app_content?select=timeline:content->timeline,todos:content->todos,sections:content->sections&app=eq.out-the-door").catch(()=>[]),get("app_content?select=content&app=eq.mission-control-todo").catch(()=>null)]);const d={items,timeline,mine:mine?(mine[0]||{}).content:(lastD||{}).mine,otd:(otd[0]||{}).timeline||[],todos:(otd[0]||{}).todos||[],sections:(otd[0]||{}).sections||[]};localStorage.setItem(CK,JSON.stringify(d));render(d)}
   catch(e){if(!localStorage.getItem(CK)){document.getElementById("summary").innerHTML='<span class="pill bad"><i></i>Could not load. Check your connection.</span>'}else{document.getElementById("foot").textContent="Showing saved copy. Reopen when online to refresh."}}
 }
 // ---------- Phone alerts: off until someone turns them on here ----------
