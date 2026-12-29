@@ -791,7 +791,7 @@ function offerCard(i){const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(
  <div class="links">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ico("mail")}Open email</a>`:""}${i.kind!=="skip"&&!emReady(thr(i.link))&&!pend.some(a=>a.kind==="draft")?`<button class="btn" data-ask="draft" data-item="${esc(i.id)}" data-title="${esc("Reply to "+i.brand)}">Draft my reply</button>`:""}
  ${i.kind!=="skip"?(saidBtns(i.link,i.id)||`<button class="btn" data-done="${esc(i.id)}">I replied</button>`):""}<button class="btn" data-ign="${esc(i.id)}">${i.kind==="skip"?"Ignore":"Not for me"}</button></div></details>`}
 function vInbox(){const all=(D.inbox||[]).slice().sort((a,b)=>(a.rank||99)-(b.rank||99)).map(i=>({...i,id:"in-"+slug(i.brand)}));
- const live=all.filter(i=>!isDone(i.id)),n=x=>live.filter(i=>i.kind===x).length;const list=live.filter(i=>i.kind===inboxF),handled=all.filter(i=>isDone(i.id)&&!repTag(i.link)),replied=all.filter(i=>isDone(i.id)&&repTag(i.link));
+ const live=all.filter(i=>!isDone(i.id)&&!gmRep(i.link)),n=x=>live.filter(i=>i.kind===x).length;const list=live.filter(i=>i.kind===inboxF),handled=all.filter(i=>isDone(i.id)&&!repTag(i.link)),replied=all.filter(i=>(isDone(i.id)||gmRep(i.link))&&repTag(i.link));
  const waiting=(D.today||[]).filter(t=>t.brand&&!isDone(t.id)).sort((a,b)=>(a.rank||99)-(b.rank||99));const OFFER_REPLY=live.filter(i=>i.kind==="reply").map(offerCard);
  const ig=!!(D.ig||{}).connected,nc=igCount(),nd=dmCount();if(!ig&&inboxV!=="mail")inboxV="mail";
  const seg=ig?`<div class="chips seg" style="margin:10px 0 14px">${[["mail","Emails",mailCount()],["comments","Comments",nc],["dms","DMs",nd]].map(([id,l,c])=>`<button class="chip${inboxV===id?" on":""}" data-iv="${id}">${l}${c?` · ${c}`:""}</button>`).join("")}</div>`:`<div style="height:12px"></div>`;
@@ -859,7 +859,9 @@ async function loadHeads(force){if(!MAILT||loadHeads.on||!D)return;if(!force&&Da
 function emR(id){const r=(((D.emreplies||{}).items)||{})[id]||{},q=quietR(id);return q&&(!r.text||newer(q.last,r.last))?q:r}
 const emMark=id=>(notes().em||{})[id]||null;
 // Replied tag: she sent a reply from the app and no newer draft waits. side y/n comes from the draft she picked; older sends have none.
-function repTag(link){const id=thr(link),m=id&&emMark(id);if(!m&&id&&headMe(id)&&!emReady(id)&&!isPitchThread(id))return["u","Replied"];if(!m||m.v!=="r"||emReady(id))return null;return m.side==="y"?["y","Replied YES"]:m.side==="n"?["n","Replied NO"]:["u","Replied"]}
+// gmRep: she answered from Gmail itself (her email is the newest in the thread) and no newer draft waits.
+const gmRep=link=>{const id=thr(link);return !!(id&&!emMark(id)&&headMe(id)&&!emReady(id)&&!isPitchThread(id))};
+function repTag(link){const id=thr(link),m=id&&emMark(id);if(!m&&gmRep(link))return["u","Replied"];if(!m||m.v!=="r"||emReady(id))return null;return m.side==="y"?["y","Replied YES"]:m.side==="n"?["n","Replied NO"]:["u","Replied"]}
 const repPill=r=>r?`<span class="rtag ${r[0]}">${r[1]}</span>`:"";
 const repCls=r=>r?" rep-"+r[0]:"";
 // For replies sent outside the app: she marks which answer went out. Undo clears the mark (and the to-do tick it made).
@@ -873,7 +875,7 @@ function emReady(id){const r=emR(id),m=emMark(id),h=!r.q&&headMe(id);if(h&&newer
 function emSet(id,v,last,side){const n=notes(),m={...(n.em||{})};if(v){m[id]={v,at:new Date().toISOString(),last:last||emR(id).last||""};if(side)m[id].side=side}else delete m[id];
  n.em=Object.fromEntries(Object.entries(m).sort((a,b)=>b[1].at.localeCompare(a[1].at)).slice(0,150));return saveNotes(n)}
 function mailCount(){const ids=new Set();(D.today||[]).forEach(t=>{const i=thr(t.link);if(!isDone(t.id)&&!snoozedUntil(t.id)&&emReady(i))ids.add(i)});
- (D.inbox||[]).forEach(i=>{if(i.kind==="reply"&&!isDone("in-"+slug(i.brand)))ids.add(thr(i.link)||i.brand)});quietList().forEach(q=>ids.add(q.id));return ids.size}
+ (D.inbox||[]).forEach(i=>{if(i.kind==="reply"&&!isDone("in-"+slug(i.brand))&&!gmRep(i.link))ids.add(thr(i.link)||i.brand)});quietList().forEach(q=>ids.add(q.id));return ids.size}
 const MAILERR={pics:"A photo didn't go through. Remove it and add it again.",big:"Those photos are too big together. Remove one and try again.",offline:"You're offline. Your reply is saved here.",login:"Gmail signed this app out. Connect email again.",connect:"Connect email again on this phone.",locked:"Set a passcode on Katie HQ first.",bad:"Your passcode didn't go through. Close the app and open it again. If someone typed it wrong a lot, wait 15 minutes first.",
  gone:"That email isn't in Gmail anymore.",noreply:"This address doesn't take replies. Open the email instead.",blank:"Fill in the part in [brackets] first.",limit:"That's a lot of emails for one day. Send this one from Gmail.",reach:"Couldn't reach Gmail. Try again in a minute.",
  unsure:"Gmail didn't confirm it. Check your Sent folder before you try again."};
