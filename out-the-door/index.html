@@ -226,7 +226,7 @@ const next=c=>{const lines=(c.timeline||[]).filter(t=>t&&t.text&&!past(t.date)).
  const own=(c.todos||[]).filter(t=>t&&t.id&&t.due&&!past(t.due)&&!lines.some(l=>l.todo===t)).map(t=>({date:t.due,text:bare(t.t),todo:t}));
  return[...lines,...own].filter(n=>!(n.todo&&isDone(n.todo))).sort((a,b)=>a.date.localeCompare(b.date))[0]};
 const up=c=>{const el=document.getElementById("nextup"),td=document.getElementById("tdy");if(td)td.textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
- const n=next(c);window.otdNext=n&&n.todo?n.todo.id:"";if(!el)return;el.hidden=!n;if(!n)return;
+ const n=next(c);window.otdNext=n&&n.todo?n.todo.id:"";if(window.otdWeek)window.otdWeek();if(!el)return;el.hidden=!n;if(!n)return;
  const[y,m,d]=n.date.split("-").map(Number),dt=new Date(y,m-1,d),k=Math.round((dt-today)/day),wd=dt.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
  const w=s=>new Set(String(s).toLowerCase().match(/[a-z]{5,}/g)||[]),a=w(n.text),mon=dt.toLocaleDateString("en-US",{month:"short"})+" "+d;
  const hit=n.todo?null:(c.todos||[]).filter(t=>!isDone(t)&&new RegExp("\\b"+mon+"\\b").test(t.t+" "+(t.d||""))).map(t=>({t,s:[...w(t.t)].filter(x=>a.has(x)).length})).filter(x=>x.s).sort((p,q)=>q.s-p.s)[0],t=n.todo||(hit&&hit.t),cid=n.line?calId(n.line,c):n.todo.id;
@@ -306,7 +306,7 @@ function draw(){const now=ymd(),end=ymd(7),openL=L.filter(x=>!x.done).sort(byDue
  $("tdl").innerHTML=wait?'<li class="tempty" style="display:block">Loading. If this stays, open it once with a connection.</li>':L.length?(openL.length?"":'<li class="tempty" style="display:block">Nothing left. Add one below.</li>')+g.filter(x=>x[1].length).map(([h,xs])=>`<li class="h${h==="Still open"?" late":""}">${h}</li>`+xs.map(li).join("")).join(""):'<li class="tempty" style="display:block">Nothing left. Add one below.</li>';
  const hid=DEF.filter(d=>!isDone(d)&&!L.some(x=>x.id===d.id)).length;$("thid").hidden=!hid;$("thid").textContent=`Show ${hid} removed here`;
  note();week()}
-window.otdDraw=draw;
+window.otdDraw=draw;window.otdWeek=week;
 // One line at the bottom to take back the last tap
 let ut=null;const undo=(t,f)=>{const u=$("undo");clearTimeout(ut);u.hidden=false;u.firstElementChild.textContent=t;u.lastElementChild.onclick=()=>{u.hidden=true;f()};ut=setTimeout(()=>{u.hidden=true},7000)};
 const set=(id,v)=>{const x=L.find(y=>y.id===id),shared=DEF.some(d=>d.id===id);if(x)x.done=v;save();if(shared){window.otdTaps=(window.otdTaps||0)+1;P[id]=v;saveP();DEF.find(d=>d.id===id).done=v;if(window.otdKeep)window.otdKeep();push()}note()};

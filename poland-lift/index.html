@@ -95,7 +95,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--grn);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;display:none;max-width:92vw;text-align:center}
 .toast.on{display:block}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.hist li{display:block}
+ul.prev.hist li{display:block}
 .muted{color:var(--mut)}
 .seg{display:flex;gap:6px}.seg button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}.seg button.on{background:var(--ink);color:var(--bg)}
 .blk{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
@@ -122,6 +122,9 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .ev .p{font:700 24px/1 "Barlow Condensed",Inter,sans-serif;text-align:right}.ev .p.no{font-size:16px;color:var(--mut)}
 .ev .sub{grid-column:1/-1}.pb{grid-column:1/-1;height:8px;border-radius:4px;background:var(--card2);overflow:hidden;margin:4px 0}.pb i{display:block;height:100%;border-radius:4px;background:var(--red)}
 @media(prefers-reduced-motion:no-preference){.set.on .ck{transition:background .15s}}
+.logb{display:block;width:100%;min-height:52px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hist .logb span{white-space:normal;color:inherit}.hist .logb>span{display:block}.hist .logb .sub,.hist .logb .muted{color:var(--mut)}
+.logd{padding:2px 0 14px}.logd>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.hist .logd>div span{text-align:right;white-space:normal}
 </style>
 </head>
 <body>
@@ -227,7 +230,10 @@ const fmtD=d=>new Date(d+"T12:00").toLocaleDateString("en-US",{month:"short",day
 const days=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
 const epley=(w,r)=>(!w||!r)?0:(r==1?w:w*(1+r/30));
 const mmss=s=>s==null||isNaN(s)?"":Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
-const parseT=v=>{v=String(v||"").trim();if(!v)return null;if(v.includes(":")){const[m,s]=v.split(":");const t=(+m)*60+(+s||0);return isNaN(t)?null:t}const n=parseFloat(v);return isNaN(n)?null:n};
+const num=v=>parseFloat(String(v??"").replace(",",".")); /* a phone set to Poland types 102,5 */
+const parseT=v=>{v=String(v||"").trim();if(!v)return null;const c=v.match(/^(\d{1,3})[:.,](\d\d)$/);if(c)return c[1]*60+ +c[2];if(v.includes(":")){const[m,s]=v.split(":");const t=(+m)*60+(+s||0);return isNaN(t)?null:t}const n=parseFloat(v);return isNaN(n)?null:n};
+/* a race or plank time: 15:30, 15.30 and 1530 are the same */
+const clockT=v=>{v=String(v||"").trim();const c=v.match(/^(\d{1,2})([0-5]\d)$/);return c?c[1]*60+ +c[2]:parseT(v)};
 const rid=()=>Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 
@@ -270,16 +276,18 @@ const same=(a,b)=>canon(a)===canon(b);
 const pick=(b,m,t,mine)=>same(m,t)||same(t,b)?m:same(m,b)?t:mine?m:t;
 const mergeKeys=(b,m,t,f)=>{const o={};b=b||{};m=m||{};t=t||{};new Set([...Object.keys(t),...Object.keys(m)]).forEach(k=>{const v=f(b[k],m[k],t[k],k);if(v!==undefined)o[k]=v});return o};
 function mergeState(b,m,t){
- b=b||{};const nm=(+m.updatedAt||0)>=(+t.updatedAt||0),later=(x,y)=>String((x||{}).at||"")>=String((y||{}).at||"");
+ const fresh=!b,b0=b||{};b=b||blank().state; /* never synced here: its starting settings aren't choices he made */
+ const nm=(+m.updatedAt||0)>=(+t.updatedAt||0),later=(x,y)=>String((x||{}).at||"")>=String((y||{}).at||"");
  const o=mergeKeys(b,m,t,(bv,mv,tv,k)=>
   k==="acc"?mergeKeys(bv,mv,tv,(x,y,z)=>pick(x,y,z,later(y,z))):
   k==="e1h"?mergeKeys({},mv,tv,(x,y,z)=>{const seen=new Set(),a=[...(z||[]),...(y||[])].filter(r=>{const c=canon(r);return!seen.has(c)&&seen.add(c)});a.sort((p,q)=>String(p[0]).localeCompare(String(q[0])));while(a.length>80)a.splice(1,1);return a}):
   ["e1","e1a","goals","anchor"].includes(k)&&(isObj(mv)||isObj(tv))?mergeKeys(bv,mv,tv,(x,y,z)=>pick(x,y,z,nm)):pick(bv,mv,tv,nm));
  /* a max set outside the app always comes through; normMax then starts from it */
- for(const k in t.e1||{}){const ta=(t.e1a||{})[k];if(b.e1?t.e1[k]!==b.e1[k]&&ta===(b.e1a||{})[k]:ta!=null&&t.e1[k]!==ta)o.e1[k]=t.e1[k]}
+ for(const k in t.e1||{}){const ta=(t.e1a||{})[k];if(b0.e1?t.e1[k]!==b0.e1[k]&&ta===(b0.e1a||{})[k]:ta!=null&&t.e1[k]!==ta)o.e1[k]=t.e1[k]}
  /* the week and its ticks belong together */
- if(m.week===t.week)o.done=mergeKeys(b.week===m.week?b.done:{},m.done,t.done,(x,y,z)=>pick(x,y,z,nm));
- else{const w=b.week!=null&&m.week===b.week?t:b.week!=null&&t.week===b.week?m:m.week>t.week?m:t;o.week=w.week;o.done=clone(w.done||{});o.weekStart=w.weekStart??null}
+ if(fresh&&t.blk)o.blk=clone(t.blk);
+ if(m.week===t.week)o.done=mergeKeys(b0.week===m.week?b.done:{},m.done,t.done,(x,y,z)=>pick(x,y,z,nm));
+ else{const w=b0.week!=null&&m.week===b0.week?t:b0.week!=null&&t.week===b0.week?m:m.week>t.week?m:t;o.week=w.week;o.done=clone(w.done||{});o.weekStart=w.weekStart??null}
  if(m.week===t.week&&m.weekStart&&t.weekStart)o.weekStart=m.weekStart<t.weekStart?m.weekStart:t.weekStart;
  if(plan().sessions.every(x=>o.done[x.id])){o.week++;o.done={};o.weekStart=null}
  o.updatedAt=Math.max(+m.updatedAt||0,+t.updatedAt||0)+1;
@@ -290,11 +298,12 @@ function mergeCoach(b,m,t){
  return Object.assign(mergeKeys(b,m,t,(x,y,z)=>pick(x,y,z,nm)),{gyms:Object.values(mergeKeys(by(b),by(m),by(t),(x,y,z)=>pick(x,y,z,nm))),updatedAt:Math.max(+m.updatedAt||0,+t.updatedAt||0)+1});
 }
 const mergeNote=(m,t)=>{const a=String(t.text||""),b=String(m.text||"");return a.includes(b)?t:b.includes(a)?m:{...m,text:b+"\n\n"+a}};
-/* one finished workout, two versions: the phone never edits a workout after saving it, so the database copy is a later correction. It counts; the phone's copy is kept inside it as `alt`, which nothing adds up. */
+/* one workout, two versions. The one he fixed last on a phone counts; with no fix, the database copy does, since it is a later correction. The other is kept inside it as `alt`, which nothing adds up. */
+const bareLog=x=>{const{alt,...r}=x;return r},fixedAt=x=>+((x||{}).fixed)||0;
 function mergeLog(m,t){
- const bare=x=>{const{alt,...r}=x;return r},alts=[...(t.alt||[])];
- [...(m.alt||[]),bare(m)].forEach(x=>{if(!same(x,bare(t))&&!alts.some(y=>same(x,y)))alts.push(x)});
- return alts.length?{...t,alt:alts}:t;
+ const win=fixedAt(m)>fixedAt(t)?m:t,out=win===m?t:m,alts=[...(win.alt||[])];
+ [...(out.alt||[]),bareLog(out)].forEach(x=>{if(!same(x,bareLog(win))&&!alts.some(y=>same(x,y)))alts.push(x)});
+ return alts.length?{...win,alt:alts}:win;
 }
 
 /* records by path */
@@ -331,7 +340,7 @@ function take(all){
 }
 /* take in another copy of this phone's own store: a second window, or the IndexedDB copy */
 function absorb(o){
- ["logs","aft"].forEach(k=>{for(const id in o[k])if(!L[k][id])L[k][id]=o[k][id]});
+ ["logs","aft"].forEach(k=>{for(const id in o[k])if(!L[k][id]||fixedAt(o[k][id])>fixedAt(L[k][id]))L[k][id]=o[k][id]});
  const mine=pend("state/main"),st=o.state||{};let ch=false;
  if((+st.updatedAt||0)>(+S().updatedAt||0)&&!same(st,S())){ch=!!mine;L.state=mine?mergeState(L.base["state/main"],S(),norm("state/main",st)):norm("state/main",st)}
  if(o.coach&&(+o.coach.updatedAt||0)>(+(L.coach||{}).updatedAt||0))L.coach=o.coach;
@@ -381,7 +390,7 @@ function sync(full){
  paint();return busy;
 }
 window.addEventListener("online",()=>{tries=0;sync(true)});
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){tries=0;sync(true)}else idb.write()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){tries=0;newDay();sync(true)}else idb.write()});
 let kept=null;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(v=>{kept=v}).catch(()=>{})}catch(e){}
 
 /* where his sets are, in words, on every screen */
@@ -398,8 +407,10 @@ function where(){
 }
 function paint(){const el=document.getElementById("sync");if(!el)return;const[c,t]=where();if(el.className!=="sync "+c)el.className="sync "+c;if(el.textContent!==t)el.textContent=t}
 /* new data came in: redraw, but never under his fingers */
-let touched=false;
-function refresh(){const a=document.activeElement;if(view==="session"||touched||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return;redraw()}
+let touched=false,shownDay="";
+const newDay=()=>{if(shownDay&&shownDay!==today()&&view!=="session"&&view!=="fix")refresh()}; /* left open since yesterday */
+setInterval(newDay,60000);
+function refresh(){const a=document.activeElement;if(view==="session"||view==="fix"||touched||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return;redraw()}
 function validPlan(p){return p&&Array.isArray(p.sessions)&&p.sessions.length&&p.sessions.every(s=>s&&s.id&&Array.isArray(s.ex))}
 const plan=()=>L.plan||DEF_PLAN;
 const macro=()=>(plan().macro&&plan().macro.length?plan().macro:DEF_PLAN.macro);
@@ -413,13 +424,13 @@ function syncBlock(){
  if(!s.blk){s.blk={id:m.id,start:s.week-(wibOf(s.week)-1)};commit();return}
  if(s.blk.id!==m.id){s.blk={id:m.id,start:s.week};commit()}
 }
-function commit(){S().updatedAt=Date.now();put("state/main",S())}
+function commit(){S().updatedAt=Math.max(Date.now(),(+S().updatedAt||0)+1); /* never backwards, even if the phone's clock was */put("state/main",S())}
 
 /* ---------- units ---------- */
 const kg=()=>S().unit==="kg";
 const U=()=>kg()?"kg":"lb";
 const toD=lb=>lb==null||lb===""?"":kg()?Math.round(lb/2.20462*2)/2:Math.round(lb*10)/10;
-const fromD=v=>{const n=parseFloat(v);return isNaN(n)?null:kg()?n*2.20462:n};
+const fromD=v=>{const n=num(v);return isNaN(n)?null:kg()?n*2.20462:n};
 const roundLoad=lb=>kg()?Math.round(lb/2.20462/2.5)*2.5*2.20462:Math.round(lb/5)*5;
 
 /* ---------- program logic ---------- */
@@ -519,7 +530,9 @@ function coach(k){
 /* a max changed outside the app (Claude, or an older copy) becomes the new starting point */
 function normMax(){
  const s=S();if(!s.e1a)return;
- for(const k in LIFTS)if(s.e1[k]&&s.e1[k]!==s.e1a[k]){(s.anchor=s.anchor||{})[k]={v:s.e1[k],at:+s.updatedAt||Date.now()};s.e1a[k]=s.e1[k]}
+ for(const k in LIFTS)if(s.e1[k]&&s.e1a[k]==null){ /* never compared on this phone: the logs decide if they explain it, as in initMax */
+  const c=coach(k);if(c.date&&Math.abs(c.tm-s.e1[k])/s.e1[k]<=.05)s.e1[k]=s.e1a[k]=c.tm;else{(s.anchor=s.anchor||{})[k]={v:s.e1[k],at:+s.updatedAt||Date.now()};s.e1a[k]=s.e1[k]}
+ }else if(s.e1[k]&&s.e1[k]!==s.e1a[k]){(s.anchor=s.anchor||{})[k]={v:s.e1[k],at:+s.updatedAt||Date.now()};s.e1a[k]=s.e1[k]}
 }
 /* first run on data from before the coach: keep a saved max the logs can't explain, and take the replayed one otherwise */
 function initMax(){
@@ -539,12 +552,17 @@ function mainTarget(k,ph,rough){
  else if(dl){dir="down";why=`Deload week: ${Math.round(ph.scheme.pct*100)}% on purpose.`+(c.from&&c.from<c.tm?` Your max went up, ${toD(c.from)} → ${toD(c.tm)}.`:` Your max holds at ${toD(c.tm)}.`)}
  return{w,c,dir,why};
 }
+/* the weight most of his sets were done at (the heavier one on a tie), and the reps at that weight or more */
+function work(sets){
+ const ok=sets.filter(t=>+t.r>0);if(!ok.length)return null;
+ const n={};ok.forEach(t=>{const w=+t.w||0;n[w]=(n[w]||0)+1});const w=+Object.keys(n).sort((a,b)=>n[b]-n[a]||b-a)[0];
+ return{w:w||(ok.some(t=>t.w===0)?0:null),reps:ok.filter(t=>(+t.w||0)>=w).map(t=>+t.r)};
+}
 /* last real session of an accessory: rough and deload days don't reset it */
 function lastAcc(n){
  const ls=logList();
  for(let i=ls.length-1;i>=0;i--){const l=ls[i],sc=schemeOf(l);if(l.easy||(sc&&sc.dl))continue;
-  const it=(l.items||[]).find(x=>x.n===n&&!x.main&&x.sets&&x.sets.length);
-  if(it)return{w:it.sets[0].w??null,top:Math.max(...it.sets.map(t=>+t.w||0))||null,reps:it.sets.map(t=>+t.r||0),at:l.date}}
+  const it=(l.items||[]).find(x=>x.n===n&&!x.main&&x.sets&&x.sets.length),k=it&&work(it.sets);if(k)return{...k,at:l.date}}
  const h=S().acc[n];return h&&h.reps&&h.reps.length?h:null;
 }
 /* the nearest lift he has logged, as a reference only: machines and grips don't convert */
@@ -553,14 +571,17 @@ function cousin(n){
  return f?` For reference, ${f.n}: ${Math.min(...f.h.reps)} at ${toD(f.h.w)}.`:"";
 }
 function accTarget(n,e,deload,rough){
- const lite=w=>`${deload?"Deload":"Rough day"}: ${w?"10% lighter":"fewer sets, easy reps"}.`,h=lastAcc(n),light=(deload||rough)?.9:1,L10=w=>w==null?null:light<1?roundLoad(w*light):w;
+ const lite=w=>`${deload?"Deload":"Rough day"}: ${w&&L10(w)<w?"about 10% lighter":w?"same weight, fewer sets":"fewer sets, easy reps"}.`,h=lastAcc(n),help=/^Assisted/.test(n),light=(deload||rough)?.9:1,L10=w=>w==null?null:light<1&&!help?roundLoad(w*light):w;
  if(e.t==="w"){
   if(!h)return{w:null,r:e.lo,dir:"new",why:"First time: leave 2 or 3 reps in the tank."+cousin(n)};
   const lo=Math.min(...h.reps),all=h.reps.join(", "),at=h.w?`${all} at ${toD(h.w)}`:`${all} unweighted`,inc=e.inc||5;
+  if(help&&!deload&&!rough&&h.w){ /* on an assisted lift the number is help, so progress is less of it */
+   if(lo>=e.hi)return{w:Math.max(0,h.w-inc),r:e.lo,dir:"up",why:`${at} topped the range. ${toD(inc)} ${U()} less help.`};
+   if(h.reps.filter(r=>r<e.lo).length>=2)return{w:h.w+inc,r:e.lo,dir:"down",why:`${at} was under ${e.lo}. A little more help.`}}
   if(lo>=e.hi){
    let w=(h.w||0)+inc,why=`${at} topped the range. Up ${toD(inc)} ${U()}.`;
-   if(h.w&&lo>=e.hi+3){const est=h.w*(1+lo/30),t=est/(1+(Math.round((e.lo+e.hi)/2)+2)/30);w=Math.max(w,Math.min(h.w*1.15,t));why=`${at} was well past ${e.hi}, so a bigger jump.`}
-   w=h.w?roundLoad(w):w;
+   if(h.w&&lo>=e.hi+3){const est=h.w*(1+lo/30),t=est/(1+(Math.round((e.lo+e.hi)/2)+2)/30);w=Math.max(w,roundLoad(Math.min(h.w*1.15,t)));why=`${at} was well past ${e.hi}, so a bigger jump.`}
+   if(kg()&&h.w)w=roundLoad(w);
    return deload||rough?{w:h.w?L10(h.w):null,r:e.lo,dir:"down",why:lite(h.w)}:{w,r:e.lo,dir:"up",why};
   }
   if(deload||rough)return{w:L10(h.w),r:Math.min(e.hi,Math.max(e.lo,lo)),dir:"down",why:lite(h.w)};
@@ -668,6 +689,8 @@ const AFT_T={
  plk:"3:25 3:22 3:19 3:15 3:12 3:09 3:06 3:02 2:59 2:56 2:53 2:49 2:46 2:43 2:40 2:36 2:33 2:30 2:27 2:23 2:20 2:17 2:13 2:10 2:07 2:04 2:00 1:57 1:54 1:51 1:47 1:44 1:41 1:38 1:35 1:31 1:28 1:25 1:22 1:18 1:15",
  tmr:"13:42 14:06 14:23 14:37 14:49 15:01 15:12 15:23 15:33 15:43 15:50 15:53 16:02 16:12 16:21 16:30 16:40 16:49 16:58 17:07 17:16 17:26 17:34 17:42 17:50 17:58 18:07 18:15 18:23 - 18:30 18:58 19:06 19:16 19:25 19:34 19:44 19:55 20:06 20:18 20:44"}};
 const AFT_R={};for(const b in AFT_T){AFT_R[b]={};for(const k in AFT_T[b])AFT_R[b][k]=AFT_T[b][k].split(" ").map((v,i)=>v==="-"?null:[100-i,parseT(v)]).filter(Boolean)}
+const mile2=v=>{const t=clockT(v);return t&&t<60?t*60:t}; /* "16" for two miles is minutes */
+const timeIn=(k,v)=>k==="tmr"?mile2(v):clockT(v);
 const lowWins=k=>k==="sdc"||k==="tmr";
 const band=()=>AFT_R[C().band]?C().band:"27–31";
 const points=(k,v)=>{const r=AFT_R[band()][k].find(x=>lowWins(k)?v<=x[1]:v>=x[1]);return r?r[0]:0};
@@ -726,9 +749,9 @@ function render(){
  const a=$("#app");
  if(draft&&view==="today")view="session";
  syncBlock();
- a.innerHTML=view==="session"?vSession():view==="plan"?vPlan():view==="aft"?vAFT():view==="log"?vLog():view==="set"?vSet():vToday();
- document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===(view==="session"?"today":view)));
- bind();touched=false;paint();readyLine();
+ a.innerHTML=view==="session"?vSession():view==="fix"?vFix():view==="plan"?vPlan():view==="aft"?vAFT():view==="log"?vLog():view==="set"?vSet():vToday();
+ document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===(view==="session"?"today":view==="fix"?"log":view)));
+ bind();touched=false;shownDay=today();paint();readyLine();
 }
 function head(){
  const s=S(),ph=phase(),b=blockOf(s.week);
@@ -739,6 +762,12 @@ function head(){
 function syncCard(){
  return`<div class="card"><h2>Sync</h2><label class="l" for="skey">Sync key</label><input class="in" id="skey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(KEY)}"><button class="btn${KEY&&DB?" ghost":""}" type="button" id="saveKey">${KEY&&DB?"Update key":"Save and sync"}</button><p class="sub" id="ready" style="margin:10px 0 0"></p></div>`;
 }
+/* a discarded workout stays on the phone for a day, in case it was a mistake */
+let trash=null;try{trash=JSON.parse(lsGet(LS+"_undo")||"null")}catch(e){}
+const keepTrash=d=>{trash=d&&{...d,binned:Date.now()};lsSet(LS+"_undo",JSON.stringify(trash))};
+function trashCard(){if(!trash||!trash.items||Date.now()-trash.binned>864e5||L.logs[trash.id])return"";
+ const n=trash.items.reduce((a,x)=>a+x.sets.filter(t=>t.on).length,0),sd=plan().sessions.find(x=>x.id===trash.sid);
+ return`<div class="card"><b>${esc(sd?sd.name:"Workout")} discarded${n?`, ${n} set${n>1?"s":""} ticked`:""}.</b><button class="btn ghost" type="button" id="unTrash">Put it back</button></div>`}
 function vToday(){
  const s=S(),nx=nextUp(),aj=adjFor(nx.id),bs=buildSession(nx,"gym",aj),ph0=bs.ph;
  const needMax=["squat","bench","deadlift"].some(k=>!coach(k).tm);
@@ -755,7 +784,7 @@ function vToday(){
  const chips=plan().sessions.map(x=>`<button class="chip${s.done[x.id]?" done":""}${x.id===nx.id?" next":""}" type="button" data-start="${esc(x.id)}" aria-label="${esc(x.name)}${s.done[x.id]?", done":""}"><b>${esc(x.short||x.id)}</b>${s.done[x.id]?"✓ Done":x.id===nx.id?"Next":"&nbsp;"}</button>`).join("");
  const nDone=Object.keys(s.done).length,stale=s.weekStart&&days(s.weekStart,today())>=8&&nDone;
  const setup=needMax?`<div class="card"><h2>Set your starting maxes</h2><p class="sub">A recent heavy set is enough. The app sets every target from these and keeps updating them as you log.</p>${["squat","bench","deadlift"].map(k=>`<div class="set" style="grid-template-columns:76px minmax(0,1fr) minmax(0,1fr)"><b>${LIFTS[k]}</b><div class="fld"><input inputmode="decimal" id="mx-${k}-w" placeholder="${toD(s.e1[k])||""}" aria-label="${LIFTS[k]} weight"><i>${U()}</i></div><div class="fld"><input inputmode="numeric" id="mx-${k}-r" placeholder="reps" aria-label="${LIFTS[k]} reps"><i>reps</i></div></div>`).join("")}<button class="btn ghost" type="button" id="saveMax">Save maxes</button><p class="sub" style="margin-top:10px">Or import your old planner's export in Settings.</p></div>`:"";
- return head()+(!KEY||badKey?syncCard():"")+setup+hero+
+ return head()+trashCard()+(!KEY||badKey?syncCard():"")+setup+hero+
   `<div class="card"><div class="sub" style="margin-bottom:8px">This week · ${nDone} of ${plan().sessions.length} done · tap any to do it instead</div><div class="week">${chips}</div>${stale?`<button class="btn ghost" type="button" id="nextWeek">Move on to week ${s.week+1}</button>`:""}</div>`;
 }
 const ARW={up:"▲ Up",down:"▼ Lighter",hold:"= Same",new:"New"};
@@ -796,7 +825,7 @@ function rebuildDraft(){
  bs.items.forEach(n=>{const o=old.get(n.i),dn=o?o.sets.filter(t=>t.on):[];old.delete(n.i);
   if(!dn.length){const x=mkItems([n])[0];if(o&&same&&o.ov&&o.n===n.n){x.ov=true;x.sets.forEach(t=>{t.w=o.sets[0].w;t.r=o.sets[0].r})}out.push(x);return}
   const left=Math.max(0,n.sets.length-dn.length),un=o.sets.find(t=>!t.on),t=same&&o.ov&&un?un:o.n===n.n&&n.sets[0]?n.sets[0]:dn[dn.length-1];
-  out.push({...o,pair:n.pair,sets:[...dn,...Array.from({length:left},()=>({w:t.w,r:t.r,on:false}))]})});
+  out.push({...o,...(o.tg&&n.tg?{tg:{...o.tg,n:n.tg.n}}:{}),pair:n.pair,sets:[...dn,...Array.from({length:left},()=>({w:t.w,r:t.r,on:false}))]})});
  old.forEach(o=>{const dn=o.sets.filter(t=>t.on);if(dn.length)out.push({...o,pair:null,sets:dn})});
  d.items=out.sort((a,b)=>a.i-b.i);d.run=bs.run;saveDraft();
 }
@@ -814,6 +843,10 @@ const plateTxt=w=>{const p=plates(toD(w));return p.out.length?p.out.map(x=>x[0])
 /* ramp to the work weight: 40, 60 and 80 percent */
 function warmTxt(w){const bar=kg()?20*2.20462:45,j=kg()?5*2.20462:10,wu=x=>bar+Math.round((x-bar)/j)*j;if(w<bar*2)return""; /* whole plates each side */const s=[[.4,5],[.6,3],[.8,1]].map(([p,r])=>[wu(w*p),r]).filter(x=>x[0]>bar+4);return[`${toD(bar)} × 10`].concat(s.map(x=>`${toD(x[0])} × ${x[1]}`)).join(" · ")}
 const usesBar=x=>x.main?x.n!=="Trap Bar Deadlift":(EQ[x.n]||[]).includes("bar")&&!/Hold|Wrist|Seal|Meadows/.test(x.n);
+const rackH=x=>{const nxt=x.sets.find(t=>!t.on);if(!(x.t==="w"&&nxt&&nxt.w&&usesBar(x)))return"";const wu=x.main&&!x.sets.some(t=>t.on)?warmTxt(nxt.w):"";return(wu?`<div class="rack"><b>Warm up:</b> ${esc(wu)}</div>`:"")+`<div class="rack"><b>Load:</b> ${esc(plateTxt(nxt.w))}</div>`};
+/* sets he may have meant to tick: the rest of a lift he started, or one where he typed a number */
+const unticked=()=>draft.items.filter(x=>x.sets.some(t=>!t.on)&&(x.sets.some(t=>t.on)||x.ov)).map(x=>({x,n:x.sets.filter(t=>!t.on).length}));
+let finAsk=false;
 function vSession(){
  const d=draft,sd=plan().sessions.find(x=>x.id===d.sid)||{name:"Session"},mock=d.mode==="mock";
  const all=d.items.reduce((n,x)=>n+x.sets.length,0),dn=d.items.reduce((n,x)=>n+x.sets.filter(t=>t.on).length,0),started=dn>0;
@@ -828,7 +861,7 @@ function vSession(){
    h+=`</div>`;return}
   const opts=[x.n,...(x.alts||[]).filter(a=>a!==x.n)],nxt=x.sets.find(t=>!t.on);
   h+=`<div class="card ex"><div class="exh"><div><div class="exn">${x.pair?`<span class="tag">${esc(x.pair)}</span>`:""}${esc(x.n)}</div><div class="exs">${x.sw?`For ${esc(x.sw)} · `:""}${esc(x.sub)}</div></div>${opts.length>1?`<select class="swap" data-swap="${ei}" aria-label="Swap exercise">${opts.map(o=>`<option${o===x.n?" selected":""}>${esc(o)}</option>`).join("")}</select>`:""}</div>${whyLine(x)}`;
-  if(x.t==="w"&&nxt&&nxt.w&&usesBar(x)){if(x.main&&!on.length){const wu=warmTxt(nxt.w);if(wu)h+=`<div class="rack"><b>Warm up:</b> ${esc(wu)}</div>`}h+=`<div class="rack"><b>Load:</b> ${esc(plateTxt(nxt.w))}</div>`}
+  h+=`<div id="rk-${ei}">${rackH(x)}</div>`;
   if(nxt&&!mock)h+=`<div class="tools">${x.t==="w"?`<button type="button" data-step="${ei}:-1" aria-label="Lighter">−${kg()?2.5:5} ${U()}</button><button type="button" data-step="${ei}:1" aria-label="Heavier">+${kg()?2.5:5} ${U()}</button>`:""}${x.sets.length-on.length>1&&x.t!=="max"?`<button type="button" class="all" data-all="${ei}">✓ All sets</button>`:""}</div>`;
   x.sets.forEach((t,si)=>{
    const wf=x.t==="w"?fld(`w-${ei}-${si}`,toD(t.w),U(),"decimal"):`<div class="muted" style="text-align:center;font-size:13px">${x.t==="max"||x.t==="reps"?"bodyweight":"hold"}</div>`;
@@ -844,8 +877,13 @@ function vSession(){
  d.items.forEach((x,ei)=>{if(!x.pre)card(x,ei)});
  if(mock)runCard("2-mile run","Flat, measured course. All out, even pace.",["tt"]);
  else h+=adjCard(d.mode==="field"?{...sd,kind:"field"}:sd,d.adj||{});
- h+=`<div class="card"><label class="l" for="snote">Note for Claude (optional)</label><textarea class="in" id="snote" placeholder="Knee felt off on lunges, gym had no trap bar…">${esc(d.note)}</textarea></div><button class="btn" type="button" id="finish">Finish and save</button>`;
+ h+=`<div class="card"><label class="l" for="snote">Note for Claude (optional)</label><textarea class="in" id="snote" placeholder="Knee felt off on lunges, gym had no trap bar…">${esc(d.note)}</textarea></div>${finAsk?finCard(sd):'<button class="btn" type="button" id="finish">Finish and save</button>'}`;
  return h;
+}
+function finCard(sd){
+ const u=unticked(),n=u.reduce((a,x)=>a+x.n,0);
+ return u.length?`<div class="card" id="finask"><h2>${n} set${n>1?"s aren't":" isn't"} ticked</h2><p class="sub" style="margin:0">${esc(u.map(x=>`${x.x.n}: ${x.n}`).join(" · "))}</p><button class="btn" type="button" id="finAll">Tick ${n>1?"them":"it"} and save</button><button class="btn ghost" type="button" id="finish2">Save without ${n>1?"them":"it"}</button></div>`
+ :`<div class="card" id="finask"><h2>No sets are ticked</h2><p class="sub" style="margin:0">This marks ${esc(sd.name)} done with nothing in it.</p><button class="btn ghost" type="button" id="finish2">Mark it done anyway</button></div>`;
 }
 const addD=(d,n)=>{const x=new Date(d+"T12:00");x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
 const SRC=[
@@ -894,7 +932,7 @@ function vScore(bd,g,best,fmt){
 }
 function vAFT(){
  const s=S(),g=s.goals,ents=Object.values(L.aft),bd=aftBoard();
- const best=(ev,kind)=>{const v=ents.filter(e=>e.ev===ev&&(!kind||e.kind===kind)).map(e=>e.val);if(!v.length)return null;return ev==="sdc"||ev==="tmr"?Math.min(...v):Math.max(...v)};
+ const best=(ev,kind)=>{const v=ents.filter(e=>e.ev===ev&&e.val&&(!kind||e.kind===kind)).map(e=>e.val);if(!v.length)return null;return ev==="sdc"||ev==="tmr"?Math.min(...v):Math.max(...v)};
  const fmt=(ev,v)=>v==null?"–":ev==="mdl"?toD(v)+" "+U():ev==="hrp"?v:mmss(v);
  const dl=s.aftDate?days(today(),s.aftDate):null;
  return`<div class="top"><div><h1>AFT</h1><div class="sub">${s.aftDate?`Test ${esc(s.aftDate)}${dl!=null&&dl>=0?` · ${dl} days`:""}. The last 4 weeks before it switch to an AFT peak automatically.`:"Set a test date to get a 4-week peak."}</div></div></div>
@@ -902,12 +940,55 @@ function vAFT(){
  <div class="card"><h2>Test date and goals</h2><label class="l" for="aftDate">Test date</label><input class="in" type="date" id="aftDate" value="${esc(s.aftDate||"")}"><div class="grid2" style="margin-top:8px">${AFT.map(([k,n,u])=>`<div><label class="l" for="g-${k}">${esc(n)} goal</label><input class="in" id="g-${k}" inputmode="${u==="time"?"text":"decimal"}" placeholder="${u==="time"?"m:ss":u==="lb"?U():"reps"}" value="${g[k]==null?"":esc(k==="mdl"?toD(g[k]):u==="time"?mmss(g[k]):g[k])}"></div>`).join("")}</div><button class="btn ghost" type="button" id="saveGoals">Save</button></div>
  <div class="card"><h2>Log an official test</h2><div class="grid2">${AFT.map(([k,n,u])=>`<div><label class="l" for="o-${k}">${esc(n)}</label><input class="in" id="o-${k}" inputmode="${u==="time"?"text":"decimal"}" placeholder="${u==="time"?"m:ss":u==="lb"?U():"reps"}"></div>`).join("")}</div><button class="btn ghost" type="button" id="saveOfficial">Save official scores</button></div>`;
 }
+let openLog=null,ed=null;
+const setTxt=(x,t)=>x.t==="w"&&t.w?toD(t.w)+" × "+(t.r??"–"):x.t==="hold"?mmss(t.r):(t.r??"–")+(x.t==="time"?" s":"");
+function logBody(l){
+ const r=l.run||{},run=[r.min&&r.min+" min",r.mi&&r.mi+" mi",r.hr&&"HR "+r.hr,r.tt&&"2 mile "+mmss(r.tt),r.sdc&&"SDC "+mmss(r.sdc)].filter(Boolean).join(", ");
+ return(run?`<div><b>Run</b><span>${esc(run)}</span></div>`:"")+(l.items||[]).map(x=>`<div><b>${esc(x.n)}</b><span>${esc(x.sets.map(t=>setTxt(x,t)).join(", "))}</span></div>`).join("")+(l.note?`<div><b>Note</b><span>${esc(l.note)}</span></div>`:"");
+}
+/* change a saved workout: the numbers, the date, a forgotten set or lift */
+function vFix(){
+ const l=ed,sd=plan().sessions.find(x=>x.id===l.sid),have=new Set(l.items.map(x=>x.n));
+ const more=sd?[...new Set((l.mode==="field"&&fieldOf(sd)||sd.ex).flatMap(e=>[e.n,...(e.alts||[])].flat(3)))].filter(n=>!have.has(n)):[];
+ return`<div class="top"><div><h1>Fix workout</h1><div class="sub">${esc(l.name)}, week ${esc(l.week)}. Your weights and maxes follow the change.</div></div><button class="pill" type="button" id="fixNo">Cancel</button></div>
+ <div class="card"><label class="l" for="fx-date">Date</label><input class="in" type="date" id="fx-date" max="${esc(today())}" value="${esc(l.date)}"></div>
+ ${l.run?`<div class="card"><h2>Run</h2><div class="row2">${[["min","Minutes"],["mi","Miles"],["hr","Avg HR"],["tt","2-mile time"],["sdc","Best SDC"]].map(([k,n])=>`<div><label class="l" for="fx-${k}">${n}</label><input class="in" id="fx-${k}" data-fr="${k}" inputmode="${k==="tt"||k==="sdc"?"text":"decimal"}" placeholder="${k==="tt"||k==="sdc"?"m:ss":""}" value="${esc(l.run[k]==null?"":k==="tt"||k==="sdc"?mmss(l.run[k]):l.run[k])}"></div>`).join("")}</div></div>`:""}
+ ${l.items.map((x,ei)=>`<div class="card ex"><div class="exn">${esc(x.n)}</div>${x.sets.map((t,si)=>`<div class="set"><span class="n">${si+1}</span>${x.t==="w"?fld(`fw-${ei}-${si}`,toD(t.w),U(),"decimal"):`<div class="muted" style="text-align:center;font-size:13px">${x.t==="time"||x.t==="hold"?"hold":"bodyweight"}</div>`}${fld(`fr-${ei}-${si}`,x.t==="hold"&&t.r?mmss(t.r):t.r,x.t==="hold"?"m:ss":x.t==="time"?"s":"reps",x.t==="hold"?"text":"numeric")}<button class="ck del" type="button" data-fdel="${ei}-${si}" aria-label="Remove set ${si+1}">×</button></div>`).join("")}<div class="tools"><button type="button" data-fadd="${ei}">+ Set</button></div></div>`).join("")}
+ ${more.length?`<div class="card"><label class="l" for="fx-more">Forgot a lift?</label><select class="in" id="fx-more"><option value="">Add an exercise</option>${more.map(n=>`<option>${esc(n)}</option>`).join("")}</select></div>`:""}
+ <div class="card"><label class="l" for="fx-note">Note for Claude (optional)</label><textarea class="in" id="fx-note">${esc(l.note||"")}</textarea></div><button class="btn" type="button" id="fixYes">Save changes</button>`;
+}
+/* test numbers a workout gives the AFT page, worked out from the log itself */
+function aftOf(l){
+ const o={},sc=schemeOf(l)||{},r=l.run||{};
+ (l.items||[]).forEach(x=>{const st=x.sets.filter(t=>+t.r>0);if(!st.length)return;
+  if(x.main==="deadlift"&&!l.easy&&(/^aft-peak/.test(l.phase||"")||sc.pct>=.85)){const w=st.filter(t=>+t.r>=3&&t.w).map(t=>t.w);if(w.length)o.mdl=Math.max(...w)}
+  if(x.t==="max")o.hrp=+st[0].r;if(x.t==="hold")o.plk=Math.max(...st.map(t=>+t.r))});
+ if(r.tt)o.tmr=r.tt;if(r.sdc)o.sdc=r.sdc;return o;
+}
+function saveFix(){
+ const s=S(),id=ed.id,o=L.logs[id],n=ed;
+ n.items=n.items.map(x=>({...x,sets:x.sets.filter(t=>+t.r>0)})).filter(x=>x.sets.length);
+ if(same(n,bareLog(o)))return false;
+ initMax();n.fixed=Math.max(Date.now(),fixedAt(o)+1);const was=[...(o.alt||[]),bareLog(o)];n.alt=was.length>5?[was[0],...was.slice(-4)]:was; /* what it said before stays inside it */
+ L.logs[id]=n;const r=n.run||{},sum=[];
+ n.items.filter(x=>x.main).forEach(x=>{const c=coach(x.main),l=x.sets[x.sets.length-1];sum.push(`${LIFTS[x.main]} ${Math.max(...x.sets.map(t=>toD(t.w)||0))}×${l.r}${c.tm?", est max "+toD(c.tm):""}`)});
+ if(r.min)sum.push(r.min+" min"+(r.mi?", "+r.mi+" mi":""));if(r.tt)sum.push("2 mile "+mmss(r.tt));if(r.sdc)sum.push("SDC "+mmss(r.sdc));
+ n.summary=(n.mode==="field"?"Field · ":n.mode==="mock"?"AFT baseline · ":n.easy?"Rough day · ":"")+(sum.join(" · ")||n.items.map(x=>x.n).slice(0,3).join(", "));
+ for(const k in LIFTS){const c=coach(k);if(c.tm&&c.tm!==s.e1[k]){s.e1[k]=s.e1a[k]=c.tm;(s.e1h[k]=s.e1h[k]||[]).push([today(),c.tm])}}
+ new Set([...o.items,...n.items].map(x=>x.n)).forEach(m=>{const h=s.acc[m],x=n.items.find(y=>y.n===m&&!y.main);if(!h||h.at!==o.date)return;if(x)s.acc[m]={...work(x.sets),at:n.date};else delete s.acc[m]});
+ quiet++;try{
+  put("log/"+id,n);const want=aftOf(n);
+  Object.entries(L.aft).filter(([,e])=>e.src===id&&e.kind!=="official").forEach(([aid,e])=>{const v=want[e.ev]??null;delete want[e.ev];if(v!==(e.val??null)||e.date!==n.date)put("aft/"+aid,{...e,val:v,date:n.date,fixed:n.fixed})});
+  for(const ev in want)put("aft/"+n.date+"-"+ev+"-"+id.slice(-5),{date:n.date,ev,val:want[ev],kind:"practice",src:id,fixed:n.fixed});
+  commit()}finally{quiet--}
+ saveLocal();sync();return true;
+}
 function vLog(){
  const s=S(),logs=Object.values(L.logs).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
  const rows=["squat","bench","deadlift"].map(k=>{const h=s.e1h[k]||[],first=h.length?h[0][1]:null,now=coach(k).tm;return`<tr><td>${LIFTS[k]}</td><td class="r">${first?toD(first):"–"}</td><td class="r"><b>${now?toD(now):"–"}</b></td><td class="r">${first&&now?(now>=first?"+":"")+toD(Math.round(now-first)):""}</td></tr>`}).join("");
  return`<div class="top"><div><h1>Progress</h1><div class="sub">${logs.length} sessions logged</div></div></div>
  <div class="card"><h2>Estimated maxes (${U()})</h2><table><tr><th>Lift</th><th class="r">Start</th><th class="r">Now</th><th class="r">Change</th></tr>${rows}</table>${Object.keys(LIFTS).map(k=>{const c=coach(k);return c.why?`<div class="why ${c.dir}"><i>${LIFTS[k]}</i><span>${esc(c.why)}</span></div>`:""}).join("")}</div>
- <div class="card"><h2>Recent sessions</h2>${logs.length?`<ul class="prev hist">${logs.slice(0,30).map(l=>`<li><b>${esc(l.date)}</b> · ${esc(l.name)} <span class="muted">wk ${esc(l.week)}</span><div class="sub">${pend("log/"+l.id)?`<b>On this phone only.</b> `:""}${esc(l.summary||"")}</div></li>`).join("")}</ul>`:`<p class="sub">Nothing yet. Your first session shows up here.</p>`}</div>`;
+ <div class="card"><h2>Recent sessions</h2>${logs.length?`<ul class="prev hist">${logs.slice(0,30).map(l=>`<li><button type="button" class="logb" data-log="${esc(l.id)}" aria-expanded="${openLog===l.id}"><span><b>${esc(l.date)}</b> · ${esc(l.name)} <span class="muted">wk ${esc(l.week)}</span></span><span class="sub">${pend("log/"+l.id)?`<b>On this phone only.</b> `:""}${esc(l.summary||(logBody(l)?"":"Marked done, nothing logged"))}</span></button>${openLog===l.id?`<div class="logd">${logBody(l)}<button class="btn ghost" type="button" data-fix="${esc(l.id)}">Fix this workout</button></div>`:""}</li>`).join("")}</ul>`:`<p class="sub">Nothing yet. Your first session shows up here.</p>`}</div>`;
 }
 function vSet(){
  const s=S();
@@ -927,7 +1008,7 @@ function vSet(){
 /* ---------- finishing a session ---------- */
 function finish(){
  let msg;quiet++;try{msg=saveSession()}finally{quiet--} /* one write for the whole workout, so it's all there or not at all */
- saveLocal();draft=null;saveDraft();sync();view="today";toast(msg);render();window.scrollTo(0,0);
+ finAsk=false;stopRest();saveLocal();if(trash&&trash.sid===draft.sid)keepTrash(null);draft=null;saveDraft();sync();view="today";toast(msg);render();window.scrollTo(0,0);
 }
 function saveSession(){
  const d=draft,s=S(),ph=phase(),sd=plan().sessions.find(x=>x.id===d.sid);
@@ -939,14 +1020,14 @@ function saveSession(){
   if(x.main){
    if(x.main==="deadlift"){const tri=done.filter(t=>t.r>=3&&t.w).map(t=>t.w);if(tri.length&&(ph.peak||ph.scheme.pct>=.85)&&!a.rough)aftAdd.push(["mdl",Math.max(...tri)])}
   }else{
-   if(!a.rough&&!dl)s.acc[x.n]={w:done[0].w??null,reps:done.map(t=>+t.r),at:d.date};
+   if(!a.rough&&!dl)s.acc[x.n]={...work(done),at:d.date};
    if(x.aft==="hrp")aftAdd.push(["hrp",+done[0].r]);
    if(x.aft==="plk")aftAdd.push(["plk",Math.max(...done.map(t=>+t.r))]);
   }
  });
  const rl=d.runLog,run={};
- if(d.run){["min","mi","hr"].forEach(k=>{if(rl[k]!=null&&rl[k]!=="")run[k]=parseFloat(rl[k])});
-  const tt=parseT(rl.tt),sdc=parseT(rl.sdc);if(tt){run.tt=tt;aftAdd.push(["tmr",tt]);sum.push("2 mile "+mmss(tt))}if(sdc){run.sdc=sdc;aftAdd.push(["sdc",sdc]);sum.push("SDC "+mmss(sdc))}
+ if(d.run){["min","mi","hr"].forEach(k=>{const v=num(rl[k]);if(v>0)run[k]=v});
+  const tt=mile2(rl.tt),sdc=clockT(rl.sdc);if(tt){run.tt=tt;aftAdd.push(["tmr",tt]);sum.push("2 mile "+mmss(tt))}if(sdc){run.sdc=sdc;aftAdd.push(["sdc",sdc]);sum.push("SDC "+mmss(sdc))}
   if(run.min)sum.unshift(run.min+" min"+(run.mi?", "+run.mi+" mi":""));run.plan=d.run.text}
  const log={id,date:d.date,sid:d.sid,name:sd?sd.name:d.sid,week:s.week,block:blockOf(s.week),phase:ph.peak?"aft-peak-"+ph.out:"wk"+ph.wib,macro:ph.blk?ph.blk.id:null,mode:d.mode||"gym",...(a.rough?{easy:1}:{}),...(a.rough||a.short?{adj:{rough:!!a.rough,short:a.short||0}}:{}),gym:d.mode==="field"?null:gymNow().name,tz:tzName()||"phone",items,run:d.run?run:null,note:d.note||"",summary:"",createdAt:Date.now()};
  initMax();L.logs[id]=log; /* maxes are recalculated from every log, this one included */
@@ -975,7 +1056,8 @@ let tEnd=0,tInt=null;
 function rest(sec){tEnd=Date.now()+sec*1000;$("#timer").classList.add("on");clearInterval(tInt);tick();tInt=setInterval(tick,500)}
 function tick(){const l=Math.max(0,Math.round((tEnd-Date.now())/1000));$("#tleft").textContent=mmss(l);if(!l){clearInterval(tInt);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>$("#timer").classList.remove("on"),1500)}}
 $("#tplus").onclick=()=>{tEnd+=30000;tick()};
-$("#tskip").onclick=()=>{clearInterval(tInt);$("#timer").classList.remove("on")};
+const stopRest=()=>{clearInterval(tInt);$("#timer").classList.remove("on")};
+$("#tskip").onclick=stopRest;
 
 /* ---------- events ---------- */
 function bind(){
@@ -995,40 +1077,61 @@ function bind(){
  on("saveKey",async()=>{const v=($("#skey").value||"").trim().replace(/^.*k=/,"").replace(/[^A-Za-z0-9]/g,"");if(!v){toast("Enter your sync key.");return}KEY=v;lsSet("polandlift_k",KEY);DB=null;badKey=false;idb.write();render();await sync(true);render();toast(DB?"Synced.":badKey?"Key not recognized.":"Saved. Will sync when online.")});
  on("saveMax",()=>{["squat","bench","deadlift"].forEach(k=>{const w=fromD($("#mx-"+k+"-w").value),r=parseInt($("#mx-"+k+"-r").value)||1;if(w){setMax(k,epley(w,Math.min(r,12)));S().e1h[k]=[[today(),S().e1[k]]]}});commit();toast("Maxes saved.");render()});
  on("nextWeek",()=>{S().week++;S().done={};S().weekStart=null;commit();render()});
- on("cancel",()=>{if(cancelArmed){draft=null;saveDraft();view="today";cancelArmed=false;render()}else{cancelArmed=true;$("#cancel").textContent="Tap again to discard";setTimeout(()=>{cancelArmed=false;const c=$("#cancel");if(c)c.textContent="Cancel"},3000)}});
- on("finish",finish);
+ on("cancel",()=>{if(cancelArmed){if(draft.items.some(x=>x.sets.some(t=>t.on))||Object.values(draft.runLog||{}).some(Boolean))keepTrash(draft);draft=null;finAsk=false;stopRest();saveDraft();view="today";cancelArmed=false;render()}else{cancelArmed=true;$("#cancel").textContent="Tap again to discard";setTimeout(()=>{cancelArmed=false;const c=$("#cancel");if(c)c.textContent="Cancel"},3000)}});
+ on("finish",()=>{const sd=plan().sessions.find(x=>x.id===draft.sid),none=sd&&sd.kind==="lift"&&!draft.items.some(x=>x.sets.some(t=>t.on));
+  if(none||unticked().length){finAsk=true;redraw();const c=$("#finask");if(c)c.scrollIntoView({block:"center"});return}finish()});
+ on("finish2",finish);
+ on("finAll",()=>{unticked().forEach(({x})=>x.sets.forEach(t=>{if(t.r)t.on=true}));saveDraft();finish()});
+ on("unTrash",()=>{if(!trash||draft)return;draft=trash;keepTrash(null);saveDraft();view="session";render();window.scrollTo(0,0)});
  on("mock",()=>{if(draft){toast("Finish or cancel the open session first.");return}startMock()});
  on("skipDl",()=>{S().week++;S().done={};S().weekStart=null;commit();render()});
  on("gymAdd",()=>{const n=($("#gymName").value||"").trim();if(!n){toast("Type the gym's name.");return}saveCoach(c=>{const id="g"+rid();c.gyms.push({id,name:n.slice(0,30),missing:[]});c.gym=id});newGym=false;if(draft)rebuildDraft();toast("Added "+n+".");redraw()});
+ document.querySelectorAll("[data-log]").forEach(b=>b.onclick=()=>{openLog=openLog===b.dataset.log?null:b.dataset.log;redraw()});
+ document.querySelectorAll("[data-fix]").forEach(b=>b.onclick=()=>{ed=clone(L.logs[b.dataset.fix]);delete ed.alt;ed.items=ed.items||[];view="fix";render();window.scrollTo(0,0)});
+ if(view==="fix"){
+  on("fixNo",()=>{ed=null;view="log";render()});
+  on("fixYes",()=>{const ch=saveFix();ed=null;view="log";render();toast(ch?"Fixed. Targets updated.":"Nothing changed.")});
+  $("#fx-date").onchange=()=>{const v=$("#fx-date").value;if(v&&v<=today())ed.date=v;else $("#fx-date").value=ed.date};
+  $("#fx-note").oninput=()=>{ed.note=$("#fx-note").value};
+  document.querySelectorAll("[data-fr]").forEach(i=>i.oninput=()=>{const k=i.dataset.fr,v=k==="tt"?mile2(i.value):k==="sdc"?clockT(i.value):num(i.value);if(v>0)ed.run[k]=v;else delete ed.run[k]});
+  document.querySelectorAll(".set input").forEach(i=>i.oninput=()=>{const[k,ei,si]=i.id.split("-"),x=ed.items[+ei],t=x.sets[+si];if(k==="fw")t.w=fromD(i.value);else t.r=x.t==="hold"?clockT(i.value):x.t==="time"?parseT(i.value):parseInt(i.value)||null});
+  document.querySelectorAll("[data-fdel]").forEach(b=>b.onclick=()=>{const[ei,si]=b.dataset.fdel.split("-").map(Number);ed.items[ei].sets.splice(si,1);if(!ed.items[ei].sets.length)ed.items.splice(ei,1);redraw()});
+  document.querySelectorAll("[data-fadd]").forEach(b=>b.onclick=()=>{const x=ed.items[+b.dataset.fadd],l=x.sets[x.sets.length-1];x.sets.push({w:l?l.w:null,r:l?l.r:null});redraw()});
+  const fm=$("#fx-more");if(fm)fm.onchange=()=>{const n=fm.value,sd=plan().sessions.find(x=>x.id===ed.sid),e=(ed.mode==="field"&&fieldOf(sd)||sd.ex).find(e=>[e.n,...(e.alts||[])].flat(3).includes(n));if(!e)return;
+   ed.items.push({n,main:e.main&&isMain(e.main,n)?e.main:null,t:e.t||"w",sets:[{w:null,r:null}]});redraw()};
+ }
  if(view==="session"){
-  const rd=(ei,si)=>{const x=draft.items[ei],t=x.sets[si],wi=document.getElementById(`w-${ei}-${si}`),ri=document.getElementById(`r-${ei}-${si}`);if(wi)t.w=fromD(wi.value);if(ri)t.r=x.t==="time"||x.t==="hold"?parseT(ri.value):parseInt(ri.value)||null;return t};
-  document.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{const ei=+b.dataset.all,x=draft.items[ei];x.sets.forEach((t,si)=>{if(!t.on){rd(ei,si);t.on=true}});saveDraft();redraw()});
+  const rd=(ei,si)=>{const x=draft.items[ei],t=x.sets[si],wi=document.getElementById(`w-${ei}-${si}`),ri=document.getElementById(`r-${ei}-${si}`);if(wi)t.w=fromD(wi.value);if(ri)t.r=x.t==="hold"?clockT(ri.value):x.t==="time"?parseT(ri.value):parseInt(ri.value)||null;return t};
+  const blankR=(ei,si)=>{if(draft.items[ei].sets[si].r)return false;const i=document.getElementById(`r-${ei}-${si}`);if(i)i.focus();toast(draft.items[ei].t==="hold"?"Type your time first.":"Type your reps first.");return true};
+  document.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{const ei=+b.dataset.all,x=draft.items[ei];if(x.sets.some((t,si)=>!t.on&&(rd(ei,si),blankR(ei,si))))return;x.sets.forEach(t=>{t.on=true});finAsk=false;saveDraft();redraw()});
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{draft.items[+b.dataset.open].open=true;saveDraft();redraw()});
   document.querySelectorAll("[data-rir]").forEach(b=>b.onclick=()=>{const[ei,n]=b.dataset.rir.split(":").map(Number),x=draft.items[ei];x.rir=x.rir===n?null:n;saveDraft();redraw()});
   document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{const[ei,n]=b.dataset.step.split(":").map(Number),x=draft.items[ei],st=kg()?2.5*2.20462:5;x.ov=true;x.sets.forEach(t=>{if(!t.on)t.w=Math.max(0,(t.w||0)+n*st)});saveDraft();redraw()});
   document.querySelectorAll("[data-drop]").forEach(b=>b.onclick=()=>{const[ei,w]=b.dataset.drop.split(":").map(Number);draft.items[ei].ov=true;draft.items[ei].sets.forEach(t=>{if(!t.on)t.w=w});saveDraft();redraw()});
   document.querySelectorAll("[data-ck]").forEach(b=>b.onclick=()=>{
    const[ei,si]=b.dataset.ck.split("-").map(Number),x=draft.items[ei],t=x.sets[si];
-   rd(ei,si);
-   t.on=!t.on;x.open=false;
+   if(!t.on){rd(ei,si);if(blankR(ei,si))return}
+   t.on=!t.on;x.open=false;finAsk=false;
    if(t.on&&x.t==="w"&&t.w!=null)for(let k=si+1;k<x.sets.length;k++)if(!x.sets[k].on&&x.sets[k].w==null)x.sets[k].w=t.w;
    saveDraft();const sc=window.scrollY;render();window.scrollTo(0,sc);
    const last=x.pair&&draft.items[ei+1]&&draft.items[ei+1].pair===x.pair;
    if(t.on)rest(last?20:x.rest||90);
   });
-  document.querySelectorAll(".set input").forEach(inp=>inp.onchange=()=>{
-   const[k,ei,si]=inp.id.split("-"),x=draft.items[+ei],t=x.sets[+si];x.ov=true;
-   if(k==="w"){t.w=fromD(inp.value);for(let j=+si+1;j<x.sets.length;j++)if(!x.sets[j].on)x.sets[j].w=t.w;saveDraft();const sc=window.scrollY;render();window.scrollTo(0,sc)}
-   else{t.r=x.t==="time"||x.t==="hold"?parseT(inp.value):parseInt(inp.value)||null;for(let j=+si+1;j<x.sets.length;j++)if(!x.sets[j].on)x.sets[j].r=t.r;saveDraft();const sc=window.scrollY;render();window.scrollTo(0,sc)}
+  /* typing saves at once and changes the boxes in place. A full redraw here would replace the tick between his finger going down and coming up, and the tap would be lost. */
+  const boxes=(ei,all)=>{const x=draft.items[ei];x.sets.forEach((t,j)=>{const w=document.getElementById(`w-${ei}-${j}`),r=document.getElementById(`r-${ei}-${j}`);if(w&&(all||w!==document.activeElement))w.value=toD(t.w);if(r&&(all||r!==document.activeElement))r.value=x.t==="hold"&&t.r?mmss(t.r):t.r??""});const k=$("#rk-"+ei);if(k)k.innerHTML=rackH(x)};
+  document.querySelectorAll(".set input").forEach(inp=>{
+   const[k,ei,si]=inp.id.split("-"),x=draft.items[+ei];
+   inp.oninput=()=>{x.ov=true;rd(+ei,+si);const t=x.sets[+si];for(let j=+si+1;j<x.sets.length;j++)if(!x.sets[j].on)x.sets[j][k]=t[k];saveDraft();boxes(+ei)};
+   inp.onchange=()=>boxes(+ei,true);
   });
   document.querySelectorAll("[data-swap]").forEach(sel=>sel.onchange=()=>{const x=draft.items[+sel.dataset.swap];(draft.picks=draft.picks||{})[x.i]=sel.value;
    if(x.sets.some(t=>t.on)||draft.mode==="mock"){x.n=sel.value;if(x.slot||x.main)x.main=isMain(x.slot||x.main,x.n)?(x.slot||x.main):null}else rebuildDraft();
    saveDraft();redraw()});
-  document.querySelectorAll("[data-rf]").forEach(i=>i.oninput=()=>{draft.runLog[i.dataset.rf]=i.value;saveDraft()});
+  document.querySelectorAll("[data-rf]").forEach(i=>{const f=i.dataset.rf;i.oninput=()=>{draft.runLog[f]=i.value;saveDraft()};if(f==="tt"||f==="sdc")i.onchange=()=>{const t=f==="tt"?mile2(i.value):clockT(i.value);if(t){i.value=mmss(t);draft.runLog[f]=i.value;saveDraft()}}});
   const sn=$("#snote");if(sn)sn.oninput=()=>{draft.note=sn.value;saveDraft()};
  }
- on("saveGoals",()=>{const s=S();s.aftDate=$("#aftDate").value||null;AFT.forEach(([k,,u])=>{const v=$("#g-"+k).value.trim();s.goals[k]=v===""?null:k==="mdl"?fromD(v):u==="time"?parseT(v):parseFloat(v)});commit();toast("Saved.");render()});
- on("saveOfficial",()=>{const dt=today();let n=0;AFT.forEach(([k,,u])=>{const v=$("#o-"+k).value.trim();if(!v)return;const val=k==="mdl"?fromD(v):u==="time"?parseT(v):parseFloat(v);if(val!=null){put("aft/"+dt+"-"+k+"-"+rid(),{date:dt,ev:k,val,kind:"official"});n++}});toast(n?"Official scores saved.":"Nothing entered.");render()});
+ on("saveGoals",()=>{const s=S();s.aftDate=$("#aftDate").value||null;AFT.forEach(([k,,u])=>{const v=$("#g-"+k).value.trim();s.goals[k]=v===""?null:k==="mdl"?fromD(v):u==="time"?timeIn(k,v):num(v)});commit();toast("Saved.");render()});
+ on("saveOfficial",()=>{const dt=today();let n=0;AFT.forEach(([k,,u])=>{const v=$("#o-"+k).value.trim();if(!v)return;const val=k==="mdl"?fromD(v):u==="time"?timeIn(k,v):num(v);if(val!=null){put("aft/"+dt+"-"+k+"-"+rid(),{date:dt,ev:k,val,kind:"official"});n++}});toast(n?"Official scores saved.":"Nothing entered.");render()});
  document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{S().unit=b.dataset.unit;commit();render()});
  on("saveE1",()=>{["squat","bench","deadlift"].forEach(k=>{const v=fromD($("#e1-"+k).value);if(v&&Math.abs(v-(coach(k).tm||0))>.6){setMax(k,v);(S().e1h[k]=S().e1h[k]||[]).push([today(),S().e1[k]])}});commit();toast("Maxes saved.");render()});
  on("saveNote",()=>{put("notes/stephen",{text:$("#toClaude").value.slice(0,4000),at:Date.now()});toast("Saved for Claude.")});
@@ -1038,7 +1141,7 @@ function bind(){
 }
 function redraw(){const y=window.scrollY;render();window.scrollTo(0,y)}
 let cancelArmed=false;
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.v==="today"&&draft?"session":t.dataset.v;render();window.scrollTo(0,0)});
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ed=null;view=t.dataset.v==="today"&&draft?"session":t.dataset.v;render();window.scrollTo(0,0)});
 document.addEventListener("input",()=>{touched=true});
 /* open from this phone; use the second copy only if the first is missing, damaged or behind */
 (async()=>{
