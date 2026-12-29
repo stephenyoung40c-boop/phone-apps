@@ -1,19 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": {
-    "deploymentEnabled": false
-  },
-  "redirects": [
-    {
-      "source": "/((?!kit$|kit/|fonts/).*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "thekatieyoung.vercel.app"
-        }
-      ],
-      "destination": "/kit",
-      "permanent": false
-    }
-  ]
+  "git": { "deploymentEnabled": false }
 }
