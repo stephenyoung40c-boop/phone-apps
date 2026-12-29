@@ -866,7 +866,7 @@ const repPill=r=>r?`<span class="rtag ${r[0]}">${r[1]}</span>`:"";
 const repCls=r=>r?" rep-"+r[0]:"";
 // For replies sent outside the app: she marks which answer went out. Undo clears the mark (and the to-do tick it made).
 function saidBtns(link,item){const id=thr(link);if(!id)return"";const a=`data-sid="${esc(id)}" data-sitem="${esc(item||"")}"`;
- return repTag(link)?`<button class="btn" data-said="x" ${a}>Undo</button>`:`<button class="btn" data-said="y" ${a}>I said yes</button><button class="btn" data-said="n" ${a}>I said no</button>`}
+ return repTag(link)&&emMark(id)?`<button class="btn" data-said="x" ${a}>Undo</button>`:`<button class="btn" data-said="y" ${a}>I said yes</button><button class="btn" data-said="n" ${a}>I said no</button>`}
 const saidRow=(link,item)=>{const b=saidBtns(link,item);return b?`<div class="links">${b}</div>`:""};
 async function saidSet(id,v,it){if(v==="x"){await emSet(id,null);if(it&&isDone(it)){const m={...doneMap()};delete m[it];await put("done",m)}render();return}
  await emSet(id,"r","",v);if(it&&!isDone(it))await put("done",{...doneMap(),[it]:stamp()});render();toast(v==="y"?"Marked Replied YES.":"Marked Replied NO.")}
