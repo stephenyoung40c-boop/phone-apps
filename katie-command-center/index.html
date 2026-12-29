@@ -1432,7 +1432,7 @@ const kitSet=(id,v)=>{const m=shopM();m.kit={...(m.kit||{}),[id]:{...((m.kit||{}
 const isKit=x=>isArt(x)&&!!x.art.story;
 const kitKey=x=>x.deal||x.id;
 const kitCap=x=>(x.kit||{}).caption||`${x.say||x.head}\n\n#ad (affiliate links)`;
-const kits=()=>batch().filter(x=>{if(!isKit(x))return false;const o=okOf(x.id);if(o.s==="skip"||o.s==="posted"||(x.ends&&dayGap(x.ends)<0))return false;return o.s==="ok"?!(Date.parse(o.sh)<Date.now()-12*36e5)||feedState(x).on:x.ends||(x.at&&dayGap(x.at)>=-14)}).sort((a,b)=>String(a.d||"").localeCompare(String(b.d||"")));
+const kits=()=>batch().filter(x=>{if(!isKit(x))return false;const o=okOf(x.id);if(o.s==="skip"||o.s==="posted"||(x.ends&&dayGap(x.ends)<0))return false;return o.s==="ok"?!(Date.parse(o.sh)<Date.now()-72*36e5)||feedState(x).on:x.ends||(x.at&&dayGap(x.at)>=-14)}).sort((a,b)=>String(a.d||"").localeCompare(String(b.d||"")));
 const AUTO=()=>D.igauto&&typeof D.igauto==="object"?D.igauto:{};
 function feedState(x){const f=okOf(x.id).feed;if(!f)return{};const q=(AUTO().feed||{})[x.id]||{};return{on:true,f,q:q.path===f.path?q:{}}}
 const kcp=async(t,msg)=>{try{await navigator.clipboard.writeText(t);toast(msg||"Copied.");return true}catch(e){toast("Couldn't copy it.");return false}};
