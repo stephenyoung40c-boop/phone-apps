@@ -911,7 +911,7 @@ const render=(c,at)=>{const box=document.getElementById("wkbox");if(!box||!c||!A
   const lab=wkLabel(w.ws),isOpen=fresh?wi===0:open.has(lab);
   h+=`<details class="wkw" data-w="${e(lab)}"${isOpen?" open":""}><summary>${e(lab)} <small>${w.items.length===1?"1 event":w.items.length+" events"}</small></summary><ul class="wkl">${li}</ul></details>`});
  document.getElementById("wkl").innerHTML=h;document.getElementById("wkn").textContent=ev.length+(ev.length===1?" event":" events");
- const f=document.getElementById("wkfoot");if(f)f.textContent=at?"Checked "+new Date(at).toLocaleDateString([], {month:"short",day:"numeric"})+". Times can change, so tap More info before going.":"";
+ const f=document.getElementById("wkfoot");if(f)f.textContent=c.checked||at?"Checked "+new Date(c.checked?c.checked+"T12:00:00":at).toLocaleDateString([], {month:"short",day:"numeric"})+". Times can change, so tap More info before going.":"";
  box.hidden=false;document.dispatchEvent(new CustomEvent("cl-events",{detail:ev}))};
 let cached=null;try{cached=JSON.parse(localStorage.getItem(CK))}catch(_){}
 const HC={pink:["var(--pink)",0],green:["var(--b2)",0],gold:["var(--gold)",1],teal:["var(--b1)",0],blue:["var(--b3)",0]};
