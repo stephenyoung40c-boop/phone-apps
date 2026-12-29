@@ -57,7 +57,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 h2{font:500 24px/1.15 var(--serif);margin:28px 2px 10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{border:0;padding:0;border-radius:20px;overflow:hidden;position:relative;aspect-ratio:3/4;background:var(--sky);color:#fff;text-align:left;display:block;width:100%}
-.tile.now{grid-column:1/-1;aspect-ratio:16/11}.tile.now .cap{font-size:24px}
+.tile.now{grid-column:1/-1;aspect-ratio:1/1}.tile.now .cap{font-size:24px}
 .tile>svg{position:absolute;inset:0;width:100%;height:100%}
 .tile .cap{position:absolute;inset:auto 0 0;padding:44px 12px 12px;background:linear-gradient(transparent,#060c22e0 62%);font:500 18px/1.15 var(--serif)}
 .tile .tag{position:absolute;left:10px;top:10px;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700;background:#060c22c9}
@@ -119,6 +119,13 @@ dialog input{width:100%;font:inherit;font-size:18px;padding:13px;border-radius:1
 .blink{animation:blink 5s infinite;transform-box:fill-box;transform-origin:center}.wag{animation:wag 3.6s ease-in-out infinite}.wave{animation:wave 1.3s ease-in-out infinite}
 .flapL{animation:flapL 1.6s ease-in-out infinite;transform-origin:-14px 4px}.flapR{animation:flapR 1.6s ease-in-out infinite;transform-origin:4px 2px}
 .t.hop{animation:hop .6s}
+.tile.bk{background:var(--panel)}.tile.bk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nocv{position:absolute;inset:0;display:grid;place-items:center;padding:14px;text-align:center;background:linear-gradient(#22306a,#0d1638);color:#fff;font:500 20px/1.2 var(--serif)}.tile.bk .nocv+.cap{display:none}
+.bth{width:46px;height:58px;border-radius:8px;overflow:hidden;position:relative;flex:none;background:var(--panel)}.bth img{width:100%;height:100%;object-fit:cover;display:block}.bth .nocv{font-size:9px;padding:3px}
+#book{align-items:center;justify-content:center;text-align:center;padding:24px}#bcv{position:relative;width:min(70vw,320px,44vh);aspect-ratio:4/5;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #0009}#bcv img{width:100%;height:100%;object-fit:cover;display:block}
+#book h3{font:500 27px/1.2 var(--serif);margin:22px 0 0;max-width:14em}#bmsg{margin:6px 0 0;min-height:1.35em;color:#cfd8ee}.bbar{width:min(80vw,340px);height:6px;border-radius:6px;background:#ffffff2e;margin-top:8px;overflow:hidden}.bbar i{display:block;height:100%;width:0;background:var(--gold)}#btime{margin-top:8px;color:#cfd8ee;font-size:15px;font-variant-numeric:tabular-nums}
+.bctl{display:grid;grid-template-columns:64px 84px 64px;gap:18px;align-items:center;margin-top:16px}.bctl button{border:0;border-radius:50%;width:60px;height:60px;background:#ffffff1f;color:#fff;font-weight:700;font-size:17px}#bplay{width:84px;height:84px;background:var(--gold);color:#14171c;display:grid;place-items:center}#bplay svg{width:36px;height:36px;fill:currentColor}
+.bkc{display:flex;align-items:center;gap:12px;margin-top:14px}.bkc img{width:58px;height:72px;object-fit:cover;border-radius:10px;display:block}.bkc label{margin:0;cursor:pointer;flex:1;text-align:center}
 /* float/drift/rock move whole groups that also carry an SVG transform attribute, so they use the separate translate and rotate properties */
 @keyframes tw{50%{opacity:.25}}@keyframes sway{0%,100%{rotate:-1.6deg}50%{rotate:1.6deg}}@keyframes drift{0%,100%{translate:-8px 0}50%{translate:8px 0}}
 @keyframes float{0%,100%{translate:0 0}50%{translate:0 -9px}}@keyframes breathe{50%{scale:1.03 1.05}}@keyframes rock{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
@@ -141,6 +148,7 @@ dialog input{width:100%;font:inherit;font-size:18px;padding:13px;border-radius:1
  <button id="tonight" class="big b1"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.500z"/></svg></span><span class="tx"><span class="l1">Tonight's story</span><span class="l2" id="tonightName"></span></span></button>
  <button id="hellob" class="big b2" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg></span><span class="tx"><span class="l1">Hello from Dad</span><span class="l2" id="helloSub"></span></span></button>
  <button id="mailb" class="big" style="background:var(--panel)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 6.500A1.500 1.500 0 0 1 4.500 5h15A1.500 1.500 0 0 1 21 6.500v11a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500zm2.200.7 6.800 5.300 6.800-5.300z"/></svg></span><span class="tx"><span class="l1" id="mailT">Send Dad something</span><span class="l2" id="mailSub"></span></span></button>
+ <section id="shelf" hidden><h2>Dad reads your books</h2><div id="books" class="grid"></div></section>
  <h2>All the stories</h2>
  <div id="stories" class="grid"></div>
  <section id="holsec" hidden><h2>Holiday surprises</h2><div id="holidays"></div></section>
@@ -151,6 +159,7 @@ dialog input{width:100%;font:inherit;font-size:18px;padding:13px;border-radius:1
  <div class="rec" id="rec" hidden><div class="recbtns"><button class="r" id="rgo">Record</button><button id="rplay" hidden>Listen</button></div><small id="rmsg"></small></div>
  <div class="nav"><button id="prev" aria-label="Page back">‹</button><div class="dots" id="dots"></div><button id="next" aria-label="Next page">›</button></div></div>
 <div class="full" id="end" hidden role="dialog" aria-modal="true" aria-label="The end"><div id="endmoon"></div><h3 id="endt"></h3><button class="save" id="endnight">Turn on the night light</button><button class="ghost" id="again">Read it again</button><button class="ghost" id="endx">Done</button></div>
+<div class="full" id="book" hidden role="dialog" aria-modal="true" aria-label="A book, read by Dad"><button class="x" data-x aria-label="Close">✕</button><div id="bcv"></div><h3 id="bt"></h3><p id="bmsg" aria-live="polite"></p><div class="bbar"><i id="bbar"></i></div><small id="btime"></small><div class="bctl"><button id="bback" aria-label="Back 15 seconds">−15</button><button id="bplay" aria-label="Pause"></button><span></span></div></div>
 <div class="full" id="hello" hidden role="dialog" aria-modal="true" aria-label="Hello from Dad"><button class="x" data-x aria-label="Close">✕</button><div id="hmoon"></div><h3 id="ht"></h3><button class="save" id="hplay">Play again</button></div>
 <button class="full" id="night" hidden aria-label="Night light is on. Tap to turn it off."></button>
 <div class="full" id="room" hidden role="dialog" aria-modal="true" aria-label="Record"><button class="x" data-x aria-label="Close">✕</button><div class="in" id="roomin"></div></div>
@@ -160,6 +169,7 @@ dialog input{width:100%;font:inherit;font-size:18px;padding:13px;border-radius:1
 <dialog id="passd"><form id="passf"><h3>Unlock the family parts</h3><p>Use the Katie HQ passcode. This phone remembers it.</p><label for="pass">Passcode</label><input type="password" id="pass" autocomplete="current-password" required><p class="err" id="perr" role="alert"></p><button class="save" style="margin-top:4px">Unlock</button><button type="button" class="cancel" data-close>Cancel</button></form></dialog>
 <dialog id="setd"><form id="setf"><h3>Names and dates</h3><div class="two"><div><label for="nbig">Big sister</label><input id="nbig" maxlength="20" required></div><div><label for="nlit">Little sister</label><input id="nlit" maxlength="20" required></div></div>
  <label for="daway">Dad leaves</label><input type="date" id="daway"><label for="dhome">Dad comes home</label><input type="date" id="dhome"><p class="err" id="serr" role="alert"></p><button class="save" style="margin-top:4px">Save</button><button type="button" class="cancel" data-close>Cancel</button></form></dialog>
+<dialog id="bkd"><h3 id="bkh"></h3><p>Read it start to finish. Say "turn the page" each time, so they can follow along.</p><label for="bkt">Which book?</label><input id="bkt" maxlength="80" autocomplete="off" enterkeyhint="done"><div class="bkc"><span id="bkcv"></span><label class="ghost"><span id="bkpl"></span><input type="file" id="bkpic" accept="image/*" hidden></label></div><p class="err" id="bkerr" role="alert"></p><div class="rec" style="padding:4px 0 0"><div class="recbtns"><button class="r" id="bkgo"></button><button id="bkps" hidden style="background:var(--panel);color:var(--ink)">Pause</button></div><small id="bkmsg" style="color:var(--soft)" aria-live="polite"></small></div><button type="button" class="cancel" id="bkdel"></button><button type="button" class="cancel" data-close>Done</button></dialog>
 <dialog id="hrec"><h3 id="hrt"></h3><p id="hrp">Say hi, sing, or tell them about your day. Up to 3 minutes.</p><div class="rec" style="padding:16px 0 0"><div class="recbtns"><button class="r" id="h2go">Record</button><button id="h2play" hidden style="background:var(--panel);color:var(--ink)">Listen</button></div><small id="h2msg" style="color:var(--soft)"></small></div><button type="button" class="cancel" id="h2done">Done</button></dialog>
 <audio id="au" preload="auto"></audio>
 <script src="/stories.js"></script>
@@ -178,8 +188,8 @@ let KEY=ls.get("bl_key")||"",CFG=ls.j("bl_cfg",{}),V=new Map(); // V: id -> {id,
 const N=()=>({B:CFG.big||"Big Kit",L:CFG.little||"Little Kit"}),fill=t=>t.replace(/\{([BL])\}/g,(_,k)=>N()[k]);
 const hols=()=>HOL.map(([k,t,e,d])=>({id:"hol:"+k,t:t||(k==="bday-big"?N().B:N().L)+"'s birthday",e,d:/^bday/.test(d)?CFG[d]:d})).filter(h=>isDate(h.d)).sort((a,b)=>a.d<b.d?-1:1);
 /* ---------- phone storage: every recording is kept here first, then sent ---------- */
-let dbp;const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open("bedtime",1);r.onupgradeneeded=()=>r.result.createObjectStore("clips",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
-const tx=async(m,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction("clips",m),q=f(t.objectStore("clips"));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
+let dbp;const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open("bedtime",2);r.onupgradeneeded=()=>{for(const s of ["clips","books","bookaudio"])if(!r.result.objectStoreNames.contains(s))r.result.createObjectStore(s,{keyPath:"id"})};r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error)}));
+const tx=async(m,f,st="clips")=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction(st,m),q=f(t.objectStore(st));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
 const toB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
 const fromB64=(b,m)=>{const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:m})};
 const keep=async c=>{V.set(c.id,c);const buf=await c.blob.arrayBuffer();await tx("readwrite",s=>s.put({...c,blob:null,buf}))};
@@ -193,6 +203,16 @@ async function syncHome(){const r=await rpc("bedtime_home_list",{k:KEY});if(!r.o
  for(const [id,c] of V)if(isHome(id)&&!c.dirty&&!live.has(id)){V.delete(id);tx("readwrite",s=>s.delete(id)).catch(()=>{})}
  redraw();for(const h of HL.slice(0,60))if(!V.has(h.id)){try{await fetchHome(h.id)}catch(e){break}if(open==="mail")mailList()}}
 const redraw=()=>{if(open==="mail")mailList();else if(!open)paint()};
+/* ---------- books Dad reads from their own shelf. B holds the covers; the sound stays in phone storage until it's played, so a full shelf doesn't fill the phone's memory ---------- */
+let B=new Map(); // id -> {id,n,title,secs,mime,cv,at,dirty,have}
+const books=()=>[...B.values()].sort((a,b)=>Number(b.id.slice(3))-Number(a.id.slice(3)));
+const keepBook=async(b,blob)=>{if(blob){const buf=await blob.arrayBuffer();await tx("readwrite",s=>s.put({id:b.id,mime:b.mime,buf}),"bookaudio");b.have=1}B.set(b.id,b);await tx("readwrite",s=>s.put(b),"books")};
+const bookBlob=async id=>{const a=await tx("readonly",s=>s.get(id),"bookaudio").catch(()=>null);return a?new Blob([a.buf],{type:a.mime}):null};
+async function fetchBook(id){const g=await rpc("bedtime_book_get",{k:KEY,i:id});if(!g.ok)return null;const b=fromB64(g.b64,g.mime);await keepBook({...B.get(id),id,n:g.n,title:g.title,secs:g.secs,mime:g.mime,cv:g.c64?"data:image/jpeg;base64,"+g.c64:"",dirty:0},b).catch(()=>{});return b}
+const dropBook=id=>{B.delete(id);tx("readwrite",s=>s.delete(id),"books").catch(()=>{});tx("readwrite",s=>s.delete(id),"bookaudio").catch(()=>{})};
+async function pushBooks(){for(const b of [...B.values()].filter(b=>b.dirty)){const a=await bookBlob(b.id);if(!a)continue;const r=await rpc("bedtime_book_put",{k:KEY,i:b.id,t:b.title,m:b.mime.split(";")[0],s:b.secs,b64:await toB64(a),c64:(b.cv||"").split(",")[1]||""});if(B.get(b.id)!==b)continue;if(r.ok){b.dirty=0;b.err="";b.n=r.n;await keepBook(b)}else b.err=r.error}}
+async function syncBooks(){await pushBooks();const r=await rpc("bedtime_book_list",{k:KEY});if(!r.ok)return;const live=new Set(r.items.map(x=>x.id));for(const [id,b] of B)if(!b.dirty&&!live.has(id))dropBook(id);
+ for(const x of r.items){const h=B.get(x.id);if(h&&(h.dirty||(h.n>=x.n&&h.have)))continue;await fetchBook(x.id);if(!open)paint();else if(open==="room"&&!R)room()}}
 /* ---------- sync ---------- */
 let busy=null;
 const sync=()=>busy||(busy=doSync().catch(()=>false).finally(()=>{busy=null}));
@@ -204,26 +224,28 @@ async function doSync(){if(!KEY)return false;const r=await rpc("bedtime_open",{k
  const live=new Set(r.voice.map(v=>v.id));
  for(const [id,c] of V)if(!isHome(id)&&!c.dirty&&!live.has(id)&&!(c.n>Math.max(0,...r.voice.map(v=>v.n)))){V.delete(id);tx("readwrite",s=>s.delete(id)).catch(()=>{})}
  for(const v of r.voice){const h=V.get(v.id);if(h&&(h.dirty||h.n>=v.n))continue;const g=await rpc("bedtime_voice_get",{k:KEY,i:v.id});if(g.ok){await keep({id:v.id,n:g.n,secs:g.secs,mime:g.mime,blob:fromB64(g.b64,g.mime),at:v.at});paint()}}
-await syncHome().catch(()=>{});
+ await syncBooks().catch(()=>{});await syncHome().catch(()=>{});
  if(!open)paint();return true}
 /* ---------- sound ---------- */
 const au=$("au"),SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";let aurl="",onend=null;
 au.onended=()=>{const f=onend;onend=null;if(f)f()};
 const hush=()=>{onend=null;au.pause()};
+const playBlob=(b,then)=>{hush();if(aurl)URL.revokeObjectURL(aurl);aurl=URL.createObjectURL(b);au.src=aurl;onend=then||null;return au.play().catch(()=>{})};
 const play=(id,then)=>{hush();const c=V.get(id);if(aurl)URL.revokeObjectURL(aurl);aurl="";if(!c){au.src=SIL;au.play().catch(()=>{});return false} // silent play keeps the phone's sound unlocked
  aurl=URL.createObjectURL(c.blob);au.src=aurl;onend=then||null;au.play().catch(()=>{});return true};
 let wl=null;const awake=async on=>{try{if(on&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}else if(!on&&wl){await wl.release();wl=null}}catch(e){}};
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;if(open)awake(true);const t=ymd();if(t!==drawn)paint();sync()});
-/* ---------- recorder ---------- */
-let R=null;
-async function recStart(max,tick,done){if(R)return;if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error("none");
- R={};let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){R=null;throw e}
- const mt=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(m=>MediaRecorder.isTypeSupported(m)),mr=new MediaRecorder(st,{...(mt?{mimeType:mt}:{}),audioBitsPerSecond:64000}),ch=[],t0=Date.now();
- R={mr,drop:false};const iv=setInterval(()=>{const s=(Date.now()-t0)/1000;tick(s);if(s>=max)recStop()},200);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;awake(lit());const t=ymd();if(t!==drawn)paint();sync()});
+/* ---------- recorder: leaving the page, closing the screen or locking the phone stops and saves the take ---------- */
+let R=null;document.addEventListener("visibilitychange",()=>{if(document.hidden)recStop()});addEventListener("pagehide",()=>recStop());
+async function recStart(max,tick,done,bits){if(R)return;if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error("none");
+ const me=R={};let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){R=null;throw e}
+ if(me.off){st.getTracks().forEach(t=>t.stop());R=null;done(null);return} // she left while the phone was asking for the microphone
+ const mt=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(m=>MediaRecorder.isTypeSupported(m)),mr=new MediaRecorder(st,{...(mt?{mimeType:mt}:{}),audioBitsPerSecond:bits||64000}),ch=[];let t0=Date.now(),held=0;
+ R={mr,pause:()=>{if(mr.state==="recording"){mr.pause();held=Date.now()}},go:()=>{if(mr.state==="paused"){mr.resume();t0+=Date.now()-held;held=0}}};awake(true);const iv=setInterval(()=>{if(held)return;const s=(Date.now()-t0)/1000;tick(s);if(s>=max)recStop()},200);
  mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
- mr.onstop=()=>{clearInterval(iv);st.getTracks().forEach(t=>t.stop());const d=R&&R.drop;R=null;const secs=(Date.now()-t0)/1000,mime=(mr.mimeType||mt||"audio/mp4").split(";")[0];done(d||secs<.6||!ch.length?null:{blob:new Blob(ch,{type:mime}),mime,secs})};
+ mr.onstop=()=>{clearInterval(iv);st.getTracks().forEach(t=>t.stop());R=null;awake(lit());const secs=((held||Date.now())-t0)/1000,mime=(mr.mimeType||mt||"audio/mp4").split(";")[0];done(secs<.6||!ch.length?null:{blob:new Blob(ch,{type:mime}),mime,secs})};
  mr.start()}
-const recStop=drop=>{if(R&&R.mr&&R.mr.state!=="inactive"){R.drop=!!drop;R.mr.stop()}};
+const recStop=()=>{if(!R)return;if(!R.mr)R.off=1;else if(R.mr.state!=="inactive")R.mr.stop()};
 const micErr=e=>e&&e.name==="NotAllowedError"?"The microphone is off for this app. Turn it on in iPhone Settings, then try again.":"This phone can't record here. Try your iPhone.";
 const mmss=s=>Math.floor(s/60)+":"+pad(Math.floor(s%60));
 /* one button pair: record, stop, listen */
@@ -234,17 +256,17 @@ function recorder(go,lis,msg,getId,max,after){const draw=()=>{const c=V.get(getI
   catch(e){go.textContent="Record";msg.textContent=micErr(e)}};
  lis.onclick=()=>play(getId());return draw}
 /* ---------- full screens ---------- */
-let open="";
-const FS=["reader","end","hello","night","room","mail","photo"];
-function show(id){if(open!==id){hush();recStop(true)}open=id;FS.forEach(f=>$(f).hidden=f!==id);document.body.classList.toggle("lock",!!id);awake(!!id&&id!=="room"&&id!=="mail");if(!id){paint();window.scrollTo(0,0)}}
+let open="";const lit=()=>!!R||(!!open&&open!=="room"&&open!=="mail"); // when the screen should stay on
+const FS=["reader","end","hello","night","room","mail","photo","book"];
+function show(id){if(open!==id){hush();recStop()}open=id;FS.forEach(f=>$(f).hidden=f!==id);document.body.classList.toggle("lock",!!id);awake(lit());if(!id){paint();window.scrollTo(0,0)}}
 /* ---------- reader ---------- */
 let cur=null,pg=0,mode="read",timer=0;
 const vid=(s,i)=>"st:"+s.id+":"+i,has=s=>s.pages.filter((_,i)=>V.has(vid(s,i))).length;
-const recDraw=recorder($("rgo"),$("rplay"),$("rmsg"),()=>vid(cur,pg),60,()=>{dots();$("next").classList.toggle("hot",V.has(vid(cur,pg)))});
+const recDraw=recorder($("rgo"),$("rplay"),$("rmsg"),()=>vid(cur,pg),60,()=>{if(open!=="reader")return;dots();$("next").classList.toggle("hot",V.has(vid(cur,pg)))});
 const dots=()=>{$("dots").innerHTML=cur.pages.map((_,i)=>`<i class="${i===pg?"on":mode==="rec"&&V.has(vid(cur,i))?"has":""}"></i>`).join("")};
-function page(){clearTimeout(timer);recStop(true);const p=cur.pages[pg],t=fill(p[0]);$("pic").innerHTML=BED.svg(p[1](),"");$("say").textContent=t;$("prev").disabled=!pg;$("next").classList.toggle("hot",mode==="rec"&&V.has(vid(cur,pg)));dots();$("rec").hidden=mode!=="rec";
+function page(){clearTimeout(timer);recStop();const p=cur.pages[pg],t=fill(p[0]);$("pic").innerHTML=BED.svg(p[1](),"");$("say").textContent=t;$("prev").disabled=!pg;$("next").classList.toggle("hot",mode==="rec"&&V.has(vid(cur,pg)));dots();$("rec").hidden=mode!=="rec";
  if(mode==="rec"){hush();recDraw()}else play(vid(cur,pg),()=>{timer=setTimeout(()=>{if(open==="reader"&&mode==="read")turn(1)},1100)})}
-function start(s,m="read"){cur=s;pg=0;mode=m;show("reader");page()}
+function start(s,m="read"){bk=null;cur=s;pg=0;mode=m;show("reader");page()}
 function turn(d){if(open!=="reader")return;const n=pg+d;if(n<0)return;if(n>=cur.pages.length){clearTimeout(timer);if(mode==="rec")return room();$("endt").textContent=`Goodnight, ${N().B}. Goodnight, ${N().L}.`;$("endmoon").innerHTML=bigMoon();show("end");return}pg=n;page()}
 $("prev").onclick=()=>turn(-1);$("next").onclick=()=>turn(1);
 let sx=null,sy=0;const pic=$("pic");
@@ -255,7 +277,7 @@ pic.addEventListener("pointercancel",()=>{sx=null});pic.style.touchAction="none"
 document.addEventListener("keydown",e=>{if(document.querySelector("dialog[open]"))return;if(open==="reader"&&e.key==="ArrowRight")turn(1);if(open==="reader"&&e.key==="ArrowLeft")turn(-1);if(open&&e.key==="Escape")leave()});
 const leave=()=>{clearTimeout(timer);if(open==="reader"&&mode==="rec")room();else if(open==="photo")mail();else show("")};
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=leave);
-$("endx").onclick=()=>show("");$("again").onclick=()=>start(cur);$("endnight").onclick=()=>nightOn();
+$("endx").onclick=()=>show("");$("again").onclick=()=>cur?start(cur):bk&&openBook(bk.id);$("endnight").onclick=()=>nightOn();
 /* ---------- moon ---------- */
 const bigMoon=()=>`<svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="58" fill="#ffeeb8" opacity=".07"/><circle r="48" fill="#ffeeb8" opacity=".1"/><circle r="38" fill="#3d4877"/><path d="${BED.moonPath(BED.phase(),38)}" fill="#ffeeb8" transform="rotate(-14)"/><g opacity=".07"><circle cx="-11" cy="-8" r="8"/><circle cx="11" cy="12" r="5.500"/><circle cx="8" cy="-16" r="4"/></g></svg>`;
 const nightOn=()=>{$("night").innerHTML=bigMoon();show("night")};
@@ -267,13 +289,41 @@ const todayHello=()=>{const h=hellos();if(!h.length)return null;return Date.now(
 function hear(id,t){hid=id;$("ht").textContent=t;$("hmoon").innerHTML=bigMoon();show("hello");play(id)}
 $("hplay").onclick=()=>play(hid);
 $("hellob").onclick=()=>{if(!KEY)return ask(()=>{});const h=todayHello();if(h)hear(h.id,`Hi, ${N().B}! Hi, ${N().L}!`)};
+/* ---------- a book from their shelf: listen ---------- */
+let bk=null;const bcover=(b,big)=>b.cv?`<img src="${b.cv}" alt="">`:`<span class="nocv">${esc(b.title)}</span>`;
+const bdraw=()=>{$("bplay").innerHTML=au.paused?'<svg viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';$("bplay").setAttribute("aria-label",au.paused?"Play":"Pause");
+ if(open!=="book"||!bk)return;const d=isFinite(au.duration)&&au.duration>0?au.duration:bk.secs;$("bbar").style.width=Math.min(100,au.currentTime/d*100||0)+"%";$("btime").textContent=mmss(au.currentTime||0)+" of "+mmss(d)};
+["play","pause","timeupdate","loadedmetadata"].forEach(v=>au.addEventListener(v,()=>{if(open==="book")bdraw()}));
+async function openBook(id){const b=B.get(id);if(!b)return;play("");bk=b;$("bcv").innerHTML=bcover(b);$("bt").textContent=b.title;$("bmsg").textContent="";show("book");bdraw();
+ let a=await bookBlob(id);if(!a){$("bmsg").textContent="Getting it";try{a=await fetchBook(id)}catch(e){}}if(open!=="book"||bk.id!==id)return;if(!a){$("bmsg").textContent="This one needs a signal the first time.";return}$("bmsg").textContent="";
+ try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:b.title,artist:"Read by Dad"})}catch(e){}
+ playBlob(a,()=>{if(open!=="book")return;cur=null;$("endt").textContent=`Goodnight, ${N().B}. Goodnight, ${N().L}.`;$("endmoon").innerHTML=bigMoon();show("end")})}
+$("bplay").onclick=()=>{if(au.paused)au.play().catch(()=>{});else au.pause()};$("bback").onclick=()=>{au.currentTime=Math.max(0,au.currentTime-15);bdraw()};
+/* ---------- a book from their shelf: record ---------- */
+let nb=null; // the book being recorded
+function bookForm(id){const b=id&&B.get(id);nb=b?{...b}:{id:"bk:"+Date.now(),title:"",cv:"",secs:0,n:0};$("bkt").value=nb.title;$("bkerr").textContent="";$("bkh").textContent=b?"Record it again":"Read one of their books";$("bkcv").innerHTML=nb.cv?`<img src="${nb.cv}" alt="">`:"";$("bkpl").textContent=nb.cv?"Change the cover photo":"Take a photo of the cover";$("bkdel").hidden=!b;$("bkdel").textContent="Take it off the shelf";$("bkmsg").textContent="";brec();$("bkd").showModal()}
+const shrink=async(f,max,q)=>{const u=URL.createObjectURL(f);try{const i=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}finally{URL.revokeObjectURL(u)}};
+$("bkpic").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{nb.cv=await shrink(f,700,.8);$("bkcv").innerHTML=`<img src="${nb.cv}" alt="">`;$("bkpl").textContent="Change the cover photo"}catch(x){$("bkerr").textContent="That photo didn't open. Try another one."}};
+const brec=()=>{$("bkgo").classList.remove("live");$("bkgo").textContent=B.has(nb.id)?"Record again":"Start reading";$("bkps").hidden=true};
+$("bkgo").onclick=async()=>{if(R){recStop();return}const t=$("bkt").value.trim();if(!t){$("bkerr").textContent="Type the book's name first.";$("bkt").focus();return}$("bkerr").textContent="";hush();const me=nb;me.title=t;$("bkmsg").textContent="Getting the microphone";
+ try{await recStart(900,s=>{$("bkgo").classList.add("live");$("bkgo").textContent="Finish";$("bkps").hidden=false;$("bkps").textContent="Pause";$("bkmsg").textContent=mmss(s)+(s>840?". Stops at 15 minutes":"")},async c=>{brec();if(!c){$("bkmsg").textContent="Nothing saved. Try again.";return}
+   me.title=(nb===me&&$("bkd").open?$("bkt").value.trim():"")||me.title;const b={id:me.id,n:me.n||0,title:me.title,cv:me.cv,secs:c.secs,mime:c.mime,at:new Date().toISOString(),dirty:1};
+   try{await keepBook(b,c.blob)}catch(e){$("bkmsg").textContent="This phone is out of space, so it wasn't saved.";return}
+   if(nb===me&&$("bkd").open)$("bkd").close();if(open==="room")room();try{await pushBooks()}catch(e){}if(open==="room")room()},48000)}
+ catch(e){brec();$("bkmsg").textContent=micErr(e)}};
+$("bkps").onclick=()=>{if(!R||!R.mr)return;if(R.mr.state==="recording"){R.pause();$("bkps").textContent="Keep going";$("bkgo").classList.remove("live");$("bkmsg").textContent+=" paused"}else{R.go();$("bkps").textContent="Pause"}};
+$("bkdel").onclick=async()=>{if($("bkdel").textContent!=="Tap again to take it off"){$("bkdel").textContent="Tap again to take it off";return}const b=B.get(nb.id);if(b&&b.n){try{const r=await rpc("bedtime_book_hide",{k:KEY,i:nb.id});if(!r.ok)throw 0}catch(e){$("bkerr").textContent="Not removed. You're offline.";return}}dropBook(nb.id);$("bkd").close();room()};
+$("bkd").addEventListener("close",()=>{const o=nb&&!R&&B.get(nb.id),v=$("bkt").value.trim(); // a new name or cover alone is saved too
+ if(o&&((v&&v!==o.title)||nb.cv!==o.cv)&&o.secs===nb.secs){keepBook({...o,title:v||o.title,cv:nb.cv,dirty:1}).then(pushBooks).catch(()=>{}).then(()=>{if(open==="room")room()})}
+ recStop();hush();if(open==="room")room()});
 /* ---------- recording room ---------- */
-let hr="",hrDraw=recorder($("h2go"),$("h2play"),$("h2msg"),()=>hr,180,id=>{if(isHome(id)){if(!MINE.includes(id)){MINE.push(id);ls.set("bl_mine",JSON.stringify(MINE.slice(-500)))}mail()}else room()});
+let hr="",hrDraw=recorder($("h2go"),$("h2play"),$("h2msg"),()=>hr,180,id=>{if(isHome(id)){if(!MINE.includes(id)){MINE.push(id);ls.set("bl_mine",JSON.stringify(MINE.slice(-500)))}if(open==="mail")mailList()}else if(open==="room")room()});
 function helloRec(id,t){hr=id;$("hrt").textContent=t;hrDraw();$("hrec").showModal()}
-$("h2done").onclick=()=>$("hrec").close();$("hrec").addEventListener("close",()=>{recStop(true);hush();isHome(hr)?mail():room()});
-function room(){const h=hellos().length;$("roomin").innerHTML=`<h3>Record for the girls</h3><p>Read each page in your own voice. It plays at bedtime.</p><h2>Stories</h2>${ST.map((s,i)=>{const n=has(s);return`<button class="row" data-s="${i}"><span style="flex:1;min-width:0"><span class="nm">${esc(s.title)}</span><span class="sub">${n===s.pages.length?"All pages recorded":n?n+" of "+s.pages.length+" pages":"About 2 minutes"}</span><span class="bar" style="display:block"><i style="width:${n/s.pages.length*100}%"></i></span></span><span class="go">${n?"Open":"Record"}</span></button>`}).join("")}
+$("h2done").onclick=()=>$("hrec").close();$("hrec").addEventListener("close",()=>{recStop();hush();isHome(hr)?mail():room()});
+function room(){const h=hellos().length;$("roomin").innerHTML=`<h3>Record for the girls</h3><p>Your voice, on their phone, even with no signal.</p><h2>Their own books</h2>${books().map(b=>`<button class="row" data-b="${b.id}"><span class="bth">${bcover(b)}</span><span style="min-width:0"><span class="nm">${esc(b.title)}</span><span class="sub">${mmss(b.secs)}${b.dirty?b.err==="full"?". Only on this phone: the shelf is full":b.err?". Only on this phone: it couldn't be sent":". Sends when you're online":""}</span></span><span class="go">Open</span></button>`).join("")}<button class="row" data-b="new"><span class="em">📚</span><span><span class="nm">Read one of their books</span><span class="sub">They turn the pages, you read</span></span><span class="go">Record</span></button><h2>Stories in the app</h2>${ST.map((s,i)=>{const n=has(s);return`<button class="row" data-s="${i}"><span style="flex:1;min-width:0"><span class="nm">${esc(s.title)}</span><span class="sub">${n===s.pages.length?"All pages recorded":n?n+" of "+s.pages.length+" pages":"About 2 minutes"}</span><span class="bar" style="display:block"><i style="width:${n/s.pages.length*100}%"></i></span></span><span class="go">${n?"Open":"Record"}</span></button>`}).join("")}
  <h2>A quick hello</h2><button class="row" data-h="new"><span class="em">👋</span><span><span class="nm">Say hi for tonight</span><span class="sub">${h?h+(h===1?" hello saved":" hellos saved"):"Shows up on their screen today"}</span></span><span class="go">Record</span></button>
  <h2>Save one for a big day</h2>${hols().filter(x=>x.d>=ymd()).map(x=>`<button class="row" data-d="${x.id}"><span class="em">${x.e}</span><span><span class="nm">${esc(x.t)}</span><span class="sub">${V.has(x.id)?"Recorded. Opens":"Opens"} ${nice(x.d)}</span></span><span class="go">${V.has(x.id)?"Open":"Record"}</span></button>`).join("")}`;
+ $("roomin").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>bookForm(b.dataset.b==="new"?"":b.dataset.b));
  $("roomin").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>start(ST[b.dataset.s],"rec"));
  $("roomin").querySelector("[data-h]").onclick=()=>{$("hrp").textContent="Say hi, sing, or tell them about your day. Up to 3 minutes.";helloRec("hi:"+Date.now(),"Say hi for tonight")};
  $("roomin").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{$("hrp").textContent="Say hi, sing, or tell them about your day. Up to 3 minutes.";helloRec(b.dataset.d,hols().find(x=>x.id===b.dataset.d).t)});
@@ -310,6 +360,7 @@ async function keepsake(b){if(ready){const f=ready;ready=null;b.textContent="Sav
  const src=async id=>{const c=V.get(id);return`data:${c.mime.split(";")[0]};base64,${await toB64(c.blob)}`},out=[`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>While Dad was away</title><style>body{font:18px/1.5 Georgia,serif;max-width:640px;margin:0 auto;padding:24px;color:#14171c}h1{color:#162e51}img{width:100%;border-radius:12px}audio{width:100%}figure{margin:26px 0}figcaption{color:#4b5260}</style><h1>While Dad was away</h1>`];
  for(const h of L)if(V.has(h.id))out.push(`<figure>${h.id[0]==="p"?`<img src="${await src(h.id)}" alt="">`:`<audio controls src="${await src(h.id)}"></audio>`}<figcaption>${h.cap?esc(h.cap)+" · ":""}${new Date(h.at).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</figcaption></figure>`);
  const D=[...V.values()].filter(c=>!isHome(c.id)&&!c.id.startsWith("st:"));if(D.length){out.push("<h1>From Dad</h1>");for(const c of D.sort((a,z)=>String(a.at).localeCompare(String(z.at))))out.push(`<figure><audio controls src="${await src(c.id)}"></audio><figcaption>${new Date(c.at).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</figcaption></figure>`)}
+ const K=books().reverse();if(K.length){out.push("<h1>Books Dad read</h1>");for(const x of K){let a=await bookBlob(x.id);if(!a)try{a=await fetchBook(x.id)}catch(e){}if(!a){miss++;continue}out.push(`<figure>${x.cv?`<img src="${x.cv}" alt="" style="max-width:260px">`:""}<audio controls src="data:${x.mime.split(";")[0]};base64,${await toB64(a)}"></audio><figcaption>${esc(x.title)}</figcaption></figure>`)}}
  ready=new File(out,"While-Dad-was-away.html",{type:"text/html"});b.disabled=false;b.textContent=miss?`Save it (${miss} missing)`:"Ready. Tap to save"}
 $("mailb").onclick=()=>ask(mail);
 /* ---------- passcode, names and dates ---------- */
@@ -331,15 +382,16 @@ function paint(){drawn=ymd();const t=drawn,day=dnum(t),tn=ST[day%ST.length];
  $("tonightName").textContent=tn.title+(has(tn)?", read by Dad":"");$("tonight").onclick=()=>start(tn);
  const hi=todayHello();$("hellob").hidden=!!KEY&&!hi;$("helloSub").textContent=KEY?"Tap to hear his voice":"Unlock to hear his voice";
  {const f=fresh().length;$("mailT").textContent=f?"New from home":"Send Dad something";$("mailSub").textContent=!KEY?"A voice hello or a photo":f?f+(f===1?" hello or photo":" hellos and photos")+" to open":HL.length?HL.length+" saved so far":"A voice hello or a photo"}
- $("stories").innerHTML=ST.map((s,i)=>`<button class="tile${s===tn?" now":""}"${s===tn?' style="order:-1"':""} data-i="${i}">${BED.svg(s.cover(),"")}${s===tn?`<span class="tag on">Tonight</span>`:has(s)?`<span class="tag">Dad's voice</span>`:""}<span class="cap">${esc(s.title)}</span></button>`).join("");
+ $("stories").innerHTML=ST.map((s,i)=>`<button class="tile${s===tn?" now":""}"${s===tn?' style="order:-1"':""} data-i="${i}">${s===tn?BED.svg(s.cover(),"").replace("xMidYMid","xMidYMax"):BED.svg(s.cover(),"")}${s===tn?`<span class="tag on">Tonight</span>`:has(s)?`<span class="tag">Dad's voice</span>`:""}<span class="cap">${esc(s.title)}</span></button>`).join("");
  $("stories").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>start(ST[b.dataset.i]));
+ {const L=books();$("shelf").hidden=!L.length;$("books").innerHTML=L.map(b=>`<button class="tile bk" data-b="${b.id}">${bcover(b)}<span class="cap">${esc(b.title)}</span></button>`).join("");$("books").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>openBook(b.dataset.b))}
  const H=hols().filter(x=>V.has(x.id)),td=H.find(x=>x.d===t);
  $("today").innerHTML=td?`<button class="big b2"><span class="ic" style="font-size:26px">${td.e}</span><span class="tx"><span class="l1">${/birthday$/.test(td.t)?"Happy birthday!":"Happy "+esc(td.t)+"!"}</span><span class="l2">Dad has a message for today</span></span></button>`:"";if(td)$("today").firstChild.onclick=()=>hear(td.id,/birthday$/.test(td.t)?"Happy birthday!":"Happy "+td.t+"!");
  $("holsec").hidden=!H.length;$("holidays").innerHTML=H.map(x=>x.d<=t?`<button class="row" data-id="${x.id}"><span class="em">${x.e}</span><span><span class="nm">${esc(x.t)}</span><span class="sub">${nice(x.d)}</span></span><span class="go">Play</span></button>`:`<div class="row wait"><span class="em">${x.e}</span><span><span class="nm">${esc(x.t)}</span><span class="sub">Opens ${nice(x.d)}</span></span><span class="go">Not yet</span></div>`).join("");
  $("holidays").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{const x=H.find(q=>q.id===b.dataset.id);hear(x.id,x.t)})}
 {let o="",s=9;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<34;i++)o+=`<circle class="${i%3?"":"tw"}" cx="${(r()*100).toFixed(1)}%" cy="${(r()*100).toFixed(1)}%" r="${(.6+r()*1.2).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.6).toFixed(2)}"/>`;$("st").innerHTML=o}
 paint();
-tx("readonly",s=>s.getAll()).then(a=>{for(const c of a||[])if(!V.has(c.id))V.set(c.id,{...c,buf:null,blob:new Blob([c.buf],{type:c.mime})});if(!open)paint()}).catch(()=>{}).then(sync);
+tx("readonly",s=>s.getAll()).then(a=>{for(const c of a||[])if(!V.has(c.id))V.set(c.id,{...c,buf:null,blob:new Blob([c.buf],{type:c.mime})});if(!open)paint()}).catch(()=>{}).then(()=>tx("readonly",s=>s.getAll(),"books")).then(a=>{for(const b of a||[])if(!B.has(b.id))B.set(b.id,b);if(!open)paint()}).catch(()=>{}).then(sync);
 addEventListener("online",sync);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
