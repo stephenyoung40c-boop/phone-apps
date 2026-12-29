@@ -4,7 +4,7 @@ These are home screen apps for one family, not products for the public. Judge a 
 
 | App | Who opens it, and why | What it must keep doing |
 |---|---|---|
-| Out the Door | Both parents, during the move: what's next and what's left | Lead with the next dated thing and its call button. A tick shows on both phones. |
+| Out the Door | Both parents, during the move: what's next and what's left | Lead with the next dated thing, its call button and Done, then what's still open and due in 7 days. A tick shows on both phones, also when it was made with no signal. |
 | Mission Control | Stephen: one look at everything that's live | Lead with the next date. Show no amounts, street addresses, confirmation numbers or the girls' names. Its one to-do list shows two rows: `mission-control-todo` for everything and `out-the-door` for the move-out. Ticks save to the row they came from, and there is no passcode (his call, 2026-12-28). |
 | Charleston Life | Katie: a good day out near home, and the family guide | "Plan our day" gives one plan she can follow. An unconfirmed hour says "check hours", never "open". While Stephen is away the cover counts to when he's home, with his time and a good time to call, and never names a place or a date. |
 | Poland Lift | Stephen, mid-workout, often with weak signal | Today's weights with the reason. A logged set is never lost, online or off. |

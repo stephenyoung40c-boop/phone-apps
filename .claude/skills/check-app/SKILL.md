@@ -10,7 +10,7 @@ description: Check that a phone app really works, live, from opening it to its m
 
 ## Limits
 - Never press anything that sends, posts, schedules, books or deletes. In Katie HQ, use only `?preview`.
-- Never tick a to-do in Out the Door: it changes the shared list on both phones.
+- Never tick a to-do in Out the Door, on the first card (Done), in the 7-day list or in Do next: it changes the shared list on both phones.
 - Never type a passcode or sync key, or guess one.
 - Never turn on phone alerts in a test browser.
 - Remove what you added. A test browser may hold leftovers from an earlier check, so judge by what you just did.

@@ -38,6 +38,7 @@ a{color:inherit}
 header{background:var(--band);color:#fff}
 h1{font:500 clamp(34px,6vw,52px)/1.05 var(--serif);margin:0 0 6px;text-wrap:balance}
 .lede{margin:0 0 18px;font-size:18px;max-width:48ch;opacity:.92}
+.count[hidden],.tile[hidden]{display:none!important}
 .count{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tile{background:var(--bg);color:var(--ink);border-radius:18px;padding:14px 16px}
 .tile b{display:block;font:500 clamp(40px,10vw,64px)/1 var(--serif);color:var(--marsh)}
@@ -133,7 +134,7 @@ header .lede{color:var(--ink2);opacity:1}
 .tl li.c{grid-template-rows:auto 1fr;row-gap:0}
 .tl li.c>span:nth-child(2){grid-column:2;grid-row:1/3}
 .tl .cal{grid-column:1;grid-row:2;display:grid;place-items:center;width:44px;height:44px;margin:0 0 -8px -12px;border-radius:12px;color:var(--marsh)}
-.tl .cal:active,
+.tl .cal:active{background:var(--haint)}
 .al{display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 18px}
 .ali{flex:none;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--haint);color:var(--navy)}
 .ali svg{width:19px;height:19px}
@@ -144,38 +145,67 @@ header .lede{color:var(--ink2);opacity:1}
 .als.on:before{background:var(--green)}.als.on i{transform:translateX(20px)}.als:disabled{opacity:.5}
 .alcard{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-top:12px}
 .hit{border-radius:12px;animation:hit 2.6s ease-out}
+.eyebrow #net{margin-left:auto;font-weight:500;text-align:right}
+.nextup p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;cursor:pointer}
+.nextup p.all{display:block}
+.nextup .go button{font:inherit;font-weight:700;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:99px;background:#fff;color:#162e51;cursor:pointer}
+.nextup .go .dn1~a:not(.alt){background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #5f7599}
+.week{list-style:none;margin:0 0 10px;padding:4px 14px 6px;background:var(--panel);border-radius:18px}
+.week h2{font:500 20px/1.2 var(--serif);color:var(--marsh);padding:12px 2px 8px}
+.week li{border-top:1px solid var(--line)}
+.week label{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;padding:8px 2px;cursor:pointer;line-height:1.3}
+.week label span{font-weight:600}
+.week label small{font-size:14px;color:var(--soft);white-space:nowrap}
+.week label.late small{color:var(--red);font-weight:700}
+.week input,.tdl input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:0;display:grid;place-items:center;cursor:pointer}
+.week input{width:28px;height:28px;border:2.5px solid var(--marsh);border-radius:9px;background:var(--card)}
+.week input:checked{background:var(--marsh)}
+.week input:checked::after{content:"";width:7px;height:14px;border-right:3px solid var(--card);border-bottom:3px solid var(--card);transform:translateY(-2px) rotate(45deg)}
+.week input:focus-visible,.nextup button:focus-visible,.undo button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.week .more{font:inherit;font-size:15px;font-weight:700;color:var(--marsh);background:none;border:0;border-top:1px solid var(--line);width:100%;min-height:48px;text-align:left;padding:0 2px;cursor:pointer}
+.tdl li.h{display:block;border:0;padding:16px 0 6px;font-size:14px;font-weight:700;color:var(--soft)}
+.tdl li.h.late{color:var(--red)}
+.tdl li.h+li{border-top:0}
+.tdl small.late{color:var(--red);font-weight:700}
+.dnleft.late{background:var(--red);color:var(--card);margin-left:-4px}
+.undo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 32px);padding:4px 6px 4px 18px;border-radius:16px;background:#162e51;color:#fff;font-size:16px;line-height:1.3;box-shadow:0 6px 24px rgba(0,0,0,.28);z-index:9}
+.undo[hidden]{display:none}
+.undo button{font:inherit;font-weight:800;min-height:48px;padding:0 14px;border:0;background:none;color:#ffd98a;cursor:pointer}
 @keyframes hit{0%,60%{background:color-mix(in srgb,var(--gold) 34%,transparent)}100%{background:transparent}}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
-<div class="eyebrow"><span class="flag2"></span><span id="tdy"></span></div>
+<div class="eyebrow"><span class="flag2"></span><span id="tdy"></span><span id="net" aria-live="polite"></span></div>
 <h1>Out the Door</h1>
 <p class="lede">Killeen to Awendaw, Dec to Feb.</p>
 <div class="nextup" id="nextup" hidden></div>
+<div class="week" id="week" hidden></div>
 <div class="count">
-<div class="tile"><b id="c1">–</b><span>days to keys</span><small>Fri Jan 29, Linnemann</small></div>
-<div class="tile dep"><b id="c2">–</b><span>days until Stephen leaves</span><small>Wed Feb 3</small></div>
+<div class="tile" data-d="2027-01-29"><b id="c1">–</b><span>days to keys</span><small>Fri Jan 29, Linnemann</small></div>
+<div class="tile dep" data-d="2027-02-03"><b id="c2">–</b><span>days until Stephen leaves</span><small>Wed Feb 3</small></div>
 </div><div class="pg"><div><i id="pgb"></i></div><span id="pgt"></span></div></div></header>
-<section class="band" style="padding-bottom:4px"><div class="wrap"><details class="dnbox" id="dnbox"><summary><h2 class="dn">Do next</h2><span class="dnleft" id="dnleft"></span></summary>
+<section class="band" style="padding-bottom:4px"><div class="wrap"><details class="dnbox" id="dnbox"><summary><h2 class="dn">Do next</h2><span class="dnleft" id="dnleft"></span><span class="dnleft late" id="dnlate" hidden></span></summary>
 <ul class="tdl" id="tdl"></ul>
 <form class="tadd" id="tadd" autocomplete="off"><input id="tnew" placeholder="Add a to-do" aria-label="Add a to-do" enterkeyhint="done"><button type="submit">Add</button></form>
-<div class="tfoot"><button type="button" id="tclr">Remove checked</button><button type="button" id="trst">Start over</button><span>Checks show on both phones</span></div>
+<div class="tfoot"><button type="button" id="tclr">Remove checked</button><button type="button" id="thid" hidden></button><button type="button" id="trst">Start over</button><span id="tnote">Checks show on both phones</span></div>
 </details><div class="alcard"><div class="al"></div></div></div></section>
 <section class="band" style="padding-top:4px"><div class="wrap stack" id="live"><p style="color:var(--ink2)">Loading. If this stays, open it once with a connection.</p></div></section>
 <section class="band"><div class="wrap"><footer><p>After Feb 3, everything lives in <a href="https://charleston-life.vercel.app">Charleston Life</a>. Prices are as listed online and change. No passwords or account numbers live here.</p><p id="upd" style="opacity:.7"></p></footer></div></section>
+<div class="undo" id="undo" role="status" hidden><span></span><button type="button">Undo</button></div>
 <script>
-{const day=864e5,now=new Date();const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-const left=s=>{const[y,m,d]=s.split("-").map(Number);return Math.max(0,Math.round((new Date(y,m-1,d)-t)/day))};
-document.getElementById("c1").textContent=left("2027-01-29");
-document.getElementById("c2").textContent=left("2027-02-03");
-for(const li of document.querySelectorAll("#tl li")){const[y,m,d]=li.dataset.d.split("-").map(Number);if(new Date(y,m-1,d)<t)li.classList.add("past")}}
+// Days left, worked out fresh each time: a home screen app can stay open for days
+window.otdDays=()=>{const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+document.querySelectorAll(".tile[data-d]").forEach(x=>{const[y,m,d]=x.dataset.d.split("-").map(Number),k=Math.round((new Date(y,m-1,d)-t)/864e5);
+ x.hidden=k<0;x.querySelector("b").textContent=k||"Today";x.querySelector("span").textContent=(x.classList.contains("dep")?["Stephen leaves","day until Stephen leaves","days until Stephen leaves"]:["Keys go back","day to keys","days to keys"])[Math.max(0,Math.min(k,2))]});
+const up=[...document.querySelectorAll(".tile[data-d]")].filter(x=>!x.hidden).length,c=document.querySelector(".count");c.hidden=!up;c.style.gridTemplateColumns=up===1?"minmax(0,1fr)":""};
+otdDays();
 </script>
 <script>
 (()=>{const SB="https://mazzewarqaggymzjbnll.supabase.co",SBK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1henpld2FycWFnZ3ltempibmxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2MjQ2MjgsImV4cCI6MjA5OTIwMDYyOH0.azsdRl514nmyO5z7i1H7gJ1fvn8rFSVuI7URjn11SJE",CK="otd-live-v1";window.__OTDSB={u:SB,k:SBK};
 const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const okHref=h=>/^(tel:|https:)/.test(h);
-const day=864e5,n0=new Date(),today=new Date(n0.getFullYear(),n0.getMonth(),n0.getDate());
+const day=864e5;let today,dayKey="";const setToday=()=>{const n=new Date();today=new Date(n.getFullYear(),n.getMonth(),n.getDate());dayKey=today.toDateString()};setToday();
 const past=d=>{const[y,m,dd]=String(d).split("-").map(Number);return new Date(y,m-1,dd)<today};
 // Same ids as api/cal.js: a date and a to-do on the same day that share a real word are one item
 const COMMON=new Set("stephen stephens katie sunday monday tuesday wednesday thursday friday saturday january february march april august september october november december before after about their there these those where which".split(" "));
@@ -187,19 +217,30 @@ const cal=id=>`/cal/${encodeURIComponent(id)}`;
 const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h6M8 3v4M16 3v4M4 10h16M18 15v6M15 18h6"/></svg>';
 const sec=(x,k)=>`<details data-s="${k}"><summary><h3>${e(x.title)}</h3></summary><div class="body">${x.note?`<p>${e(x.note)}</p>`:""}${x.flag?`<div class="flag">${e(x.flag)}</div>`:""}<ul>${(x.items||[]).map((i,j)=>`<li data-go="s${k}i${j}">${e(i.text)}${(i.links||[]).filter(l=>okHref(l[1])).map(l=>` <a class="btn" href="${e(l[1])}">${e(l[0])}</a>`).join("")}</li>`).join("")}</ul></div></details>`;
 const tl=c=>`<details><summary><h3>Dates, in order</h3></summary><div class="body"><ul class="tl" id="tl">${(c.timeline||[]).map(t=>{const id=past(t.date)?"":calId(t,c);return`<li data-d="${e(t.date)}" data-go="${e(stopId(t))}"${past(t.date)?' class="past"':id?' class="c"':""}><span class="d">${e(t.label)}</span><span>${e(t.text)}</span>${id?`<a class="cal" href="${e(cal(id))}" target="_blank" rel="noopener" aria-label="Add to Google Calendar: ${e(t.text)}">${CAL}</a>`:""}</li>`}).join("")}</ul>${c.timelineFlag?`<div class="flag">${e(c.timelineFlag)}</div>`:""}</div></details>`;
-// The next dated thing, with the call buttons and details from its matching to-do
+// Taps on this phone count at once, before the shared list has them
+const isDone=x=>window.otdDone?window.otdDone(x):!!x.done;
+const bare=t=>{const s=String(t).replace(/[\s,]*(?:\b(?:by|on\/after|on)\s+)?(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w* (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}$/,"");return s||String(t)};
+window.otdBare=bare;
+// What's next: the earliest date still ahead or to-do still open. A date whose to-do is checked off is behind us.
+const next=c=>{const lines=(c.timeline||[]).filter(t=>t&&t.text&&!past(t.date)).map(t=>({date:t.date,text:t.text,line:t,todo:twin(t,c)}));
+ const own=(c.todos||[]).filter(t=>t&&t.id&&t.due&&!past(t.due)&&!lines.some(l=>l.todo===t)).map(t=>({date:t.due,text:bare(t.t),todo:t}));
+ return[...lines,...own].filter(n=>!(n.todo&&isDone(n.todo))).sort((a,b)=>a.date.localeCompare(b.date))[0]};
 const up=c=>{const el=document.getElementById("nextup"),td=document.getElementById("tdy");if(td)td.textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
- const n=(c.timeline||[]).filter(t=>t&&t.text&&!past(t.date)).sort((a,b)=>a.date.localeCompare(b.date))[0];if(!el)return;el.hidden=!n;if(!n)return;
+ const n=next(c);window.otdNext=n&&n.todo?n.todo.id:"";if(!el)return;el.hidden=!n;if(!n)return;
  const[y,m,d]=n.date.split("-").map(Number),dt=new Date(y,m-1,d),k=Math.round((dt-today)/day),wd=dt.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
  const w=s=>new Set(String(s).toLowerCase().match(/[a-z]{5,}/g)||[]),a=w(n.text),mon=dt.toLocaleDateString("en-US",{month:"short"})+" "+d;
- const hit=(c.todos||[]).filter(t=>!t.done&&new RegExp("\\b"+mon+"\\b").test(t.t+" "+(t.d||""))).map(t=>({t,s:[...w(t.t)].filter(x=>a.has(x)).length})).filter(x=>x.s).sort((p,q)=>q.s-p.s)[0],t=hit&&hit.t;
- el.innerHTML=`<small>${k===0?"Today":k===1?"Tomorrow":"In "+k+" days"}, ${e(wd)}</small><b>${e(n.text)}</b>${t&&t.d?`<p>${e(t.d)}</p>`:""}<div class="go">${((t&&t.b)||[]).filter(l=>okHref(l[1])).map(l=>`<a href="${e(l[1])}">${e(l[0])}</a>`).join("")}${calId(n,c)?`<a class="alt" href="${e(cal(calId(n,c)))}" target="_blank" rel="noopener">Add to Google Calendar</a>`:""}</div>`};
+ const hit=n.todo?null:(c.todos||[]).filter(t=>!isDone(t)&&new RegExp("\\b"+mon+"\\b").test(t.t+" "+(t.d||""))).map(t=>({t,s:[...w(t.t)].filter(x=>a.has(x)).length})).filter(x=>x.s).sort((p,q)=>q.s-p.s)[0],t=n.todo||(hit&&hit.t),cid=n.line?calId(n.line,c):n.todo.id;
+ el.innerHTML=`<small>${k===0?"Today":k===1?"Tomorrow":"In "+k+" days"}, ${e(wd)}</small><b>${e(n.text)}</b>${t&&t.d?`<p>${e(t.d)}</p>`:""}<div class="go">${n.todo?`<button type="button" class="dn1" data-done="${e(n.todo.id)}">Done</button>`:""}${((t&&t.b)||[]).filter(l=>okHref(l[1])).map(l=>`<a href="${e(l[1])}">${e(l[0])}</a>`).join("")}${cid?`<a class="alt" href="${e(cal(cid))}" target="_blank" rel="noopener">Add to Google Calendar</a>`:""}</div>`};
+document.addEventListener("click",ev=>{const p=ev.target.closest(".nextup p");if(p)p.classList.toggle("all")});
+// The saved copy follows this phone's own checks, so they still show if the next open has no signal
+window.otdKeep=()=>{if(cached)try{localStorage.setItem(CK,JSON.stringify(cached))}catch(_){}};
+window.otdUp=()=>{if(window.__OTD)up(window.__OTD)};
 const render=(c,at)=>{if(c)up(c);const box=document.getElementById("live");if(!box||!c||!Array.isArray(c.sections))return;
  const open=new Set([...box.querySelectorAll("details[open] h3")].map(h=>h.textContent));
  const ss=c.sections.map(sec);ss.splice(1,0,tl(c));box.innerHTML=ss.join("");
  box.querySelectorAll("details").forEach(d=>{if(open.has(d.querySelector("h3").textContent))d.open=true});
  goTo();
- const u=document.getElementById("upd");if(u&&at){const d=new Date(at);u.textContent="Updated "+d.toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}};
+ const u=document.getElementById("upd");if(u&&at){const d=new Date(at);u.textContent="List last changed "+d.toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}};
 // A link like /?go=o2 opens the right list and shows that line
 let GO=new URLSearchParams(location.search).get("go")||"";
 const goTo=()=>{if(!GO)return;const q=CSS.escape(GO),el=document.querySelector(`#tdl li[data-id="${q}"],#live li[data-go="${q}"]`);if(!el)return;GO="";history.replaceState(null,"",location.pathname);
@@ -208,12 +249,21 @@ const goTo=()=>{if(!GO)return;const q=CSS.escape(GO),el=document.querySelector(`
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",ev=>{if(ev.data&&ev.data.go){GO=ev.data.go;goTo()}});
 let cached=null;try{cached=JSON.parse(localStorage.getItem(CK))}catch(_){}
 if(cached&&cached.content){window.__OTD=cached.content;document.addEventListener("DOMContentLoaded",()=>render(cached.content,cached.at))}
-const pull=async()=>{if(window.otdPush)await window.otdPush();return fetch(SB+"/rest/v1/app_content?app=eq.out-the-door&select=content,updated_at",{headers:{apikey:SBK,Authorization:"Bearer "+SBK},cache:"no-store"})
- .then(r=>r.ok?r.json():Promise.reject(r.status)).then(rows=>{const row=rows&&rows[0];if(!row)return;
-  if(cached&&cached.at===row.updated_at){render(row.content,row.updated_at);if(window.otdTodos)window.otdTodos(row.content.todos);goTo();return}
+const net=t=>{const x=document.getElementById("net");if(x)x.textContent=t};
+let turn=0;
+const pull=async()=>{const me=++turn;if(window.otdPush)await window.otdPush();const taps=window.otdTaps||0;
+ try{const r=await fetch(SB+"/rest/v1/app_content?app=eq.out-the-door&select=content,updated_at",{headers:{apikey:SBK,Authorization:"Bearer "+SBK},cache:"no-store",signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});
+  if(!r.ok)throw r.status;const row=(await r.json())[0];if(me!==turn)return; // a newer look is on its way
+  if((window.otdTaps||0)!==taps)return pull(); // something was checked while this was loading, so this answer is already old
+  net("");if(!row)return;
   cached={content:row.content,at:row.updated_at};try{localStorage.setItem(CK,JSON.stringify(cached))}catch(_){}
-  window.__OTD=row.content;render(row.content,row.updated_at);if(window.otdTodos)window.otdTodos(row.content.todos);goTo()}).catch(()=>{})};
-addEventListener("load",pull);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()});
+  window.__OTD=row.content;if(window.otdTodos)window.otdTodos(row.content.todos);render(row.content,row.updated_at);goTo()}
+ catch(_){if(me===turn&&cached)net("No signal, saved copy")}};
+// Back on screen, or past midnight while open: count the days again
+const wake=()=>{setToday();otdDays();if(window.__OTD)render(window.__OTD,cached&&cached.at);if(window.otdDraw)window.otdDraw()};
+setInterval(()=>{if(new Date().toDateString()!==dayKey)wake()},30000);
+addEventListener("online",pull);
+addEventListener("load",pull);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(new Date().toDateString()!==dayKey)wake();pull()}});
 })();
 </script>
 <script>
@@ -222,26 +272,57 @@ const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'
 // Listed to-dos follow the shared list in Supabase; P holds taps not saved there yet (e.g. offline)
 const PK=KEY+"_pending";let P={};try{P=JSON.parse(localStorage.getItem(PK))||{}}catch(_){}
 const saveP=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(_){}};
-let busy=null;
-const push=()=>busy||(busy=(async()=>{for(const id of Object.keys(P)){const v=P[id];try{const q=await fetch(window.__OTDSB.u+"/rest/v1/rpc/otd_check",{method:"POST",headers:{apikey:window.__OTDSB.k,Authorization:"Bearer "+window.__OTDSB.k,"Content-Type":"application/json"},body:JSON.stringify({p_id:id,p_done:v})});if(!q.ok)break;if(P[id]===v)delete P[id];saveP()}catch(_){break}}})().finally(()=>{busy=null}));
-window.otdPush=push;
-let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(_){}const had=Array.isArray(L);if(!had)L=DEF.map(x=>({...x}));else L=L.map(x=>{const n=DEF.find(y=>y.id===x.id);return n?{...x,t:n.t,d:n.d,b:n.b,due:n.due,done:n.id in P?P[n.id]:!!n.done}:x});
+// Send every waiting check, one at a time, until none is left. With no signal, try again shortly
+let busy=null,again=null,tries=0;
+const push=()=>busy||(busy=(async()=>{const bad=new Set();for(let id;(id=Object.keys(P).find(k=>!bad.has(k)))!==undefined;){const v=P[id];let q;
+ try{q=await fetch(window.__OTDSB.u+"/rest/v1/rpc/otd_check",{method:"POST",headers:{apikey:window.__OTDSB.k,Authorization:"Bearer "+window.__OTDSB.k,"Content-Type":"application/json"},body:JSON.stringify({p_id:id,p_done:v}),signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined})}catch(_){break}
+ if(!q.ok){bad.add(id);continue}if(P[id]===v){delete P[id];saveP()}}})().finally(()=>{busy=null;note();clearTimeout(again);if(Object.keys(P).length)again=setTimeout(push,[5,15,30,60][Math.min(tries++,3)]*1000);else tries=0}));
+addEventListener("online",()=>{tries=0;push()});
+const note=()=>{const n=Object.keys(P).length;$("tnote").textContent=n&&!busy?`${n} check${n>1?"s":""} waiting for signal`:"Checks show on both phones"};
+let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(_){}const had=Array.isArray(L);if(!had)L=DEF.map(x=>({...x}));else L=L.map(x=>{const n=DEF.find(y=>y.id===x.id);return n?{...x,t:n.t,d:n.d,b:n.b,due:n.due,k:n.k,done:n.id in P?P[n.id]:!!n.done}:x});
 const SK=KEY+"_seen";let S;try{S=JSON.parse(localStorage.getItem(SK))}catch(_){}if(!Array.isArray(S))S=had?L.map(x=>x.id).concat(["o1","o2","o3","o4","o5","d1","d2","d3","d4","d5","d6"]):[];
 // A to-do taken off the shared list leaves this phone too. Items added here (id "u" + time) stay, and an empty list clears nothing
 const prune=()=>{if(!DEF.length)return;const gone=L.filter(x=>!/^u\d+$/.test(x.id)&&!DEF.some(d=>d.id===x.id)).map(x=>x.id);if(gone.length){L=L.filter(x=>!gone.includes(x.id));S=S.filter(i=>!gone.includes(i))}};
 prune();DEF.forEach(d=>{if(!S.includes(d.id)&&!L.some(x=>x.id===d.id))L.push({...d})});S=[...new Set(S.concat(DEF.map(x=>x.id)))];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(L));localStorage.setItem(SK,JSON.stringify(S))}catch(_){}};save();
 const okHref=h=>/^(tel:|https:)/.test(h);
-function draw(){const open=L.filter(x=>!x.done).length;const b=$("dnleft");b.textContent=open?open+" left":"All done";b.classList.toggle("zero",!open);const dn=L.length-open;$("pgb").style.width=(L.length?dn/L.length*100:0)+"%";$("pgt").textContent=dn+" of "+L.length+" to-dos done";
- const now=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());const late=x=>!x.done&&x.due&&x.due<now;
- const sorted=[...L.filter(x=>!x.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")),...L.filter(x=>x.done)];
- $("tdl").innerHTML=sorted.length?sorted.map(x=>`<li class="${x.done?"done":""}" data-id="${e(x.id)}"><label><input type="checkbox" ${x.done?"checked":""} aria-label="Done: ${e(x.t)}"><span><b>${e(x.t)}</b>${late(x)?'<small style="color:#b50909;font-weight:700">Past due. Check it off if it\'s done.</small>':""}${x.d?`<small>${e(x.d)}</small>`:""}</span></label><button class="x" type="button" aria-label="Remove ${e(x.t)}">&times;</button>${(x.b||[]).length?`<div class="tbtns">${x.b.filter(y=>okHref(y[1])).map(y=>`<a href="${e(y[1])}"${y[1].startsWith("https:")?' target="_blank" rel="noopener"':""}>${e(y[0])}</a>`).join("")}</div>`:""}</li>`).join(""):'<li class="tempty" style="display:block">Nothing left. Add one below.</li>'}
-$("tdl").addEventListener("change",ev=>{const li=ev.target.closest("li");if(!li)return;const x=L.find(y=>y.id===li.dataset.id);if(x){x.done=ev.target.checked;save();if(DEF.some(d=>d.id===x.id)){P[x.id]=x.done;saveP();push()}setTimeout(draw,250)}});
-$("tdl").addEventListener("click",ev=>{const btn=ev.target.closest(".x");if(!btn)return;const li=btn.closest("li");L=L.filter(y=>y.id!==li.dataset.id);save();draw()});
+const own=x=>/^u\d+$/.test(x.id),ymd=(add=0)=>{const d=new Date();d.setDate(d.getDate()+add);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const isDone=x=>x.id in P?P[x.id]:own(x)?!!x.done:!!(DEF.find(d=>d.id===x.id)||x).done;window.otdDone=isDone;
+const short=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}).replace(",","")};
+// A target the family set, or a "from this day on" job, isn't late the way a deadline is
+const lateTag=x=>/on\/after/i.test(x.t)?"Open since "+short(x.due).slice(4):x.k==="aim"?"Was "+short(x.due).slice(4):"Past due",hard=x=>lateTag(x)==="Past due";
+const byDue=(a,b)=>(a.due||"9999").localeCompare(b.due||"9999");
+let more=false;
+// Past due and the next 7 days, on the first screen. What the card above already shows isn't repeated
+function week(){const now=ymd(),end=ymd(7),w=L.filter(x=>!x.done&&x.due&&x.due<=end&&(x.due<now||x.id!==window.otdNext)).sort(byDue),el=$("week"),late=w.filter(x=>x.due<now).length;
+ const shown=more?w:w.slice(0,5),row=x=>`<li><label class="${x.due<now&&hard(x)?"late":""}" data-id="${e(x.id)}"><input type="checkbox" aria-label="Done: ${e(x.t)}"><span>${e(window.otdBare?window.otdBare(x.t):x.t)}</span><small>${x.due<now?lateTag(x):x.due===now?"Today":e(short(x.due))}</small></label></li>`;
+ el.hidden=!w.length;el.innerHTML=w.length?`<h2>${late===w.length?"Still open":late?"Still open and next 7 days":"Also in the next 7 days"}</h2>${shown.map(row).join("")}${w.length>shown.length?`<li style="border:0"><button type="button" class="more">Show ${w.length-shown.length} more</button></li>`:""}`:""}
+function draw(){const now=ymd(),end=ymd(7),openL=L.filter(x=>!x.done).sort(byDue),late=openL.filter(x=>x.due&&x.due<now),lateN=late.filter(hard).length,wait=!DEF.length&&!L.length;
+ const b=$("dnleft");b.hidden=wait;b.textContent=openL.length?openL.length+" left":"All done";b.classList.toggle("zero",!openL.length);$("dnlate").hidden=!lateN;$("dnlate").textContent=lateN+" past due";
+ // progress counts the whole shared list, also what was removed from this phone
+ const all=[...DEF,...L.filter(own)],dn=all.filter(isDone).length;$("pgb").style.width=(all.length?dn/all.length*100:0)+"%";$("pgt").textContent=wait?"":dn+" of "+all.length+" to-dos done";
+ const li=x=>`<li class="${x.done?"done":""}" data-id="${e(x.id)}"><label><input type="checkbox" ${x.done?"checked":""} aria-label="Done: ${e(x.t)}"><span><b>${e(x.t)}</b>${own(x)?"<small>Only on this phone</small>":!x.done&&x.due&&x.due<now?`<small class="${hard(x)?"late":""}">${e(lateTag(x))}</small>`:""}${x.d?`<small>${e(x.d)}</small>`:""}</span></label><button class="x" type="button" aria-label="Remove ${e(x.t)}">&times;</button>${(x.b||[]).length?`<div class="tbtns">${x.b.filter(y=>okHref(y[1])).map(y=>`<a href="${e(y[1])}"${y[1].startsWith("https:")?' target="_blank" rel="noopener"':""}>${e(y[0])}</a>`).join("")}</div>`:""}</li>`;
+ const g=[["Still open",late],["Next 7 days",openL.filter(x=>x.due&&x.due>=now&&x.due<=end)],["Later",openL.filter(x=>x.due&&x.due>end)],["No date",openL.filter(x=>!x.due)],["Done",L.filter(x=>x.done)]];
+ $("tdl").innerHTML=wait?'<li class="tempty" style="display:block">Loading. If this stays, open it once with a connection.</li>':L.length?(openL.length?"":'<li class="tempty" style="display:block">Nothing left. Add one below.</li>')+g.filter(x=>x[1].length).map(([h,xs])=>`<li class="h${h==="Still open"?" late":""}">${h}</li>`+xs.map(li).join("")).join(""):'<li class="tempty" style="display:block">Nothing left. Add one below.</li>';
+ const hid=DEF.filter(d=>!isDone(d)&&!L.some(x=>x.id===d.id)).length;$("thid").hidden=!hid;$("thid").textContent=`Show ${hid} removed here`;
+ note();week()}
+window.otdDraw=draw;
+// One line at the bottom to take back the last tap
+let ut=null;const undo=(t,f)=>{const u=$("undo");clearTimeout(ut);u.hidden=false;u.firstElementChild.textContent=t;u.lastElementChild.onclick=()=>{u.hidden=true;f()};ut=setTimeout(()=>{u.hidden=true},7000)};
+const set=(id,v)=>{const x=L.find(y=>y.id===id),shared=DEF.some(d=>d.id===id);if(x)x.done=v;save();if(shared){window.otdTaps=(window.otdTaps||0)+1;P[id]=v;saveP();DEF.find(d=>d.id===id).done=v;if(window.otdKeep)window.otdKeep();push()}note()};
+const show=()=>{if(window.otdUp)window.otdUp();draw()};
+const snap=()=>{const l=JSON.stringify(L),s=JSON.stringify(S);return()=>{L=JSON.parse(l);S=JSON.parse(s);window.otdTodos(DEF);show()}};
+const done1=id=>{const x=L.find(y=>y.id===id)||DEF.find(y=>y.id===id);if(!x)return;set(id,true);undo("Done: "+(window.otdBare?window.otdBare(x.t):x.t),()=>{set(id,false);show()});setTimeout(show,350)};
+$("tdl").addEventListener("change",ev=>{const li=ev.target.closest("li");if(!li)return;set(li.dataset.id,ev.target.checked);setTimeout(show,250)});
+$("week").addEventListener("change",ev=>{const l=ev.target.closest("label");if(l)done1(l.dataset.id)});
+$("week").addEventListener("click",ev=>{if(ev.target.closest(".more")){more=true;week()}});
+$("nextup").addEventListener("click",ev=>{const b=ev.target.closest("[data-done]");if(b)done1(b.dataset.done)});
+$("tdl").addEventListener("click",ev=>{const btn=ev.target.closest(".x");if(!btn)return;const id=btn.closest("li").dataset.id,back=snap(),x=L.find(y=>y.id===id);L=L.filter(y=>y.id!==id);save();draw();undo(own(x)?"Removed":"Removed from this phone",back)});
 $("tadd").addEventListener("submit",ev=>{ev.preventDefault();const v=$("tnew").value.trim();if(!v)return;L.unshift({id:"u"+Date.now(),t:v.slice(0,140)});$("tnew").value="";save();draw()});
-$("tclr").addEventListener("click",()=>{L=L.filter(x=>!x.done);save();draw()});
-$("trst").addEventListener("click",()=>{if(confirm("Put the shared list back? Items you added on this phone will be cleared.")){L=DEF.map(x=>({...x}));save();draw()}});
-window.otdTodos=nd=>{if(!Array.isArray(nd))return;DEF=nd;L=L.map(x=>{const n=DEF.find(y=>y.id===x.id);return n?{...x,t:n.t,d:n.d,b:n.b,due:n.due,done:n.id in P?P[n.id]:!!n.done}:x});prune();DEF.forEach(d=>{if(!S.includes(d.id)&&!L.some(x=>x.id===d.id))L.push({...d})});S=[...new Set(S.concat(DEF.map(x=>x.id)))];save();draw()};
+$("tclr").addEventListener("click",()=>{if(!L.some(x=>x.done))return;const back=snap();L=L.filter(x=>!x.done);save();draw();undo("Checked items removed from this phone",back)});
+$("thid").addEventListener("click",()=>{DEF.forEach(d=>{if(!L.some(x=>x.id===d.id)&&!isDone(d))L.push({...d})});save();draw()});
+$("trst").addEventListener("click",()=>{if(confirm("Put the shared list back? Items you added on this phone will be cleared.")){const back=snap();L=DEF.map(x=>({...x,done:isDone(x)}));save();draw();undo("Shared list put back",back)}});
+window.otdTodos=nd=>{if(!Array.isArray(nd))return;DEF=nd;L=L.map(x=>{const n=DEF.find(y=>y.id===x.id);return n?{...x,t:n.t,d:n.d,b:n.b,due:n.due,k:n.k,done:n.id in P?P[n.id]:!!n.done}:x});prune();DEF.forEach(d=>{if(!S.includes(d.id)&&!L.some(x=>x.id===d.id))L.push({...d,done:isDone(d)})});S=[...new Set(S.concat(DEF.map(x=>x.id)))];save();draw()};
 draw()})();
 {// ---------- Phone alerts: off until someone turns them on here ----------
 const ALU="https://mazzewarqaggymzjbnll.supabase.co/functions/v1/date-alerts/",ALK="alerts-v1";
