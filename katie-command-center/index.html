@@ -266,6 +266,11 @@ const daysFrom=s=>{const d=pd(s);return d?Math.round((d-today0())/864e5):null};
 const fmtD=s=>{const d=pd(s);return d?d.toLocaleDateString("en-US",{month:"short",day:"numeric"}):""};
 const k=n=>n>=1e4?(n/1e3).toFixed(n>=1e5?0:1).replace(/\.0$/,"")+"K":Math.round(n).toLocaleString("en-US");
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+// Any unexpected error shows a plain line instead of a button that does nothing. In preview the errors also stay listed at the bottom for checking.
+const ERRS=[];function oops(m){m=String(m||"unknown").replace(/^Uncaught\s*/,"").slice(0,140);ERRS.push(m);toast("That didn't work ("+m+"). Try again; if it keeps happening, tell Stephen.");
+ if(/[?&]preview\b/.test(location.search)){let b=document.getElementById("perr");if(!b){b=document.createElement("div");b.id="perr";b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99;background:#8e3b25;color:#fff;font:12px/1.3 monospace;padding:4px 8px;white-space:pre-wrap";document.body.appendChild(b)}b.textContent="Errors: "+ERRS.join(" | ")}}
+window.addEventListener("error",e=>oops(e.message||(e.error&&e.error.message)));
+window.addEventListener("unhandledrejection",e=>oops(e.reason&&(e.reason.message||e.reason)));
 const I={
 today:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
 money:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/>',
@@ -489,7 +494,7 @@ function invSheet(key,tid){const d=dealsAll().find(x=>x.key===key);if(!d)return;
  g("#vA").oninput=g("#vD").oninput=write;
  getThread(id,true).then(t=>{const o=g("#vTo");if(t.error||t.noreply||!t.to.length){o.textContent=t.error?mailErr(t.error):mailErr("noreply");return}T=t;o.innerHTML=toHtml(T);write();sd.disabled=false});
  sd.onclick=async()=>{const v=read();if(!v)return;if(!mt.value.trim()){toast("Write a short note first.");return}
-  if(!sd.dataset.armed){armed(sd,`Tap again to send ${cash(v.amount)}`);return}
+  if(!sd.dataset.armed){armed(sd,`Tap again to send ${cash(v.amount)}`,15000);return}
   clearTimeout(sd._t);sd.disabled=true;sd.textContent="Sending…";const j=await mailAct("send",{id,text:mt.value.trim(),last:T.last,pdf:{name:name(v),data:btoa(invPdf(v))}});
   if(j.ok){delete THREADS[id];emClear(id);await invKeep(key,v.no);await emSet(id,"r",T.last);if(tid&&!isDone(tid))await put("done",{...doneMap(),[tid]:stamp()});el.remove();
    const days=parseInt(g("#vD").value,10)||0,x={stage:"Invoiced",invoicedOn:iso(),next:"Wait for payment",amount:v.amount};if(days){x.expect=new Date(Date.now()+days*864e5).toISOString().slice(0,10);x.expectNote="estimate: "+days+" days after invoice"}await dealSet(key,x,"Invoice sent.");return}
@@ -973,7 +978,7 @@ function bindMail(root){
     if(T.error){toast(mailErr(T.error));if(T.error==="connect")render();return}
     if(T.noreply||!T.to.length){toast(mailErr("noreply"));return}
     if(seen&&seen!==T.last){T.open=true;showT(T);toast(T.replied?"You already answered this one. Read it before you send.":"They wrote again. Read the new email first.");return}
-    showT(T);const n=(EMPICS[id]||[]).length;armed(sd,n?`Tap again to send with ${n} photo${n>1?"s":""}`:"Tap again to send");return}
+    showT(T);const n=(EMPICS[id]||[]).length;armed(sd,n?`Tap again to send with ${n} photo${n>1?"s":""}`:"Tap again to send",15000);return}
    const T=THREADS[id];if(!T)return;clearTimeout(sd._t);sd.disabled=true;sd.textContent="Sending…";const side=emNo(id)?emSide(id):"";const P=EMPICS[id]||[];const j=await mailAct("send",{id,text:txt(),last:T.last,...(P.length?{pics:P.map(p=>({name:p.name,data:p.data}))}:{})});
    if(j.ok){delete EMPICS[id];await emDone(id,item,T.last,P.length?`Email sent with ${P.length} photo${P.length>1?"s":""}.`:"Email sent.",side);return}
    delete sd.dataset.armed;sd.style.background=sd.style.borderColor=sd.style.color="";sd.disabled=false;sd.textContent="Send reply";
@@ -1044,8 +1049,8 @@ function vDMs(){const M=D.igdms;if(!M||!(D.ig||{}).connected)return"";const H=ig
   <div style="margin-top:6px">${esc(c.text)}</div><textarea id="dt-${esc(c.id)}" style="min-height:70px;margin-top:10px">${esc(r.text||"")}</textarea>
   <div class="links"><button class="btn p" data-dsend="${esc(c.id)}">${open?"Send reply":"Copy and open chat"}</button><button class="btn" data-dskip="${esc(c.id)}">Done</button></div></div>`}).join("")}
 // Two taps to send or hide: the first tap asks, the second does it (Stephen, Dec 19).
-function armed(b,ask){if(b.dataset.armed)return true;const was=b.textContent;b.dataset.armed="1";b.textContent=ask;b.style.background="var(--rust)";b.style.borderColor="var(--rust)";b.style.color="#fff";
- clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.armed;b.textContent=was;b.style.background=b.style.borderColor=b.style.color=""},5000);return false}
+function armed(b,ask,ms){if(b.dataset.armed)return true;const was=b.textContent;b.dataset.armed="1";b.textContent=ask;b.style.background="var(--rust)";b.style.borderColor="var(--rust)";b.style.color="#fff";
+ clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.armed;b.textContent=was;b.style.background=b.style.borderColor=b.style.color=""},ms||5000);return false}
 // Two taps for anything that undoes or removes: the first tap asks, the second does it. Checkboxes get a rust ring and a toast.
 function tap2(b,ask){if(!b.classList.contains("chkwrap"))return armed(b,ask);if(b.dataset.armed)return true;b.dataset.armed="1";b.style.outline="3px solid var(--rust)";b.style.outlineOffset="2px";b.style.borderRadius="10px";toast(ask);
  clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.armed;b.style.outline=""},5000);return false}
@@ -1751,7 +1756,7 @@ function bindPitch(){document.querySelectorAll("[data-pit]").forEach(x=>{const b
  x.querySelectorAll("[data-pf]").forEach(i=>i.oninput=()=>{PED[brand]={...(PED[brand]||{}),[i.dataset.pf]:i.value};savePED();if(b&&b.dataset.armed)unarm(b,"Send pitch")});
  if(b)b.onclick=async()=>{const to=f("to").value.trim(),subject=f("s").value.trim(),text=f("t").value.trim();
   if(!/^\S+@\S+\.[a-z]{2,}$/i.test(to)){toast(PITERR.to);return}if(!subject||!text){toast(PITERR.text);return}if(/\[[^\]\n]{2,60}\]/.test(subject+"\n"+text)){toast(MAILERR.blank);return}
-  if(!b.dataset.armed){b.style.overflowWrap="anywhere";armed(b,"Tap again to send to "+to);return}
+  if(!b.dataset.armed){b.style.overflowWrap="anywhere";armed(b,"Tap again to send to "+to,15000);return}
   clearTimeout(b._t);b.disabled=true;b.textContent="Sending…";const j=await hqAct("pitch",{t:MAILT,brand,to,subject,text});
   if(!j.ok){unarm(b,"Send pitch");toast(PITERR[j.error]||mailErr(j.error));return}
   delete PED[brand];savePED();const n=notes();n.pit={...(n.pit||{}),[brand]:{to,at:new Date().toISOString()}};await saveNotes(n);await put("done",{...doneMap(),["p-"+brand]:stamp()});render();toast("Pitch sent.")}})}
@@ -1789,7 +1794,7 @@ function bindFollow(){document.querySelectorAll("[data-fuundo]").forEach(b=>b.on
   el.querySelector("[data-fuskip]").onclick=e=>{if(armed(e.currentTarget,"Tap again to skip"))pfSet(x.id,"x")};
   if(rd)rd.onclick=async()=>{const T0=THREADS[id];if(T0&&T0.open){T0.open=false;render();return}rd.disabled=true;rd.textContent="Opening…";const T=await getThread(id,true);if(T.error){rd.disabled=false;rd.textContent="Read my pitch";toast(mailErr(T.error));return}T.open=true;render()};
   if(b)b.onclick=async()=>{const text=ta.value.trim();if(!text){toast("Write a message first.");return}if(/\[[^\]\n]{2,60}\]/.test(text)){toast(MAILERR.blank);return}
-   if(!armed(b,"Tap again to send to "+x.brand))return;clearTimeout(b._t);b.disabled=true;b.textContent="Sending…";const j=await mailAct("follow",{id,text});
+   if(!armed(b,"Tap again to send to "+x.brand,15000))return;clearTimeout(b._t);b.disabled=true;b.textContent="Sending…";const j=await mailAct("follow",{id,text});
    if(!j.ok){unarm(b,"Send follow-up");toast(PFERR[j.error]||mailErr(j.error));if(j.error==="replied")pfSet(x.id,"r");return}
    delete PED[k];savePED();await pfSet(x.id,"r");toast("Follow-up sent.")}})}
 
@@ -1976,7 +1981,7 @@ function render(){if(!D)return;
  const ls=$("#luSave");if(ls)ls.onclick=async()=>{const n=notes();const list=(n.peers||[]).filter(h=>String(h).toLowerCase()!==String(LOOKUP.handle).toLowerCase());if(list.length>=6){toast("You can compare up to 6 accounts. Remove one first.");return}n.peers=[...list,LOOKUP.handle];await saveNotes(n);
   const g=D.igstats||{};D.igstats={...g,peers:[...((g.peers||[]).filter(p=>String(p.handle).toLowerCase()!==String(LOOKUP.handle).toLowerCase())),LOOKUP]};render();toast("Added. It refreshes every 4 hours.")};
  document.querySelectorAll("[data-unpeer]").forEach(b=>b.onclick=async()=>{const h=b.dataset.unpeer.toLowerCase();const n=notes();n.peers=(n.peers||[]).filter(x=>String(x).toLowerCase()!==h);await saveNotes(n);const g=D.igstats||{};D.igstats={...g,peers:(g.peers||[]).filter(p=>String(p.handle).toLowerCase()!==h)};render()});
- document.querySelectorAll("[data-csend]").forEach(b=>b.onclick=async()=>{if(!armed(b,"Tap again to send"))return;const id=b.dataset.csend,c=((D.igcomments||{}).items||[]).find(x=>x.id===id);const t=($("#ct-"+id)||{}).value||"";if(!t.trim()){toast("Write a reply first.");return}
+ document.querySelectorAll("[data-csend]").forEach(b=>b.onclick=async()=>{if(!armed(b,"Tap again to send",15000))return;const id=b.dataset.csend,c=((D.igcomments||{}).items||[]).find(x=>x.id===id);const t=($("#ct-"+id)||{}).value||"";if(!t.trim()){toast("Write a reply first.");return}
   b.disabled=true;b.textContent="Sending…";const j=await igAct("reply",{id,text:t.trim()});
   if(j.ok){await igMark(id,"r");toast("Reply posted.");render();return}
   if(j.error==="locked"){await copyOpen(t.trim(),c&&safeUrl(c.link));toast("Copied. Paste it under the comment. One-tap sending starts once the passcode is locked.");await igMark(id,"r");render();return}
@@ -1987,7 +1992,7 @@ function render(){if(!D)return;
   b.disabled=false;toast("Instagram didn't take it. Try again.")});
  document.querySelectorAll("[data-cskip]").forEach(b=>b.onclick=async()=>{await igMark(b.dataset.cskip,"s");render()});
  const csa=$("#cSkipAll");if(csa)csa.onclick=async()=>{const R=igR().c||{},H=igc();const n=notes();n.igc={...(n.igc||{})};for(const c of ((D.igcomments||{}).items||[]))if((R[c.id]||{}).kind==="skip"&&!H[c.id])n.igc[c.id]="s:"+iso();await saveNotes(n);render()};
- document.querySelectorAll("[data-dsend]").forEach(b=>b.onclick=async()=>{if(!armed(b,"Tap again to send"))return;const id=b.dataset.dsend,c=((D.igdms||{}).items||[]).find(x=>x.id===id);const t=(($("#dt-"+id)||{}).value||"").trim();if(!c)return;if(!t){toast("Write a reply first.");return}
+ document.querySelectorAll("[data-dsend]").forEach(b=>b.onclick=async()=>{if(!armed(b,"Tap again to send",15000))return;const id=b.dataset.dsend,c=((D.igdms||{}).items||[]).find(x=>x.id===id);const t=(($("#dt-"+id)||{}).value||"").trim();if(!c)return;if(!t){toast("Write a reply first.");return}
   const open=c.lastIn&&Date.now()-Date.parse(c.lastIn)<24*36e5;const chat="https://ig.me/m/"+encodeURIComponent(c.user);
   if(open){b.disabled=true;b.textContent="Sending…";const j=await igAct("dm",{to:c.igsid,text:t});if(j.ok){await igMark(id,"r");toast("Sent.");render();return}
    if(j.error!=="locked"&&j.error!=="window"){b.disabled=false;b.textContent="Send reply";toast("Instagram didn't take it. Try again.");return}}
