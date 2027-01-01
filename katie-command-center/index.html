@@ -337,8 +337,10 @@ const checks=()=>(D.meta||{}).checks||"every morning";
 const msgAt=x=>{try{const t=Number(BigInt(String(x||"0"))>>20n);return t>1.6e12&&t<Date.now()+864e5?t:0}catch(e){return 0}};
 let LINKS={t:null,i:null,m:{}};
 function linkOf(id){if(LINKS.t!==D.today||LINKS.i!==D.inbox){const m={};(D.today||[]).forEach(t=>{if(t.id)m[t.id]=t.link});(D.inbox||[]).forEach(i=>{m["in-"+slug(i.brand)]=i.link});LINKS={t:D.today,i:D.inbox,m}}return LINKS.m[id]||""}
-function backAgain(id,link){const t=thr(link||linkOf(id));if(!t||!emReady(t))return false;const r=emR(t);if(r.q)return false;
- const m=doneMap()[id];if(typeof m==="string"&&m[0]==="x")return false;const at=msgAt(r.last);if(!at)return false;
+// Also back when the 10-minute check sees the brand wrote after her tick, even before the next refresh writes a draft.
+const theyHead=t=>{const h=t&&headOf(t);return h&&!h.me&&!isPitchThread(t)?h:null};
+function backAgain(id,link){const t=thr(link||linkOf(id));if(!t)return false;const h=theyHead(t),rd=emReady(t);if(!h&&!rd)return false;const r=emR(t);if(r.q&&!h)return false;
+ const m=doneMap()[id];if(typeof m==="string"&&m[0]==="x")return false;const at=Math.max(h?msgAt(h.last):0,rd&&!r.q?msgAt(r.last):0);if(!at)return false;
  const v=vmap()[id],tk=m&&m!=="reopen"?tickT(m):v&&v.state==="confirmed"?Date.parse(v.at||0):0,em=emMark(t),ea=em&&em.at?Date.parse(em.at):0;
  // A tick on another card for the same email thread (Today and Inbox can both list one brand) counts too.
  let other=0;for(const [k,x] of Object.entries(doneMap())){if(k===id||!x||x==="reopen")continue;if(thr(linkOf(k))!==t)continue;if(x[0]==="x")return false;other=Math.max(other,tickT(x)||0)}
@@ -367,8 +369,9 @@ function askView(a){const r=answers()[a.id];
  <div class="links">${r.draft?`<button class="btn p" data-copy="${esc(a.id)}">Copy reply</button>`:""}<button class="btn" data-close="${esc(a.id)}">Got it</button></div></div>`}
 function itemAsks(id){return notes().asks.filter(a=>a.item===id&&!a.closed)}
 function ignore(id){const m={...doneMap()};if(m[id])delete m[id];else m[id]="x"+iso();put("done",m);render()}
-function statusPill(id){const v=vmap()[id],m=doneMap()[id];
+function statusPill(id){const v=vmap()[id],m=doneMap()[id],ck=v&&v.state==="unclear"&&/^check with katie\b/i.test(String(v.note||""));
  if(typeof m==="string"&&m[0]==="x")return `<span class="pill t">Not for you</span>`;
+ if(ck){const r=String(v.note).replace(/^check with katie\s*[:.-]?\s*/i,"");return `<span class="pill">Check with Katie</span>${r&&!isDone(id)?`<div class="vnote">${esc(r)}</div>`:""}`}
  if(!isDone(id))return v&&v.state==="open"&&v.note?`<div class="vnote">${esc(v.note)}</div>`:"";
  if(v&&v.state==="confirmed")return `<span class="pill g" title="${esc(v.note||"")}">${m&&m!=="reopen"?"Confirmed in email":"Done, seen in email"}</span>`;
  if(v&&v.at&&Date.parse(v.at)>tickAt(m))return `<span class="pill">${v.state==="unclear"?"Can't tell from your email":"Not found in your email yet"}</span>`;
@@ -407,7 +410,7 @@ function todoPay(t){const d=dealFor(t);if(!d)return"";const k=payStep(d.stage);i
 function vTodo(t,first,due){const on=isDone(t.id),sn=snoozedUntil(t.id),rt=repTag(t.link),ck="c-t-"+t.id;
  return `<div class="card item${on?" done":""}${first?" next":""}${repCls(rt)}"><button class="chkwrap" data-done="${esc(t.id)}" aria-label="${on?"Mark not done":"Mark done"}"><span class="chk${on?" on":""}"></span></button><div class="it">
  ${first?`<div class="sc" style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Do this next</div>`:""}
- <details class="cc" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(on?(t.brand||t.title):actOf(t))}</b>${+t.value?`<span class="pill g">${money(t.value)}</span>`:t.offer?`<span class="pill t">${esc(t.offer)}</span>`:""}${due&&!on?`<span class="pill ${due.n<0?"l":"n"}">${due.n<0?"Overdue":due.n===0?"Due today":"Due "+fmtD(due.date)}</span>`:""}${rt?repPill(rt):NEW.has(t.id)&&!on?`<span class="pill n">New</span>`:""}${t.brand&&!on?`<div class="cca">${esc(bShort(t.brand))}</div>`:""}</div></summary>
+ <details class="cc" data-k="${esc(ck)}"${OPEN[ck]?" open":""}><summary><div class="ccs"><b class="ccn">${esc(on?(t.brand||t.title):actOf(t))}</b>${+t.value?`<span class="pill g">${money(t.value)}</span>`:t.offer?`<span class="pill t">${esc(t.offer)}</span>`:""}${due&&!on?`<span class="pill ${due.n<0?"l":"n"}">${due.n<0?"Overdue":due.n===0?"Due today":"Due "+fmtD(due.date)}</span>`:""}${backAgain(t.id,t.link)&&newMail(t.link)&&!on?`<span class="pill n">New email</span>`:rt?repPill(rt):NEW.has(t.id)&&!on?`<span class="pill n">New</span>`:""}${t.brand&&!on?`<div class="cca">${esc(bShort(t.brand))}</div>`:""}</div></summary>
  ${due&&!on?`<div class="vnote" style="margin-top:0;margin-bottom:6px"><b>${esc(due.what)}</b> · ${fmtD(due.date)}${due.note?" · "+esc(due.note):""}</div>`:""}
  ${t.brand&&on?`<div class="t" style="font-size:16px">${esc(t.title)}</div>`:""}
  ${on?`<div style="margin-top:6px">${statusPill(t.id)}</div>${saidRow(t.link,t.id)}`:sn?`<div class="muted" style="margin-top:4px">Snoozed until ${fmtD(sn)} · <button class="lnk" data-unsnz="${esc(t.id)}">Bring back</button></div>`
@@ -662,8 +665,8 @@ function weekDone(){const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,
 // Overdue and today first. A deadline she ticks leaves the list after today; ticked today it stays crossed out so she can undo it.
 function dueByBrand(b){const sb=slug(b);if(!sb)return null;return nextItems().filter(x=>x.tick&&!x.dn&&x.brand&&(sb.startsWith(slug(x.brand))||slug(x.brand).startsWith(sb)))[0]||null}
 function nextItems(){const L=[],t0=iso(),dm=doneMap();
- (D.deadlines||[]).forEach(x=>{if(!x.date)return;const id=x.id||"dl-"+slug(x.what)+"-"+x.date,dn=isDone(id);
-  if(dn&&String(dm[id]||"").slice(0,10)!==t0)return;L.push({id,date:x.date,what:x.what,do:x.do||"",agreed:x.agreed,note:x.note||"",link:x.link||"",item:x.item||"",brand:x.brand||"",tick:true,dn})});
+ (D.deadlines||[]).forEach(x=>{if(!x.date)return;const id=x.id||"dl-"+slug(x.what)+"-"+x.date,dn=isDone(id)||x.done===true;
+  if(dn&&String(dm[id]||"").slice(0,10)!==t0)return;L.push({id,date:x.date,what:x.what,do:x.do||"",agreed:x.agreed,check:x.check===true,note:x.note||"",link:x.link||"",item:x.item||"",brand:x.brand||"",tick:true,dn})});
  dealsAll().forEach(d=>{if(/^invoiced/i.test(d.stage||"")&&d.expect)L.push({date:d.expect,what:"Payment from "+d.brand,note:money(d.amount)+(d.expectNote&&!/^you set/i.test(d.expectNote)?" · estimate":""),deal:d.key,pay:true})});
  return L.map(x=>({...x,n:daysFrom(x.date)})).filter(x=>x.n!==null).sort((a,b)=>a.n-b.n||(a.tick?0:1)-(b.tick?0:1))}
 // Today is one list in three parts: Your turn, Waiting on them, Done. A brand due date that belongs to a Today card shows on that card instead of on its own line.
@@ -671,9 +674,10 @@ function nextItems(){const L=[],t0=iso(),dm=doneMap();
 const waitAsk=t=>/^(nothing to do[;,.]?\s*)?wait/i.test(String(t.ask||"").trim())||/^nothing to do[;,.]\s*\S/i.test(String(t.ask||"").trim());
 const closedAsk=t=>/^nothing to do\.?$/i.test(String(t.ask||"").trim());
 const repSide=link=>{const r=repTag(link);return r?r[0]:""};
-function dueCard(x){const wd=new Date(pd(x.date)).toLocaleDateString("en-US",{weekday:"short"});
- const lab=x.n<0?`${x.pay?"Late":"Overdue"}<small>${fmtD(x.date)}</small>`:x.n===0?`Today<small>${fmtD(x.date)}</small>`:x.n===1?`Tomorrow<small>${fmtD(x.date)}</small>`:`${wd}<small>${fmtD(x.date)}</small>`;
- return `<div class="card tlc"${x.id?` data-dl="${esc(x.id)}"`:""}><div class="tl-row${x.n<0&&!x.dn?" late":x.n===0?" today":""}${x.dn?" done":""}"><div class="tl-d">${lab}</div><div class="tl-b"><div class="tl-w">${esc(x.do||x.what)}</div>${x.note?`<div class="muted tl-n">${esc(x.note)}</div>`:""}${x.link&&/^https:\/\/mail\.google\.com\//.test(x.link)?`<a class="lnk" href="${esc(x.link)}" target="_blank" rel="noopener">Open email</a>`:""}${x.deal?`<button class="lnk" data-deal="${esc(x.deal)}">Details</button>`:""}</div>${x.tick?`<button class="chkwrap" data-done="${esc(x.id)}" aria-label="${x.dn?"Mark not done":"Mark done"}"><span class="chk${x.dn?" on":""}"></span></button>`:""}</div></div>`}
+// check: the work went in by a form or momfluence, which email can't show, so it asks her instead of calling it overdue.
+function dueCard(x){const wd=new Date(pd(x.date)).toLocaleDateString("en-US",{weekday:"short"}),ck=x.check&&!x.dn&&x.n<=0;
+ const lab=ck?`Check<small>${fmtD(x.date)}</small>`:x.n<0?`${x.pay?"Late":"Overdue"}<small>${fmtD(x.date)}</small>`:x.n===0?`Today<small>${fmtD(x.date)}</small>`:x.n===1?`Tomorrow<small>${fmtD(x.date)}</small>`:`${wd}<small>${fmtD(x.date)}</small>`;
+ return `<div class="card tlc"${x.id?` data-dl="${esc(x.id)}"`:""}><div class="tl-row${ck?"":x.n<0&&!x.dn?" late":x.n===0?" today":""}${x.dn?" done":""}"><div class="tl-d">${lab}</div><div class="tl-b"><div class="tl-w">${esc(x.do||x.what)}</div>${ck?`<div class="tl-n"><span class="pill">Check with Katie</span> Tick it if it's done.</div>`:""}${x.note?`<div class="muted tl-n">${esc(x.note)}</div>`:""}${x.link&&/^https:\/\/mail\.google\.com\//.test(x.link)?`<a class="lnk" href="${esc(x.link)}" target="_blank" rel="noopener">Open email</a>`:""}${x.deal?`<button class="lnk" data-deal="${esc(x.deal)}">Details</button>`:""}</div>${x.tick?`<button class="chkwrap" data-done="${esc(x.id)}" aria-label="${x.dn?"Mark not done":"Mark done"}"><span class="chk${x.dn?" on":""}"></span></button>`:""}</div></div>`}
 let TOOL="";
 function vTools(mine,general){const L=(Array.isArray(D.links)?D.links:[]).filter(x=>safeUrl(x.u)),left=mine.filter(m=>!m.done).length;
  const b=(k,l)=>`<button class="chip${TOOL===k?" on":""}" data-tool="${k}">${l}</button>`;
@@ -737,7 +741,7 @@ function vDoFirst(open,due,wd,dls){const C=[],seen=k=>C.find(c=>sameB(c.k,k));
   const raw=t.todo||(DVERB.test(tt)?tt:DVERB.test(ta)?ta:tt),d=due[t.id];
   const mail=isReplyT(t);
   C.push({k,text:doText(raw,t.brand),n:d?d.n:null,date:d?d.date:"",fee:feeOf(t),paid:paidOf(t),mail,r:t.rank||99,go:{t:t.id},brand:bShort(t.brand)})});
- (dls||[]).forEach(x=>{if(!x.brand||x.n>14)return;const k=bKey(x.brand);if(seen(k))return;const d=dealsAll().find(d=>sameB(bKey(d.brand),k)),tc=(D.today||[]).find(t=>sameB(bKey(t.brand||""),k));const fee=d?+d.amount||0:tc?feeOf(tc):0;
+ (dls||[]).forEach(x=>{if(!x.brand||x.n>14||x.check)return;const k=bKey(x.brand);if(seen(k))return;const d=dealsAll().find(d=>sameB(bKey(d.brand),k)),tc=(D.today||[]).find(t=>sameB(bKey(t.brand||""),k));const fee=d?+d.amount||0:tc?feeOf(tc):0;
   C.push({k,text:x.do||String(x.what||""),n:x.n,date:x.date,fee,paid:fee>0,mail:false,r:40,go:{dl:x.id},brand:bShort(x.brand)})});
  const NX=nextItems().filter(x=>x.tick&&!x.dn&&x.brand&&dlAgreed(x));
  dealsAll().forEach(d=>{const k=bKey(d.brand),st=String(d.stage||""),amt=+d.amount||0;if(seen(k)||/^(paid|passed|declined)/i.test(st))return;
@@ -790,7 +794,7 @@ function vToday(){const P=todayParts(),{open,snz,waitC,dn,due,dls,TODAY,NEXT,LAT
 
 
 
-function offerCard(i){const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);const rt=repTag(i.link);return `<details class="card offer cc${repCls(rt)}"${pend.length?" open":""}><summary><div class="ccs"><b class="ccn">${esc(i.brand)}</b>${i.ask?`<div class="cca oask">${esc(i.ask)}</div>`:""}<span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span>${rt?repPill(rt):emReady(thr(i.link))?`<span class="pill n">Reply ready</span>`:NEW.has(i.id)?`<span class="pill n">New</span>`:""}</div></summary>${aboutLine(i)}
+function offerCard(i){const ago=-daysFrom(i.date),pend=itemAsks(i.id),u=safeUrl(i.link);const rt=repTag(i.link);return `<details class="card offer cc${repCls(rt)}"${pend.length?" open":""}><summary><div class="ccs"><b class="ccn">${esc(i.brand)}</b>${i.ask?`<div class="cca oask">${esc(i.ask)}</div>`:""}<span class="pill ${/gift/i.test(i.offer)?"t":/\$|paid/i.test(i.offer)?"g":"t"}">${esc(i.offer)}</span>${rt?repPill(rt):newMail(i.link)&&backAgain(i.id,i.link)?`<span class="pill n">New email</span>`:emReady(thr(i.link))?`<span class="pill n">Reply ready</span>`:NEW.has(i.id)?`<span class="pill n">New</span>`:""}</div></summary>${aboutLine(i)}
  <div class="gask" style="margin-top:6px">${esc(i.ask)}</div>
  <div class="muted" style="font-size:13.5px;margin-top:4px">${esc(i.from)} · ${ago===0?"today":ago===1?"1 day ago":ago+" days ago"}</div>
  <div class="take"><em>My take</em>${esc(i.take)}</div>${statusPill(i.id)}${pend.map(askView).join("")}${emReady(thr(i.link))?emBox(thr(i.link),i.id,u):""}
@@ -853,7 +857,9 @@ const dropQuiet=()=>{QUIET={at:0,items:[]};loadQuiet.try=0;localStorage.removeIt
 // Who wrote last in each thread the app shows. She often answers from Gmail itself: once her own email is the newest,
 // the draft is no longer owed and the card waits on the brand. Checked every 10 minutes while the app is open.
 let HEADS={at:0,items:{}};try{HEADS=JSON.parse(localStorage.getItem("kcc_heads")||"null")||HEADS}catch(e){}
-const headMe=id=>{const h=MAILT&&(HEADS.items||{})[id];return h&&h.me?h:null};
+// Two sources: this phone's own check (when her email is connected here) and the server's 10-minute check (row emheads). The newer one wins.
+function headOf(id){const a=MAILT?(HEADS.items||{})[id]:null,b=(((D||{}).emheads||{}).items||{})[id];if(!a)return b||null;if(!b)return a;return newer(b.last,a.last)?b:a}
+const headMe=id=>{const h=headOf(id);return h&&h.me?h:null};
 async function loadHeads(force){if(!MAILT||loadHeads.on||!D)return;if(!force&&Date.now()-(HEADS.at||0)<10*6e4)return;
  const er=((D.emreplies||{}).items)||{},ids=[...Object.keys(er).filter(k=>er[k]&&er[k].text),...(D.today||[]).map(t=>thr(t.link)),...(D.inbox||[]).map(i=>thr(i.link))].filter(Boolean);
  const list=[...new Set(ids)].slice(0,40);if(!list.length)return;
@@ -866,6 +872,7 @@ function emR(id){const r=(((D.emreplies||{}).items)||{})[id]||{},q=quietR(id);re
 const emMark=id=>(notes().em||{})[id]||null;
 // Replied tag: she sent a reply from the app and no newer draft waits. side y/n comes from the draft she picked; older sends have none.
 // gmRep: she answered from Gmail itself (her email is the newest in the thread) and no newer draft waits.
+const newMail=link=>{const t=thr(link),h=theyHead(t),r=t?emR(t):{};if(!h)return false;if(r.text&&!newer(h.last,r.last||0))return false;const m=emMark(t);if(m&&m.last&&!newer(h.last,m.last))return false;return true};
 const gmRep=link=>{const id=thr(link);return !!(id&&!emMark(id)&&headMe(id)&&!emReady(id)&&!isPitchThread(id))};
 function repTag(link){const id=thr(link),m=id&&emMark(id);if(!m&&gmRep(link))return["u","Replied"];if(!m||m.v!=="r"||emReady(id))return null;return m.side==="y"?["y","Replied YES"]:m.side==="n"?["n","Replied NO"]:["u","Replied"]}
 const repPill=r=>r?`<span class="rtag ${r[0]}">${r[1]}</span>`:"";
@@ -2039,6 +2046,9 @@ if(PREVIEW){QUIET={at:0,items:[]};INV={};setTimeout(loadQuiet);const w=+(new URL
  D.filmgroups={groups:[{id:"fg-a",name:"Workout clothes day",outfit:"Workout set",place:"Living room floor",who:"Just you",tip:"Film right after one workout.",plans:["p2"]}]};
  D.deals[1].link=D.today[3].link;D.agreed={"allara-health":{pay:2500,videos:2,use:30,excl:"",days:"",who:"Maria"}};AL={};canPush=()=>true;
  hqAct=async route=>route==="contract"?{ok:true,name:"Creator agreement.pdf",text:"CREATOR AGREEMENT. This Agreement is between the brand and the creator. "+"The parties agree to the terms below. ".repeat(20)+"Creator shall produce two (2) Instagram Reels and three (3) Instagram Stories. Company shall pay Creator $1,250 per Reel. Creator grants Company a perpetual, irrevocable license to use the content in paid media. Fee is payable net 60 from receipt of invoice. Company may terminate this Agreement at any time without cause."}:{ok:true};
+ // Test: a form-submitted deliverable past its date shows "Check with Katie", not overdue. Server check: TYMO's brand wrote after a tick.
+ D.deadlines.push({id:"dl-form-test",date:new Date(Date.now()-2*864e5).toISOString().slice(0,10),what:"Sample: video due by form",do:"Send Sample Brand's video through their form",brand:"Allara Health",check:true});
+ D.emheads={at:new Date().toISOString(),items:{11111:{last:String((BigInt(Date.now()-36e5)<<20n)),me:false,at:new Date(Date.now()-36e5).toISOString()}}};
  // Test: she answered HSIA from Gmail (her email is newest), so its draft and Today card go away; Brandy's draft still waits.
  D.today.push({id:"hsia-test",brand:"HSIA (Amelia)",title:"HSIA declined",ask:"Nothing to do",offer:"$50 + product + 18% commission",link:"https://mail.google.com/#all/thread-f:66666"},{id:"brandy-test",brand:"Brandy",title:"Answer Brandy's rate question",ask:"your Reel rate",offer:"$400",link:"https://mail.google.com/#all/thread-f:66667"});
  D.emreplies=D.emreplies||{items:{}};D.emreplies.items={...(D.emreplies.items||{}),66666:{text:"Hi Amelia,\n\nMy rate is $600.\n\nBest,\nKatie",why:"test",last:"1885782067641831822"},66667:{text:"Hi,\n\nMy Reel rate is $1,800.\n\nBest,\nKatie",why:"test",last:"1883900000000000000"}};
