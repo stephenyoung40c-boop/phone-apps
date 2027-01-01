@@ -968,7 +968,7 @@ function bindMail(root){
   const cp=q("[data-ecopy]");if(cp)cp.onclick=async()=>{if(!txt()){toast("Write a reply first.");return}await copyOpen(txt(),x.dataset.emurl);toast("Copied. Paste it into your reply.")};
   const sd=q("[data-esend]");if(sd)sd.onclick=async()=>{if(!txt()){toast("Write a reply first.");return}
    if(!sd.dataset.armed){// First tap: get the newest email, show who it goes to, then ask for the second tap.
-    const seen=(THREADS[id]||{}).last||emR(id).last||"";sd.disabled=true;sd.textContent="Checking…";const T=await getThread(id,true);sd.disabled=false;sd.textContent="Send reply";
+    const r0=emR(id),seen=(!r0.q&&r0.last)||(THREADS[id]||{}).last||"";// compare with the email the draft answers, so a reply she sent from Gmail always stops itsd.disabled=true;sd.textContent="Checking…";const T=await getThread(id,true);sd.disabled=false;sd.textContent="Send reply";
     if(T.error){toast(mailErr(T.error));if(T.error==="connect")render();return}
     if(T.noreply||!T.to.length){toast(mailErr("noreply"));return}
     if(seen&&seen!==T.last){T.open=true;showT(T);toast(T.replied?"You already answered this one. Read it before you send.":"They wrote again. Read the new email first.");return}
