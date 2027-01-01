@@ -267,7 +267,7 @@ const fmtD=s=>{const d=pd(s);return d?d.toLocaleDateString("en-US",{month:"short
 const k=n=>n>=1e4?(n/1e3).toFixed(n>=1e5?0:1).replace(/\.0$/,"")+"K":Math.round(n).toLocaleString("en-US");
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
 // Any unexpected error shows a plain line instead of a button that does nothing. In preview the errors also stay listed at the bottom for checking.
-const ERRS=[];function oops(m){m=String(m||"unknown").replace(/^Uncaught\s*/,"").slice(0,140);ERRS.push(m);toast("That didn't work ("+m+"). Try again; if it keeps happening, tell Stephen.");
+const ERRS=[];function oops(m){if(/ResizeObserver|^Script error|AbortError/i.test(String(m||"")))return;m=String(m||"unknown").replace(/^Uncaught\s*/,"").slice(0,140);ERRS.push(m);toast("That didn't work ("+m+"). Try again; if it keeps happening, tell Stephen.");
  if(/[?&]preview\b/.test(location.search)){let b=document.getElementById("perr");if(!b){b=document.createElement("div");b.id="perr";b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99;background:#8e3b25;color:#fff;font:12px/1.3 monospace;padding:4px 8px;white-space:pre-wrap";document.body.appendChild(b)}b.textContent="Errors: "+ERRS.join(" | ")}}
 window.addEventListener("error",e=>oops(e.message||(e.error&&e.error.message)));
 window.addEventListener("unhandledrejection",e=>oops(e.reason&&(e.reason.message||e.reason)));
