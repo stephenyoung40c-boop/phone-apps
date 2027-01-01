@@ -338,7 +338,8 @@ const msgAt=x=>{try{const t=Number(BigInt(String(x||"0"))>>20n);return t>1.6e12&
 let LINKS={t:null,i:null,m:{}};
 function linkOf(id){if(LINKS.t!==D.today||LINKS.i!==D.inbox){const m={};(D.today||[]).forEach(t=>{if(t.id)m[t.id]=t.link});(D.inbox||[]).forEach(i=>{m["in-"+slug(i.brand)]=i.link});LINKS={t:D.today,i:D.inbox,m}}return LINKS.m[id]||""}
 // Also back when the 10-minute check sees the brand wrote after her tick, even before the next refresh writes a draft.
-const theyHead=t=>{const h=t&&headOf(t);return h&&!h.me&&!isPitchThread(t)?h:null};
+// Only brand emails newer than the last refresh: older ones the refresh has already read and judged (a decline, a thank-you).
+const theyHead=t=>{const h=t&&headOf(t);if(!h||h.me||isPitchThread(t))return null;const lr=Date.parse(((D||{}).meta||{}).lastRefresh||"")||0;return msgAt(h.last)>lr-6e5?h:null};
 function backAgain(id,link){const t=thr(link||linkOf(id));if(!t)return false;const h=theyHead(t),rd=emReady(t);if(!h&&!rd)return false;const r=emR(t);if(r.q&&!h)return false;
  const m=doneMap()[id];if(typeof m==="string"&&m[0]==="x")return false;const at=Math.max(h?msgAt(h.last):0,rd&&!r.q?msgAt(r.last):0);if(!at)return false;
  const v=vmap()[id],tk=m&&m!=="reopen"?tickT(m):v&&v.state==="confirmed"?Date.parse(v.at||0):0,em=emMark(t),ea=em&&em.at?Date.parse(em.at):0;
